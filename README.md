@@ -61,7 +61,7 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 
 One typeface, Host Grotesk (Google Fonts), in three sizes and two weights: capitals at 500 for everything you click or scan, sentence case at 400 only for real sentences and the [AxDflicks] name. Sizes: `--fs-s` 12px (labels, codes, small print), `--fs` 14px (everything else), `--fs-l` 22px (only the two card titles). Colour is black (`#141414`), white and one red (`#C3271B`); every grey is black at a lower opacity. All of it is set once at the top of `css/style.css`; Darkroom has its own safelight colours.
 
-The logo is the name `[AxDflicks]`: black, with a red x, weight 500, 14px (`--logo`), never in capitals, wherever it appears (header, Home label, start screen, footers, Book envelope, 404). The hand mark (`images/mark.png`, black lines, no background) is only used as a stamp, always 64px (`--stamp`): on About, on Book, at the head of the film strip (white there), and as the browser tab icon.
+The logo is the name `[AxDflicks]`: black, with a red x, weight 500, 22px (`--logo`), never in capitals, wherever it appears (header, Home label, start screen, footers, Book envelope, 404). The hand mark (`images/mark.png`, black lines, no background) is only used as a stamp, always 64px (`--stamp`): on About, on Book, at the head of the film strip (white there), and as the browser tab icon.
 
 ## Publish
 

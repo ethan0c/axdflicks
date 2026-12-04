@@ -17,7 +17,7 @@
   --fs-s: 12px;      /* labels, frame codes, small print */
   --fs: 14px;        /* everything else */
   --fs-l: 22px;      /* the two card titles, nothing more */
-  --logo: 14px;      /* the name [AxDflicks], the same size everywhere */
+  --logo: 22px;      /* the name [AxDflicks], the same size everywhere */
   --stamp: 64px;     /* the hand mark, the same size everywhere it is a stamp */
   --w: 500;          /* capitals */
   --w-text: 400;     /* sentences and the name */
@@ -100,7 +100,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: var(--page);
   transition: background .3s, color .3s;
 }
-.top h1 { margin: 0; font-size: var(--fs); }
+.top h1 { margin: 0; font-size: var(--fs); flex: none; white-space: nowrap; }
 .top h1 a { display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .top h1 .x { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .top h1 a:hover .x { transform: rotate(90deg); }
@@ -556,7 +556,10 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   :root { --pad: 8px; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .tile .cap { padding: 9px 2px 10px; }
-  .nav { gap: 15px; }
+  .nav { gap: 8px; }
+  .nav a > span { padding: 0 3px 3px; }
+  .nav .ig { min-width: 36px; margin-left: 0; }
+  .top { gap: 8px; }
   .nav em { display: none; }
   .nav a > span { min-width: 0; }
   .chips { gap: 18px; }
@@ -570,6 +573,10 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .envelope .slip-stamp { display: none; }
   .picks { gap: 0 26px; }
 }
+
+/* Small phones: the name keeps its size, so the header gives up the Instagram icon (it is in the footer too), then a little type size */
+@media (max-width: 379px) { .nav .ig { display: none; } }
+@media (max-width: 340px) { .nav a > span { font-size: var(--fs-s); } }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
