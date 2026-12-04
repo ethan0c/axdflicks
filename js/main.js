@@ -3,8 +3,6 @@
 
 const EMAIL = 'AxDflicks@gmail.com';
 // The intro slideshow starts on these frames: one for wide screens, one for upright phones.
-const HERO_WIDE = 7;
-const HERO_TALL = 1;
 const SLIDE_MS = 8000; // how long each home photo stays
 // Short, silent, looping footage on home: one clip for upright screens, three side by side for wide ones.
 // Set both to '' to show the photos instead.
@@ -75,8 +73,7 @@ function slideList() {
   const ids = FRAMES.map((f, i) => ({ id: i + 1, r: f.w / f.h }))
     .filter((x) => shown(FRAMES[x.id - 1]) && (tall ? x.r < 0.85 : x.r > 1.25 && x.r < 2.2))
     .map((x) => x.id);
-  const first = tall ? HERO_TALL : HERO_WIDE;
-  const at = Math.max(0, ids.indexOf(first));
+  const at = Math.floor(Math.random() * ids.length); // a different opening photo each visit
   return ids.slice(at).concat(ids.slice(0, at));
 }
 
@@ -150,6 +147,9 @@ function buildHero() {
   filming = () => Boolean(clip) && !clip.hidden;
   footage();
   upright.addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); footage(); });
+
+  // Home says nothing. The name is the way in: it goes straight to the frames, where the header is.
+  $('#hero-name').addEventListener('click', () => setWall(true, true));
 
   // With footage playing there is no single photo to open, so a tap goes to the frames.
   $('#hero').addEventListener('click', () => (filming() ? setWall(true, true) : openCloseup(ids[n])));
@@ -371,6 +371,18 @@ const MODES = ['home', 'about', 'book']; // 'home' means no panel is open
 const print = $('#print');
 let flipTimer;
 
+// The polaroid on the About card: a different photo every time it is dealt.
+let dealt = 0;
+function dealPrint() {
+  const pool = FRAMES.map((f, i) => i + 1).filter((id) => shown(FRAMES[id - 1]) && id !== dealt);
+  dealt = pool[Math.floor(Math.random() * pool.length)];
+  const f = FRAMES[dealt - 1];
+  const img = $('#print-front');
+  img.src = `images/mid/${pad(dealt)}.jpg`;
+  img.style.objectPosition = f.at || '';
+  $('#print-code').textContent = `${dealt}A`;
+}
+
 function setMode(mode) {
   if (!MODES.includes(mode)) mode = 'home';
   state.mode = mode;
@@ -389,9 +401,8 @@ function setMode(mode) {
   syncLock();
 
   if (mode === 'about') {
-    // Start on the photo you were just looking at, then turn it over.
-    $('#print-front').src = `images/full/${pad(state.sel)}.jpg`;
-    $('#print-code').textContent = `${state.sel}A`;
+    // Start on a photo, then turn it over.
+    dealPrint();
     print.classList.remove('flipped');
     flipTimer = setTimeout(() => print.classList.add('flipped'), 350);
   }
@@ -414,7 +425,10 @@ function wireModes() {
   });
 
   // About: flip the print back and forth.
-  const flip = () => print.classList.toggle('flipped');
+  // Turning it back to the words deals a new photo for the next turn.
+  const flip = () => {
+    if (print.classList.toggle('flipped')) setTimeout(dealPrint, 450);
+  };
   print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
   $('#flip').addEventListener('click', flip);
 
@@ -635,7 +649,9 @@ function rollLeader() {
   const run = leaderRun();
 
   film.style.transform = film.style.filter = '';
-  film.replaceChildren(...run.map((id) => {
+  const stop = run.length - 1; // the frame it stops on
+  const tail = run.slice(0, 2); // the film carries on below it
+  film.replaceChildren(...run.concat(tail).map((id) => {
     const cell = document.createElement('div');
     cell.className = 'cell';
     const img = new Image();
@@ -650,7 +666,7 @@ function rollLeader() {
 
   const cells = [...film.children];
   const pitch = cells[1].offsetTop - cells[0].offsetTop; // one frame plus the gap
-  const dist = pitch * (cells.length - 1);
+  const dist = pitch * stop;
   const ease = (t) => 1 - Math.pow(1 - t, 4); // quick away, long slow stop
   let t0;
   let at = 0;
@@ -676,8 +692,8 @@ function rollLeader() {
     hush();
     if (!cut) tick(true); else if (skip) cut(); // the recording ends on its own click
 
-    const r = cells[cells.length - 1].getBoundingClientRect();
-    big.src = `images/full/${pad(run[run.length - 1])}.jpg`;
+    const r = cells[stop].getBoundingClientRect();
+    big.src = `images/full/${pad(run[stop])}.jpg`;
     Object.assign(big.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     big.hidden = false;
     setTimeout(() => {

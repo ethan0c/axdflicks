@@ -20,11 +20,11 @@ Then visit `http://localhost:8000`.
 |---|---|
 | Start screen | Once per visit: the name on white with "Tap to roll". Tapping starts the film leader with sound; "No sound" starts it silent. Skipped for people who prefer reduced motion. |
 | Film leader | About six seconds: a strip of film runs up the screen, fast and blurred, slows, and stops on one photo, which grows to fill the screen and becomes Home. With sound on, a recorded film projector (`audio/reel.mp3`) runs and clicks to a stop with the film; if the file has not loaded, a synthesized tick stands in. A tap skips it. |
-| Home | The intro and nothing else: one full-screen photo, changing every 8 seconds with a slow crossfade, with [AxDflicks] over it. Wide screens cycle the landscape frames, upright phones the portrait ones. Click the photo for its closeup, "Roll" to replay the leader, or "28 →" for Frames. When footage is set, it plays instead of the photos: one behind-the-scenes clip on upright phones (`video/home.mp4`), three side by side on wide screens (`video/home-wide.mp4`), and a tap on it opens Frames. Scrolling down shows the footer: Instagram and the Darkroom switch. |
+| Home | The intro and nothing else. It is silent: full-screen footage (or one photo, changing every 8 seconds, if footage is off) with [AxDflicks] over it, no header and no words. Clicking the name or the footage goes to Frames, which is where the header appears. Footage is black and white with grain: one behind-the-scenes clip on upright phones (`video/home.mp4`), three side by side on wide screens (`video/home-wide.mp4`). Scrolling down shows the footer: Instagram and the Darkroom switch. |
 | Frames | Its own screen, from the menu. Every photo as a polaroid, all the same size, with its frame code on the lip. The filters narrow the wall by type; the red circle marks the one in use. Instagram and Darkroom are at the bottom. |
 | Closeup | Click a photo to see it alone, with the film strip below. This is the only place the film strip appears. Step with the strip, the arrows, the arrow keys, a click on either half of the photo, or a swipe. The × or Esc closes it. |
 | Red circle | The grease-pencil mark. It circles the frame you last looked at (on the film strip and on its polaroid), the active filter, the screen you are on in the menu, and whatever you point at. |
-| About | The last photo you viewed, as a polaroid, flips over to show the back of the print. |
+| About | The last photo you viewed, as a polaroid, flips over to show the back of the print. The photo on the front is picked at random each time. |
 | Book | Pick the kind of shoot (the red circle marks it), add a date or note, then send it by Instagram or by email. Instagram copies the message and opens a chat with the studio; Email opens a pre-written email. |
 | Darkroom | At the bottom of Frames. Turns the whole site safelight red. The choice is remembered. |
 
@@ -56,7 +56,7 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | The projector sound | Replace `audio/reel.mp3`. It should be about 5 seconds, with its final click 4.6 seconds in (`ROLL_MS`) |
 | Colours, type and spacing | The variables at the top of `css/style.css` |
 | Which frames are on the film leader's strip, and how long it runs | `LEADER` at the top of `js/main.js`, and `ROLL_MS` further down |
-| Home's first photo and its pace | `HERO_WIDE`, `HERO_TALL` and `SLIDE_MS` at the top of `js/main.js` |
+| How long each Home photo stays (the first one is picked at random) | `SLIDE_MS` at the top of `js/main.js` |
 
 The typeface is Host Grotesk; frame codes are set in IBM Plex Mono. Both load from Google Fonts.
 

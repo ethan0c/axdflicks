@@ -52,9 +52,10 @@
 <header class="top">
   <h1><a href="./" id="home" aria-label="AxDflicks, back to all frames"><img class="mark" src="images/logo-line.png" width="900" height="827" alt=""><span aria-hidden="true">[A<span class="x">x</span>Dflicks]</span></a></h1>
   <nav class="nav" aria-label="Sections">
-    <a href="#frames" id="nav-frames">Frames</a>
-    <a href="#about" data-mode="about">About</a>
-    <a href="#book" data-mode="book">Book</a>
+    <a href="#frames" id="nav-frames"><span class="no" aria-hidden="true">1A</span>Frames</a>
+    <a href="#about" data-mode="about"><span class="no" aria-hidden="true">2A</span>About</a>
+    <a href="#book" data-mode="book"><span class="no" aria-hidden="true">3A</span>Book</a>
+    <a class="ig" href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener" aria-label="AxDflicks on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
   </nav>
 </header>
 
@@ -62,7 +63,7 @@
   <!-- Home is the intro and nothing else: one full-screen photo at a time, slowly changing, with the name over it. -->
   <div class="hero" id="intro">
     <button type="button" class="hero-open" id="hero"><img class="ph slide on" alt="" fetchpriority="high"><img class="ph slide" alt=""></button>
-    <p class="axd hero-mark" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
+    <p class="axd hero-mark"><button type="button" class="name" id="hero-name" aria-label="AxDflicks. Open the frames"><span aria-hidden="true">[A<span class="x">x</span>Dflicks]</span></button></p>
     <span class="hero-code" id="hero-code" aria-hidden="true"></span>
     <button type="button" class="hero-sound" id="reroll" aria-label="Play the film roll again">Roll</button>
     <button type="button" class="hero-more" id="hero-more" aria-label="Go to all frames"><span id="hero-count"></span> →</button>

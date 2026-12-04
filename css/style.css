@@ -69,12 +69,21 @@ button { -webkit-tap-highlight-color: transparent; }
 .top h1 a { display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .top h1 .x { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .top h1 a:hover .x { transform: rotate(90deg); }
+.top h1 a, .name { transition: color .2s; }
+.top h1 a:hover, .name:hover { color: var(--a); } /* the whole name goes red under the pointer */
+.name { pointer-events: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .mark { width: 40px; height: auto; filter: invert(1); } /* the line mark is drawn light; invert it for the white wall */
 .safe .mark, .intro .mark { filter: none; }
 .intro .top { background: transparent; color: #fff; }
 .nav { display: flex; gap: 28px; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a { position: relative; }
+/* The header reads like the edge print on a negative: small mono capitals, each item with its frame number. */
+.nav { align-items: center; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.nav .no { margin-right: 7px; color: var(--a); }
+.nav .no::before { content: '▸'; margin-right: 3px; font-size: 9px; vertical-align: 1px; }
+.nav .ig { justify-content: center; min-width: 44px; margin-left: -8px; }
+.nav .ig::after { inset: 4px 2px; }
 .nav a::after, .chip::after, .pick::after, .cap span:first-child::after {
   content: '';
   position: absolute;
@@ -97,7 +106,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .hero-open { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 2s ease; }
 .slide.on { opacity: 1; }
-.clip { z-index: 2; object-position: 50% 50%; transition-duration: .6s; filter: brightness(.8); } /* dimmed a little so the white name reads over daylight */
+.clip { z-index: 2; object-position: 50% 50%; transition-duration: .6s; filter: brightness(.9); } /* the grade (black and white, grain) is in the file; dimmed a touch more so the white name reads */
 .clip[hidden] { display: none; }
 .footage .hero-open { cursor: pointer; }
 .footage .hero-code { visibility: hidden; } /* footage has no frame code */
@@ -107,6 +116,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .hero-mark { position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center; text-transform: none; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); pointer-events: none; }
 .hero-code, .hero-more, .hero-sound { position: absolute; z-index: 1; bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
 .hero-code { left: calc(var(--pad) + 4px); bottom: 16px; pointer-events: none; }
+/* Home says nothing: no header and no words over the footage. The name is the way in. */
+.intro .top, .intro .hero-code, .intro .hero-more, .intro .hero-sound { opacity: 0; visibility: hidden; }
+.top { transition: opacity .4s, visibility .4s, background .3s, color .3s; }
+.intro .hero::before { opacity: 0; }
 .hero-more { right: calc(var(--pad) + 4px); }
 .hero-sound { right: calc(var(--pad) + 64px); opacity: .75; }
 .hero-sound[aria-pressed="true"] { opacity: 1; }
@@ -448,7 +461,8 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .top h1 { font-size: 19px; }
   .mark { display: none; }
   .nav { gap: 15px; }
-  .nav a { font-size: 14px; }
+  .nav { font-size: 11px; }
+  .nav .no { display: none; }
   .chip { font-size: 15px; }
   .chips { gap: 18px; }
   .viewer-photo { margin-top: 52px; }
