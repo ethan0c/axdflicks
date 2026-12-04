@@ -1,6 +1,6 @@
 # AxDflicks
 
-The website for AxDflicks, a photo studio run by two college students. It is a single screen built around a contact sheet: a large photo viewer, a film strip of every frame, and a film-strip nav bar.
+The website for AxDflicks, a photo studio run by two college students, Ade and David (the A and the D). It is a single screen built around a contact sheet: a large photo viewer, a film strip of every frame, and a film-strip nav bar.
 
 Plain HTML, CSS and JavaScript. There is no build step and nothing to install.
 

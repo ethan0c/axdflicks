@@ -242,7 +242,7 @@ function wireDarkroom() {
 // One tap: each shoot type is its own send button.
 function writeEmail(type, note) {
   const what = type === 'Something else' ? 'a shoot' : `${type === 'Events' ? 'an' : 'a'} ${type.toLowerCase()} shoot`;
-  const body = ['Hi A and D,', '', `I'd like to book ${what}.`, note ? `\n${note}` : null, ''].filter((l) => l !== null);
+  const body = ['Hi Ade and David,', '', `I'd like to book ${what}.`, note ? `\n${note}` : null, ''].filter((l) => l !== null);
   location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Shoot request: ${type}`)}&body=${encodeURIComponent(body.join('\n'))}`;
 }
 
