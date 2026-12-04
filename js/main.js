@@ -11,6 +11,7 @@ const HOME_VIDEO_WIDE = 'video/home-wide.mp4';
 // The recorded projector sound for the leader. It is cut so its last click lands as the film stops.
 const REEL_SOUND = 'audio/reel.mp3';
 // The frames on the strip of film that runs past in the leader: the strongest and most varied, in this order.
+const LEADER_STOP = 7; // the frame the film stops on when home is footage (the blue hoodie)
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
@@ -81,6 +82,7 @@ let heroStart = () => {};
 let heroFirst = () => 1; // the frame home is showing
 
 let filming = () => false; // is the home footage showing
+let restartFootage = () => {}; // play the home footage from its first frame
 
 function buildHero() {
   const layers = [...document.querySelectorAll('.slide')];
@@ -145,6 +147,7 @@ function buildHero() {
     if (want) $('#hero').setAttribute('aria-label', 'Behind the scenes. Open the frames');
   };
   filming = () => Boolean(clip) && !clip.hidden;
+  restartFootage = () => { if (filming()) { clip.currentTime = 0; clip.play().catch(() => {}); } };
   footage();
   upright.addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); footage(); });
 
@@ -665,7 +668,7 @@ const leaderSrc = (id) => `images/mid/${pad(id)}.jpg`;
 
 // The frames on the strip, in order, ending on the photo home is showing.
 function leaderRun() {
-  const last = heroFirst();
+  const last = filming() ? LEADER_STOP : heroFirst();
   return LEADER.filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]) && id !== last).concat(last);
 }
 
@@ -686,12 +689,13 @@ function rollLeader() {
     const img = new Image();
     img.alt = '';
     img.src = leaderSrc(id);
+    if (FRAMES[id - 1].at) img.style.objectPosition = FRAMES[id - 1].at;
     cell.append(img);
     return cell;
   }));
   big.hidden = true;
   root.classList.add('loading');
-  el.classList.remove('done', 'wait', 'settle');
+  el.classList.remove('done', 'wait', 'settle', 'burn');
 
   const cells = [...film.children];
   const pitch = cells[1].offsetTop - cells[0].offsetTop; // one frame plus the gap
@@ -723,18 +727,26 @@ function rollLeader() {
 
     const r = cells[stop].getBoundingClientRect();
     big.src = `images/full/${pad(run[stop])}.jpg`;
+    big.style.objectPosition = FRAMES[run[stop] - 1].at || '';
     Object.assign(big.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     big.hidden = false;
     setTimeout(() => {
       el.classList.add('settle');
       Object.assign(big.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
     }, 350);
-    setTimeout(() => el.classList.add('done'), 1300);
+    // With footage on home, the still burns through like a projector lamp catching, and the footage starts from its first frame underneath.
+    const burns = filming();
+    if (burns) {
+      setTimeout(() => { restartFootage(); el.classList.add('burn'); }, 1450);
+    } else {
+      setTimeout(() => el.classList.add('done'), 1300);
+    }
     setTimeout(() => {
       root.classList.remove('loading');
+      el.classList.remove('burn');
       film.replaceChildren();
       rolling = false;
-    }, 1900);
+    }, burns ? 2750 : 1900);
     try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
   };
 
