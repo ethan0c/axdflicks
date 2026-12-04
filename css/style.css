@@ -1,5 +1,4 @@
-/* AxDflicks — a white wall of photos. One typeface, the work carries the page.
-   Film shows up in one place only: the strip under a closeup. */
+/* AxDflicks — polaroids and film strips on a white wall. Pictures first, barely any words. */
 
 :root {
   --page: #fff;      /* the wall */
@@ -54,8 +53,10 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Header: the name and three words */
 .top {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 10;
   display: flex;
   justify-content: space-between;
@@ -63,14 +64,15 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 16px;
   padding: 6px calc(var(--pad) + 4px);
   background: var(--page);
-  transition: background .4s;
+  transition: background .3s, color .3s;
 }
 .top h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 .top h1 a { display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
-.top h1 .x { display: inline-block; margin: 0 .06em; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.top h1 .x { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .top h1 a:hover .x { transform: rotate(90deg); }
 .mark { width: 40px; height: auto; filter: invert(1); } /* the line mark is drawn light; invert it for the white wall */
-.safe .mark { filter: none; }
+.safe .mark, .intro .mark { filter: none; }
+.intro .top { background: transparent; color: #fff; }
 .nav { display: flex; gap: 28px; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a { position: relative; }
@@ -87,15 +89,26 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .nav a:hover::after, .nav a:focus-visible::after, .chip.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
 
-/* Opening: one photo filling the screen under the header */
-.hero { position: relative; height: calc(100svh - var(--top) - var(--roll)); min-height: 320px; background: var(--hold); color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.hero-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.hero-open img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 30%; }
+/* The name over the intro */
+.axd { display: flex; margin: 0; font: 500 clamp(38px, 9.5vw, 128px) / 1 var(--sans); letter-spacing: -0.04em; }
+
+/* Intro: a slow full-screen slideshow, the header clear on top of it, A × D in the middle */
+.hero { position: relative; height: calc(100svh - var(--roll)); min-height: 360px; background: #0e0e0e; color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 140px; background: linear-gradient(rgba(0, 0, 0, .4), transparent); pointer-events: none; }
+.hero-open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 1.6s ease; }
+.slide.on { opacity: 1; }
 .hero-open:focus-visible { outline-offset: -4px; }
-.hero-code, .hero-more { position: absolute; bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.loading .hero-mark { opacity: 0; }
+.hero-mark { transition: opacity 1.2s ease; }
+.hero-mark { position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center; text-transform: none; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); pointer-events: none; }
+.hero-code, .hero-more, .hero-sound { position: absolute; z-index: 1; bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
 .hero-code { left: calc(var(--pad) + 4px); bottom: 16px; pointer-events: none; }
-.hero-more { right: calc(var(--pad) + 4px); min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.hero-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero-more { right: calc(var(--pad) + 4px); }
+.hero-sound { right: calc(var(--pad) + 64px); opacity: .75; }
+.hero-sound[aria-pressed="true"] { opacity: 1; }
+.hero-more, .hero-sound { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.hero-more:hover, .hero-sound:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Filters: plain words with counts; the red circle marks the one you're on */
 .chips { display: flex; gap: 26px; padding: 0 calc(var(--pad) + 10px) 8px; scroll-margin-top: var(--top); overflow-x: auto; scrollbar-width: none; }
@@ -116,31 +129,33 @@ button { -webkit-tap-highlight-color: transparent; }
 .chip:hover, .chip.on { color: var(--i); }
 
 /* Gallery: columns of photos, edge to edge */
-.gallery { display: flex; align-items: flex-start; gap: var(--pad); padding: 0 var(--pad); min-height: 60svh; }
-.col { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--pad); min-width: 0; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2.4vw, 36px); padding: 8px clamp(12px, 3vw, 44px) 0; min-height: 60svh; }
+/* Each frame is a polaroid: white border, deeper at the bottom, its frame code on the lip */
 .tile {
   display: block;
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
+  padding: 5% 5% 0;
+  border: 1px solid var(--i);
+  border-radius: 3px;
+  background: var(--page);
   color: var(--m);
   font: 11px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
   cursor: zoom-in;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }
-.shot { position: relative; display: block; background: var(--hold); overflow: hidden; }
-.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.tile:hover { transform: translateY(-4px) rotate(-.7deg); }
+.tile:nth-child(even):hover { transform: translateY(-4px) rotate(.7deg); }
+.shot { position: relative; display: block; aspect-ratio: 1; background: var(--hold); overflow: hidden; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; opacity: 0; transition: opacity .5s; }
 .tile img.in { opacity: 1; }
-.tile:hover img { transform: scale(1.015); }
-/* Each photo carries its frame code, like the edge of a negative; the red pencil circles it on hover
-   and stays on the frame you last opened */
+/* The red pencil circles the code on hover and stays on the frame you last opened */
 .cap span:first-child { position: relative; }
 .cap span:first-child::after { inset: -5px -8px; }
-.tile .cap { display: flex; justify-content: space-between; padding: 7px 2px 6px; transition: color .2s; }
+.tile .cap { display: flex; padding: 14px 2px 16px; transition: color .2s; }
 .tile:hover .cap, .tile:focus-visible .cap { color: var(--i); }
-.tile:focus-visible { outline-offset: 2px; }
+.tile:focus-visible { outline-offset: 3px; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px; color: var(--m); font-size: 15px; }
 .foot-links { display: flex; align-items: center; gap: 24px; }
@@ -307,7 +322,9 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .print.flipped { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 6px; }
-.front img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.front { display: flex; flex-direction: column; padding: 5% 5% 0; border: 1.5px solid var(--i); background: var(--page); }
+.front img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: cover; }
+.print-code { padding: 16px 2px 18px; color: var(--m); font: 12px var(--mono); letter-spacing: .04em; }
 .back {
   display: flex;
   flex-direction: column;
@@ -349,8 +366,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .slip > * { grid-column: 1 / -1; margin: 0; }
 .slip-stamp { position: absolute; top: 14px; right: 18px; width: 96px; border-radius: 50%; }
 .slip h2 { font-size: clamp(36px, 6vw, 56px); }
-.slip .field { display: flex; flex-direction: column; gap: 2px; color: var(--m); font-size: 15px; }
-.field input {
+input.field {
   min-height: 44px;
   padding: 6px 0;
   border: 0;
@@ -360,7 +376,8 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--i);
   font: 19px var(--sans);
 }
-.field input:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
+input.field::placeholder { color: var(--m); }
+input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pick {
   display: flex;
@@ -382,31 +399,73 @@ button { -webkit-tap-highlight-color: transparent; }
 .pick:hover span { transform: translateX(4px); }
 .slip-foot { color: var(--m); font-size: 15px; }
 
-/* Loader: A × D on white, lifted away like a shutter */
+/* Film leader: the roll running through the projector before the intro */
 .loader { display: none; }
 .loading .loader {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--page);
+  display: block;
+  background: #0b0b0b;
+  color: var(--edge);
+  font: 13px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: transform .75s cubic-bezier(.7, 0, .2, 1);
+  overflow: hidden;
+  transition: opacity .6s ease;
 }
-.loader.done { transform: translateY(-100%); }
-.loader p { display: flex; gap: .16em; margin: 0; font: 500 clamp(64px, 13vw, 150px) / 1 var(--sans); letter-spacing: -0.04em; }
-.loader span { display: block; animation: .8s cubic-bezier(.2, .8, .2, 1) both; }
-.loader .l-a { animation-name: from-left; }
-.loader .l-d { animation-name: from-right; }
-.loader .x { animation-name: x-in; animation-delay: .15s; }
-@keyframes from-left { from { opacity: 0; transform: translateX(-.25em); } }
-@keyframes from-right { from { opacity: 0; transform: translateX(.25em); } }
-@keyframes x-in { from { opacity: 0; transform: rotate(-135deg) scale(.3); } }
+.loader.done { opacity: 0; pointer-events: none; }
+/* The picture sits exactly where the intro photo will be, so the handover is seamless */
+.loader img { position: absolute; inset: 0 0 var(--roll); width: 100%; height: calc(100% - var(--roll)); min-height: 360px; object-fit: cover; object-position: 50% 30%; }
+/* Sprocket holes running down both edges */
+.loader::before, .loader::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: clamp(22px, 4vw, 44px);
+  background: #0b0b0b repeating-linear-gradient(transparent 0 12px, #e8e8e4 12px 26px, transparent 26px 40px) 50% 0 / 46% 40px repeat-y;
+}
+.loader::before { left: 0; }
+.loader::after { right: 0; }
+.loader::before, .loader::after { transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
+.loader.rolling::before, .loader.rolling::after { animation: run var(--run, .16s) linear infinite; }
+.loader.settle::before { transform: translateX(-100%); }
+.loader.settle::after { transform: translateX(100%); }
+.loader.settle .leader-code { opacity: 0; transition: opacity .3s; }
+@keyframes run { to { background-position: 50% 40px; } }
+.leader-code { position: absolute; z-index: 2; bottom: calc(var(--roll) + 16px); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.leader-code { left: clamp(36px, 6vw, 68px); }
+
+/* Start screen: the name on white, and one thing to tap */
+.start { display: none; }
+.loader.wait { background: var(--page); color: var(--i); }
+.loader.wait::before, .loader.wait::after, .loader.wait img, .loader.wait .leader-code { display: none; }
+.loader.wait .start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.start .axd { margin-bottom: 10px; text-transform: none; }
+.start button { position: relative; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.start-roll::after {
+  content: '';
+  position: absolute;
+  inset: 2px -18px;
+  border: 2px solid var(--ring);
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  transform: rotate(-4deg);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe { 50% { transform: rotate(-4deg) scale(1.07); } }
+.start-roll:focus-visible { outline: 0; } /* the red circle is already its marker */
+.start-mute { color: var(--m); }
+.start-mute:hover { color: var(--i); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 1700px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
 
 @media (max-width: 640px) {
   :root { --pad: 8px; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .tile .cap { padding: 9px 2px 10px; }
   .top h1 { font-size: 19px; }
   .mark { width: 34px; }
   .nav { gap: 18px; }

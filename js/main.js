@@ -2,9 +2,12 @@
 // The list of photos lives in js/frames.js. To add photos, see tools/add_photos.py.
 
 const EMAIL = 'AxDflicks@gmail.com';
-// The frame that opens the page, full width: one for wide screens, one for upright phones.
+// The intro slideshow starts on these frames: one for wide screens, one for upright phones.
 const HERO_WIDE = 7;
 const HERO_TALL = 1;
+const SLIDE_MS = 5000; // how long each intro photo stays
+// The frames that flash past in the film leader: the strongest and most varied, in this order.
+const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 
@@ -36,67 +39,96 @@ function buildGallery() {
     if (i > 5) img.loading = 'lazy';
     img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
-    img.sizes = '(max-width: 640px) 50vw, (max-width: 1700px) 34vw, 25vw';
-    img.srcset = `images/thumb/${pad(id)}.jpg ${Math.round((400 * f.w) / f.h)}w, images/full/${pad(id)}.jpg ${f.w}w`;
+    img.sizes = '(max-width: 640px) 46vw, (max-width: 1700px) 30vw, 22vw';
+    const wide = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h); // width when the long edge is `edge`
+    img.srcset = `images/thumb/${pad(id)}.jpg ${Math.round((400 * f.w) / f.h)}w, images/mid/${pad(id)}.jpg ${wide(1280)}w, images/full/${pad(id)}.jpg ${wide(2048)}w`;
     img.src = `images/full/${pad(id)}.jpg`;
 
     const shot = document.createElement('span');
     shot.className = 'shot';
-    shot.style.aspectRatio = `${f.w} / ${f.h}`;
     shot.append(img);
 
     const cap = document.createElement('span');
     cap.className = 'cap';
     cap.setAttribute('aria-hidden', 'true');
-    cap.innerHTML = `<span>${id}A</span><span>${f.cat}</span>`;
+    cap.innerHTML = `<span>${id}A</span>`;
 
     btn.append(shot, cap);
+    gallery.append(btn);
     btn.addEventListener('click', () => openCloseup(id));
     tiles.push(btn);
   });
 }
 
+// ---- Intro: a slow slideshow, with the roll underneath following it ------
+
+// Wide screens show the landscape frames, upright phones the portrait ones, so nothing is badly cropped.
+function slideList() {
+  const tall = matchMedia('(orientation: portrait)').matches;
+  const ids = FRAMES.map((f, i) => ({ id: i + 1, r: f.w / f.h }))
+    .filter((x) => (tall ? x.r < 0.85 : x.r > 1.25 && x.r < 2.2))
+    .map((x) => x.id);
+  const first = tall ? HERO_TALL : HERO_WIDE;
+  const at = Math.max(0, ids.indexOf(first));
+  return ids.slice(at).concat(ids.slice(0, at));
+}
+
+let heroStart = () => {};
+let heroFirst = () => 1; // the frame the intro opens on
+
 function buildHero() {
-  const upright = matchMedia('(orientation: portrait)');
-  let id;
-  const show = () => {
-    id = upright.matches ? HERO_TALL : HERO_WIDE;
-    const f = FRAMES[id - 1];
-    $('#hero-img').src = `images/full/${pad(id)}.jpg`;
-    $('#hero').setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
-    $('#hero-code').textContent = `${id}A · ${f.cat}`;
+  const layers = [...document.querySelectorAll('.slide')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ids = slideList();
+  let n = 0;
+  let top = 0; // which of the two stacked images is showing
+
+  const label = (id) => {
+    $('#hero').setAttribute('aria-label', `Open frame ${id}: ${FRAMES[id - 1].alt}`);
+    $('#hero-code').textContent = `${id}A`;
+    state.sel = id;
+    mark(id);
+    centre(rollButtons[id - 1]);
   };
-  show();
-  state.sel = id;
-  upright.addEventListener('change', show);
-  $('#hero').addEventListener('click', () => openCloseup(id));
+  const show = (id) => {
+    const next = layers[1 - top];
+    next.onload = next.onerror = () => {
+      next.classList.remove('on');
+      void next.offsetWidth; // restart the slow zoom
+      next.classList.add('on');
+      layers[top].classList.remove('on');
+      top = 1 - top;
+      tick();
+      label(id);
+    };
+    next.src = `images/full/${pad(id)}.jpg`;
+  };
+  const tick = () => {
+    // Hold still while something is open, the tab is hidden, or the intro is scrolled away.
+    if (state.open || state.mode !== 'frames' || document.hidden || !root.classList.contains('intro')) return;
+    n = (n + 1) % ids.length;
+    show(ids[n]);
+  };
+
+  layers[0].src = `images/full/${pad(ids[0])}.jpg`;
+  heroStart = () => label(ids[0]); // once the roll exists
+  heroFirst = () => ids[0];
+  if (!still && ids.length > 1) setInterval(tick, SLIDE_MS);
+  matchMedia('(orientation: portrait)').addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); });
+
+  $('#hero').addEventListener('click', () => openCloseup(ids[n]));
   $('#hero-count').textContent = FRAMES.length;
   $('#hero-more').addEventListener('click', toWall);
+
+  // The header sits clear over the intro and turns solid once you scroll past it.
+  new IntersectionObserver(([e]) => root.classList.toggle('intro', e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' }).observe($('#intro'));
 }
 
 const toWall = (smooth) => $('#wall').scrollIntoView({ behavior: smooth === false ? 'auto' : 'smooth' });
 
-const columnCount = () => (innerWidth <= 640 ? 2 : innerWidth <= 1700 ? 3 : 4);
-let columns = 0;
-
-// Deal the frames that pass the filter into columns, always onto the shortest one,
-// so the wall keeps roughly the order of the roll.
+// Show only the frames that pass the filter.
 function layout() {
-  columns = columnCount();
-  const cols = Array.from({ length: columns }, () => {
-    const c = document.createElement('div');
-    c.className = 'col';
-    return c;
-  });
-  const heights = new Array(columns).fill(0);
-  tiles.forEach((t, i) => {
-    const f = FRAMES[i];
-    if (!matches(f)) return;
-    const k = heights.indexOf(Math.min(...heights));
-    cols[k].append(t);
-    heights[k] += f.h / f.w;
-  });
-  gallery.replaceChildren(...cols);
+  tiles.forEach((t, i) => { t.hidden = !matches(FRAMES[i]); });
 }
 
 // ---- Film strip (closeup only) -----------------------------------------
@@ -281,8 +313,7 @@ function wireViewer() {
     startX = null;
   });
 
-  // Filter chips, and a new deal when the column count changes.
-  addEventListener('resize', () => { if (columnCount() !== columns) layout(); });
+  // Filter chips.
   document.querySelectorAll('[data-filter]').forEach((el) => {
     el.addEventListener('click', () => setFilter(el.dataset.filter));
   });
@@ -314,6 +345,7 @@ function setMode(mode) {
   if (mode === 'about') {
     // Start on the photo you were just looking at, then turn it over.
     $('#print-front').src = `images/full/${pad(state.sel)}.jpg`;
+    $('#print-code').textContent = `${state.sel}A`;
     print.classList.remove('flipped');
     flipTimer = setTimeout(() => print.classList.add('flipped'), 350);
   }
@@ -398,7 +430,7 @@ buildHero();
 buildGallery();
 buildStrip(row, frameButtons, select);
 buildStrip($('#roll'), rollButtons, openCloseup);
-mark(state.sel);
+heroStart();
 
 // Show how many frames each filter holds.
 document.querySelectorAll('.chip').forEach((c) => {
@@ -411,24 +443,131 @@ wireDarkroom();
 wireBooking();
 layout();
 
-// ---- Loader: A × D, once per visit --------------------------------------
+// ---- Sound: a projector tick, only once the visitor asks for it ---------
 
-(function loader() {
-  if (!root.classList.contains('loading')) return;
-  const started = performance.now();
-  let finished = false;
-  const done = () => {
-    if (finished) return;
-    finished = true;
-    const wait = Math.max(0, 1000 - (performance.now() - started)); // long enough to register, never longer than needed
-    setTimeout(() => {
-      $('#loader').classList.add('done');
-      setTimeout(() => root.classList.remove('loading'), 800);
-      try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
-    }, wait);
+const sound = { on: false, ctx: null, noise: null };
+try { sound.on = localStorage.getItem('axd-sound') === '1'; } catch (e) { /* private mode */ }
+
+// Browsers only let a page make sound after a tap or key press, so this is called from one.
+function wakeSound() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!sound.ctx) {
+    sound.ctx = new Ctx();
+    const len = Math.floor(sound.ctx.sampleRate * 0.03);
+    sound.noise = sound.ctx.createBuffer(1, len, sound.ctx.sampleRate);
+    const data = sound.noise.getChannelData(0);
+    for (let k = 0; k < len; k++) data[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 6); // a short, sharp click
+  }
+  sound.ctx.resume();
+}
+
+const audible = () => sound.on && sound.ctx && sound.ctx.state === 'running';
+
+// A sharp click for each frame; a lower, heavier one when the film stops.
+function tick(stop) {
+  if (!audible()) return;
+  const src = sound.ctx.createBufferSource();
+  const band = sound.ctx.createBiquadFilter();
+  const gain = sound.ctx.createGain();
+  src.buffer = sound.noise;
+  band.type = 'bandpass';
+  band.frequency.value = stop ? 420 : 1900;
+  band.Q.value = 0.9;
+  gain.gain.value = stop ? 1 : 0.5;
+  src.connect(band).connect(gain).connect(sound.ctx.destination);
+  src.start();
+}
+
+function setSound(on) {
+  sound.on = on;
+  try { localStorage.setItem('axd-sound', on ? '1' : '0'); } catch (e) { /* private mode */ }
+  if (on) wakeSound();
+  const btn = $('#sound');
+  btn.setAttribute('aria-pressed', on);
+  btn.textContent = on ? 'Sound on' : 'Sound off';
+}
+
+// ---- Start screen and film leader ---------------------------------------
+// Tap to roll: the roll runs through the projector, slows to a stop, and becomes the intro.
+
+let rolling = false;
+const leaderSrc = (id) => `images/mid/${pad(id)}.jpg`;
+
+// The frames, in order: the picked set at speed, then a few that suit this screen's shape
+// slowing to a stop on the photo the intro opens with.
+function leaderRun() {
+  const last = heroFirst();
+  const fits = slideList().filter((id) => id !== last);
+  const slow = fits.slice(-4).concat(last);
+  const fast = LEADER.filter((id) => FRAMES[id - 1] && !slow.includes(id));
+  const run = fast.concat(slow);
+  const gaps = run.map((id, k) => (k < fast.length ? 80 : Math.round(80 * Math.pow(1.45, k - fast.length + 1))));
+  return { run, gaps };
+}
+
+function rollLeader() {
+  if (rolling) return;
+  rolling = true;
+  const el = $('#loader');
+  const img = $('#leader-img');
+  const code = $('#leader-code');
+  const { run, gaps } = leaderRun();
+  let k = 0;
+  let timer;
+
+  root.classList.add('loading');
+  el.classList.remove('done', 'wait');
+  el.classList.add('rolling');
+
+  const frame = () => {
+    const end = k === run.length - 1;
+    img.src = end ? `images/full/${pad(run[k])}.jpg` : leaderSrc(run[k]);
+    img.style.transform = end ? 'none' : `translateY(${(Math.random() * 10 - 5).toFixed(1)}px)`; // gate weave
+    code.textContent = `${run[k]}A`;
+    el.style.setProperty('--run', `${gaps[k] * 3}ms`); // the sprocket holes slow with the film
+    tick(end);
+    timer = setTimeout(end ? finish : frame, end ? 500 : gaps[k++]);
   };
-  const first = $('#hero-img');
-  if (first.complete) done(); else first.addEventListener('load', done);
-  setTimeout(done, 3000); // never trap anyone behind it
-  $('#loader').addEventListener('click', done);
-})();
+
+  // The film stops, the edges pull away, and the leader dissolves into the same photo in the intro.
+  const finish = () => {
+    el.onclick = null;
+    el.classList.remove('rolling');
+    el.classList.add('settle');
+    setTimeout(() => {
+      el.classList.add('done');
+      setTimeout(() => {
+        root.classList.remove('loading');
+        el.classList.remove('settle');
+        rolling = false;
+      }, 600);
+      try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
+    }, 450);
+  };
+
+  // A tap while it rolls skips to the end.
+  el.onclick = () => { clearTimeout(timer); k = run.length - 1; frame(); };
+  timer = setTimeout(frame, 350); // a beat of dark before the first frame
+}
+
+// The start screen: fetch the leader's frames while it waits, so they are sharp from the first one.
+function startScreen() {
+  leaderRun().run.forEach((id) => { new Image().src = leaderSrc(id); });
+  const go = (withSound) => { setSound(withSound); rollLeader(); };
+  $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
+  $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); });
+  $('#roll-go').focus({ preventScroll: true });
+}
+
+// The sound switch replays the leader, so you hear what you turned on.
+$('#sound').addEventListener('click', () => {
+  setSound(!sound.on);
+  if (sound.on && !matchMedia('(prefers-reduced-motion: reduce)').matches) rollLeader();
+});
+// Show the saved choice. If sound was left on, the first tap anywhere wakes it (browsers require one).
+$('#sound').setAttribute('aria-pressed', sound.on);
+$('#sound').textContent = sound.on ? 'Sound on' : 'Sound off';
+addEventListener('pointerdown', () => { if (sound.on) wakeSound(); }, { once: true });
+
+if (root.classList.contains('loading')) startScreen();

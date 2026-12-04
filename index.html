@@ -16,9 +16,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script>
+  // The page opens on the intro, with the header clear over it.
+  document.documentElement.classList.add('intro');
   // Apply the saved darkroom setting before first paint.
   try { if (localStorage.getItem('axd-darkroom') === '1') document.documentElement.classList.add('safe'); } catch (e) {}
-  // Show the A × D loader once per visit, and never for people who prefer reduced motion.
+  // Run the film leader once per visit, and never for people who prefer reduced motion.
   try { if (!sessionStorage.getItem('axd-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch (e) {}
 </script>
 </head>
@@ -35,12 +37,19 @@
   </filter>
 </svg>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <p><span class="l-a">A</span><span class="x">×</span><span class="l-d">D</span></p>
+<!-- Start screen, then the film leader: the roll runs through the projector before the intro. Once per visit. -->
+<div class="loader wait" id="loader">
+  <div class="start" id="start">
+    <p class="axd" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
+    <button type="button" class="start-roll" id="roll-go">Tap to roll</button>
+    <button type="button" class="start-mute" id="roll-mute">No sound</button>
+  </div>
+  <img id="leader-img" alt="">
+  <span class="leader-code" id="leader-code" aria-hidden="true"></span>
 </div>
 
 <header class="top">
-  <h1><a href="./" id="home" aria-label="AxDflicks, back to all frames"><img class="mark" src="images/logo-line.png" width="900" height="827" alt=""><span aria-hidden="true">A<span class="x">×</span>Dflicks</span></a></h1>
+  <h1><a href="./" id="home" aria-label="AxDflicks, back to all frames"><img class="mark" src="images/logo-line.png" width="900" height="827" alt=""><span aria-hidden="true">[A<span class="x">x</span>Dflicks]</span></a></h1>
   <nav class="nav" aria-label="Sections">
     <a href="#sessions" data-mode="sessions">Sessions</a>
     <a href="#about" data-mode="about">About</a>
@@ -49,11 +58,13 @@
 </header>
 
 <main>
-  <!-- Opening: one photo, full width. Which one is set by HERO_WIDE and HERO_TALL in js/main.js. -->
-  <div class="hero">
-    <button type="button" class="hero-open" id="hero"><img class="ph" id="hero-img" alt="" fetchpriority="high"></button>
+  <!-- Intro: a slow full-screen slideshow with A × D in the middle. The roll underneath follows it. -->
+  <div class="hero" id="intro">
+    <button type="button" class="hero-open" id="hero"><img class="ph slide on" alt="" fetchpriority="high"><img class="ph slide" alt=""></button>
+    <p class="axd hero-mark" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
     <span class="hero-code" id="hero-code" aria-hidden="true"></span>
-    <button type="button" class="hero-more" id="hero-more"><span id="hero-count"></span> frames ↓</button>
+    <button type="button" class="hero-sound" id="sound" aria-pressed="false">Sound off</button>
+    <button type="button" class="hero-more" id="hero-more" aria-label="Go to all frames"><span id="hero-count"></span> ↓</button>
   </div>
   <!-- The roll the opening photo came from. The red circle marks the frame you last looked at. -->
   <div class="strip holes roll" aria-label="The roll">
@@ -69,12 +80,12 @@
     <button type="button" class="chip" data-filter="Events" aria-pressed="false">Events<sup></sup></button>
   </div>
 
-  <!-- Gallery: every frame, large. Click one for the closeup. -->
+  <!-- Gallery: every frame as a polaroid, all the same size. Click one for the closeup. -->
   <div class="gallery" id="gallery" aria-label="All frames"></div>
 </main>
 
 <footer class="foot">
-  <span>A <span class="x">×</span> D</span>
+  <span>[A<span class="x">x</span>Dflicks]</span>
   <span class="foot-links">
     <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">Instagram</a>
     <button type="button" class="dark" id="darkroom" aria-pressed="false">
@@ -111,9 +122,8 @@
         <p class="session-code">15A</p>
           <h2 class="session-name">Portraits</h2>
         <div class="session-more">
-          <p>One person, one location, both of us on set. Ask for rates.</p>
-          <button type="button" class="link" data-see="Portraits">See the frames</button>
-          <button type="button" class="link" data-book="Portraits">Book this</button>
+          <button type="button" class="link" data-see="Portraits">Frames</button>
+          <button type="button" class="link" data-book="Portraits">Book</button>
         </div>
       </div>
     </li>
@@ -123,9 +133,8 @@
         <p class="session-code">14A</p>
           <h2 class="session-name">Editorial</h2>
         <div class="session-more">
-          <p>Concept shoots for brands, artists and lookbooks. Ask for rates.</p>
-          <button type="button" class="link" data-see="Editorial">See the frames</button>
-          <button type="button" class="link" data-book="Editorial">Book this</button>
+          <button type="button" class="link" data-see="Editorial">Frames</button>
+          <button type="button" class="link" data-book="Editorial">Book</button>
         </div>
       </div>
     </li>
@@ -135,9 +144,8 @@
         <p class="session-code">12A</p>
           <h2 class="session-name">Events</h2>
         <div class="session-more">
-          <p>Shows, parties, pageants and org nights, with two cameras. Ask for rates.</p>
-          <button type="button" class="link" data-see="Events">See the frames</button>
-          <button type="button" class="link" data-book="Events">Book this</button>
+          <button type="button" class="link" data-see="Events">Frames</button>
+          <button type="button" class="link" data-book="Events">Book</button>
         </div>
       </div>
     </li>
@@ -148,17 +156,17 @@
 <section class="panel about" id="about" aria-label="About" hidden>
   <button type="button" class="close" data-mode="frames" aria-label="Close">×</button>
   <div class="print" id="print">
-    <div class="face front"><img class="ph" id="print-front" src="images/full/03.jpg" alt=""></div>
+    <div class="face front"><img class="ph" id="print-front" src="images/full/03.jpg" alt=""><span class="print-code" id="print-code" aria-hidden="true"></span></div>
     <div class="face back">
       <p class="credit">Made by <a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></p>
       <img class="stamp" src="images/logo.png" width="800" height="800"
            alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
       <h2>A <span class="x">×</span> D</h2>
       <p class="lead">Two photographers behind every frame.</p>
-      <p>We're Ade and David, two college students who shoot every session together: one of us frames, one of us directs, and then we swap.</p>
+      <p>Ade and David, two college students. One frames, one directs, then we swap.</p>
     </div>
   </div>
-  <button type="button" class="link flip" id="flip">Flip the print</button>
+  <button type="button" class="link flip" id="flip">Flip</button>
 </section>
 
 <!-- Book: an order slip slides up from the bottom -->
@@ -167,17 +175,14 @@
   <form class="slip" id="book-form">
     <img class="slip-stamp" src="images/logo.png" width="800" height="800" alt="">
     <h2>Book a frame</h2>
-    <p class="muted">Tap what you want. The email to us writes itself.</p>
-    <label class="field">Date or a note, if you have one
-      <input type="text" name="note" autocomplete="off">
-    </label>
+    <input class="field" type="text" name="note" autocomplete="off" placeholder="Date or note" aria-label="Date or a note, if you have one">
     <div class="picks">
       <button type="submit" class="pick" name="type" value="Portraits">Portraits <span aria-hidden="true">→</span></button>
       <button type="submit" class="pick" name="type" value="Editorial">Editorial <span aria-hidden="true">→</span></button>
       <button type="submit" class="pick" name="type" value="Events">Events <span aria-hidden="true">→</span></button>
       <button type="submit" class="pick" name="type" value="Something else">Something else <span aria-hidden="true">→</span></button>
     </div>
-    <p class="slip-foot">Or message <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">@axdflicks</a> on Instagram.</p>
+    <p class="slip-foot"><a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">@axdflicks</a></p>
   </form>
 </section>
 

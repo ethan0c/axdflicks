@@ -6,7 +6,7 @@
 2. Run:  python3 tools/add_photos.py
 3. Refresh the site.
 
-Each photo is resized into images/full and images/thumb, given the next frame
+Each photo is resized into images/full, images/mid and images/thumb, given the next frame
 number, and appended to js/frames.js. Originals are moved to images/inbox/done.
 Edit the `alt` text in js/frames.js afterwards to describe each photo.
 macOS only (uses the built-in `sips` tool).
@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INBOX = ROOT / "images" / "inbox"
 FULL = ROOT / "images" / "full"
+MID = ROOT / "images" / "mid"
 THUMB = ROOT / "images" / "thumb"
 FRAMES = ROOT / "js" / "frames.js"
 CATS = {"portraits": "Portraits", "editorial": "Editorial", "street": "Street", "events": "Events"}
@@ -49,6 +50,7 @@ def main():
             count += 1
             name = f"{count:02d}.jpg"
             sips("-s", "format", "jpeg", "-s", "formatOptions", "86", "-Z", "2400", str(src), "--out", str(FULL / name))
+            sips("-s", "format", "jpeg", "-s", "formatOptions", "72", "-Z", "1280", str(src), "--out", str(MID / name))
             sips("-s", "format", "jpeg", "-s", "formatOptions", "80", "--resampleHeight", "400", str(src), "--out", str(THUMB / name))
             w, h = size(FULL / name)
             new_lines.append(f"  {{ cat: '{cat}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
