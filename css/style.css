@@ -14,6 +14,7 @@
   --sans: 'Host Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace; /* frame codes only */
   --top: 56px;       /* header height */
+  --foot: 60px;      /* footer height under home */
   --pad: 12px;
 }
 
@@ -101,7 +102,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .axd { display: flex; margin: 0; font: 500 clamp(38px, 9.5vw, 128px) / 1 var(--sans); letter-spacing: -0.04em; }
 
 /* Intro: a slow full-screen slideshow, the header clear on top of it, A × D in the middle */
-.hero { position: relative; height: 100svh; min-height: 360px; background: #0e0e0e; color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
+.hero { position: relative; height: calc(100svh - var(--foot)); min-height: 360px; background: #0e0e0e; color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 140px; background: linear-gradient(rgba(0, 0, 0, .4), transparent); pointer-events: none; }
 .hero-open { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 2s ease; }
@@ -177,7 +178,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .tile:focus-visible { outline-offset: 3px; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px; color: var(--m); font-size: 15px; }
-.foot-home { padding-top: 20px; }
+.foot-home { height: var(--foot); padding-top: 0; padding-bottom: 0; } /* always on screen under the footage */
 .foot-links { display: flex; align-items: center; gap: 24px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }

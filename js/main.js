@@ -449,7 +449,7 @@ function wireModes() {
 // ---- Darkroom ----------------------------------------------------------
 
 function wireDarkroom() {
-  const btns = [...document.querySelectorAll('.dark')]; // one in each footer
+  const btns = [...document.querySelectorAll('.dark[aria-pressed]')]; // one in each footer
   const sync = () => {
     const on = root.classList.contains('safe');
     btns.forEach((btn) => {
@@ -728,6 +728,7 @@ $('#reroll').addEventListener('mouseenter', loadReel, { once: true });
 $('#reroll').addEventListener('click', () => {
   loadReel();
   setSound(true);
+  scrollTo(0, 0); // the button sits in the footer; the roll ends on the top of home
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) rollLeader();
 });
 
