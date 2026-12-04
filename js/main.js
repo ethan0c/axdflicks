@@ -185,7 +185,7 @@ function buildStrip(row, buttons, pick) {
   leader.type = 'button';
   leader.className = 'fr leader';
   leader.setAttribute('aria-label', 'About AxDflicks');
-  leader.innerHTML = '<img src="images/logo-line.png" alt=""><span class="code">AxD</span>';
+  leader.innerHTML = '<img src="images/mark.png" alt=""><span class="code">A<span class="x">×</span>D</span>';
   leader.addEventListener('click', () => setMode('about'));
   row.append(leader);
 
