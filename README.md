@@ -24,7 +24,7 @@ Then visit `http://localhost:8000`.
 | Frames | Its own screen, from the menu. Every photo as a polaroid, all the same size, with its frame code on the lip. The filters narrow the wall by type; the red circle marks the one in use. Instagram and Darkroom are at the bottom. |
 | Closeup | Click a photo to see it alone, with the film strip below. This is the only place the film strip appears. Step with the strip, the arrows, the arrow keys, a click on either half of the photo, or a swipe. The × or Esc closes it. |
 | Red circle | The grease-pencil mark. It circles the frame you last looked at (on the film strip and on its polaroid), the active filter, the screen you are on in the menu, and whatever you point at. |
-| About | A contact sheet from one shoot: black-and-white stills from the behind-the-scenes footage (`images/bts/`), two crossed out with a red ×, and the photo that made it (22A) circled in red with "this one" handwritten under it. Tapping it opens that photo. Beside it, the polaroid with a random photo flips over to the story. |
+| About | A contact sheet from one shoot: black-and-white stills from the behind-the-scenes footage (`images/bts/`), two crossed out with a red ×, and the photo that made it (22A) circled in red with "this one" marked under it. Tapping it opens that photo. Beside it, the polaroid with a random photo flips over to the story. |
 | Book | A photo lab order envelope: tick a kind of shoot (the box gets a red ×), write a date or note on the line, then tear-off stub: send by Instagram (copies the message and opens a chat) or Email (opens a pre-written email). The order number is the next frame on the roll. |
 | Darkroom | The switch in the footer turns the lights off: the site goes dark under a red safelight, and on Frames the prints hang pegged to a drying line, swaying slightly, each one slowly coming up out of blank paper as if still in the developer tray. The choice is remembered. |
 
@@ -59,7 +59,7 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | Which frames are on the film leader's strip, the one it stops on, and how long it runs | `LEADER` and `LEADER_STOP` at the top of `js/main.js`, and `ROLL_MS` further down |
 | How long each Home photo stays (the first one is picked at random) | `SLIDE_MS` at the top of `js/main.js` |
 
-Three typefaces: Host Grotesk for text and Caveat for the handwritten navbar entries and notes (both from Google Fonts), and Helvetica Neue (falling back to Arial) for small capitals and frame codes. To swap the capitals for another font, change `--caps` at the top of `css/style.css`. Sizes follow a fixed scale, also at the top of `css/style.css`: `--fs-s` (11px, capitals and codes), `--fs` (14px, everything else) and `--fs-l` (22px, only the name on Home and the two card titles). Everything is one weight (400).
+One typeface, Host Grotesk (Google Fonts), in three sizes and two weights: capitals at 500 for everything you click or scan, sentence case at 400 only for real sentences and the [AxDflicks] name. Sizes: `--fs-s` 12px (labels, codes, small print), `--fs` 14px (everything else), `--fs-l` 22px (only the name on Home and the two card titles). Colour is black (`#141414`), white and one red (`#C3271B`); every grey is black at a lower opacity. All of it is set once at the top of `css/style.css`; Darkroom has its own safelight colours.
 
 ## Publish
 
