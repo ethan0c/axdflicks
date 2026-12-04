@@ -1,6 +1,6 @@
 # [AxDflicks]
 
-The website for [AxDflicks], a photo studio run by Ade and David (the A and the D). The page opens on a slow full-screen slideshow with [AxDflicks] in the middle and the film roll underneath, then a white wall of polaroids, one per frame. Clicking one opens a closeup with the film strip of every frame underneath.
+The website for [AxDflicks], a photo studio run by Ade and David (the A and the D). Home is one full-screen photo at a time with the name over it. Frames is a white wall of polaroids, one per photo. Clicking any photo opens a closeup with the film strip of every frame underneath.
 
 Plain HTML, CSS and JavaScript. There is no build step and nothing to install.
 
@@ -18,20 +18,17 @@ Then visit `http://localhost:8000`.
 
 | Part | What it does |
 |---|---|
-| Intro | A full-screen slideshow that drifts and crossfades every few seconds, with [AxDflicks] over it and the header clear on top. Wide screens cycle the landscape frames, upright phones the portrait ones. Click it for the closeup of the frame showing, or "41 ↓" to jump to the gallery. |
-| The roll | A slim film strip of every frame under the intro. The red circle follows the slideshow. Click a frame for its closeup. |
-| Red circle | The grease-pencil mark. It circles the frame you last looked at, on both film strips and on its code in the gallery, and circles a menu word or frame code on hover. |
-| Gallery | Every frame as a polaroid, all the same size, with its frame code on the lip. The filters above it narrow the wall by type; the red circle marks the one in use. |
-| Closeup | Click a photo to see it alone, with the film strip below. Step with the strip, the arrows, the arrow keys, a click on either half of the photo, or a swipe. The × or Esc closes it. |
-| Sessions | Three cards, one per kind of shoot: a photo, its frame code, and links to see those frames or book. |
-| About | The last photo you viewed flips over to show the back of the print. |
-| Book | Four buttons, one per shoot type. Tapping one opens a pre-written email to the studio. |
-| Darkroom | In the footer. Turns the whole site safelight red. The choice is remembered. |
 | Start screen | Once per visit: the name on white with "Tap to roll". Tapping starts the film leader with sound; "No sound" starts it silent. Skipped for people who prefer reduced motion. |
-| Film leader | A hand-picked run of frames flashes past like film starting in a projector, slows frame by frame, and stops on the first intro photo, which then becomes the intro. A tap skips it. |
-| Sound | "Sound off / on" at the bottom of the intro. Turning it on replays the leader with the tick, and each slide change ticks after that. Browsers only allow sound after a tap, so it is never on by itself. |
+| Film leader | About six seconds: a strip of film runs up the screen, fast and blurred, slows, and stops on one photo, which grows to fill the screen and becomes Home. With sound on, a recorded film projector (`audio/reel.mp3`) runs and clicks to a stop with the film; if the file has not loaded, a synthesized tick stands in. A tap skips it. |
+| Home | The intro and nothing else: one full-screen photo, changing every 8 seconds with a slow crossfade, with [AxDflicks] over it. Wide screens cycle the landscape frames, upright phones the portrait ones. Click the photo for its closeup, "Roll" to replay the leader, or "28 →" for Frames. When footage is set, it plays instead of the photos: one behind-the-scenes clip on upright phones (`video/home.mp4`), three side by side on wide screens (`video/home-wide.mp4`), and a tap on it opens Frames. Scrolling down shows the footer: Instagram and the Darkroom switch. |
+| Frames | Its own screen, from the menu. Every photo as a polaroid, all the same size, with its frame code on the lip. The filters narrow the wall by type; the red circle marks the one in use. Instagram and Darkroom are at the bottom. |
+| Closeup | Click a photo to see it alone, with the film strip below. This is the only place the film strip appears. Step with the strip, the arrows, the arrow keys, a click on either half of the photo, or a swipe. The × or Esc closes it. |
+| Red circle | The grease-pencil mark. It circles the frame you last looked at (on the film strip and on its polaroid), the active filter, the screen you are on in the menu, and whatever you point at. |
+| About | The last photo you viewed, as a polaroid, flips over to show the back of the print. |
+| Book | Pick the kind of shoot (the red circle marks it), add a date or note, then send it by Instagram or by email. Instagram copies the message and opens a chat with the studio; Email opens a pre-written email. |
+| Darkroom | At the bottom of Frames. Turns the whole site safelight red. The choice is remembered. |
 
-Direct links work: `#sessions`, `#about` and `#book` open straight to that screen, `#frame-3` opens the closeup of frame 3, and `#wall` skips the opening photo.
+Direct links work: `#about` and `#book` open straight to that screen, `#frame-3` opens the closeup of frame 3, and `#frames` opens the polaroid wall.
 
 ## Add photos
 
@@ -51,12 +48,15 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | To change | Edit |
 |---|---|
 | A photo's type or description, or the order of the photos | `js/frames.js` |
-| Session descriptions, the About text, the booking wording on screen | `index.html` |
-| The email address bookings go to, or the pre-written email text | `EMAIL` and `writeEmail` in `js/main.js` |
+| The About text, the booking wording on screen | `index.html` |
+| Where bookings go, or the pre-written message | `EMAIL`, `INSTAGRAM` and `wireBooking` in `js/main.js` |
+| Leave a photo off the site without deleting it | Add `hide: true` to its line in `js/frames.js` |
+| Fix a polaroid that crops badly | Add `at: 'x% y%'` to its line in `js/frames.js` (`50% 0%` keeps the top) |
+| The Home footage, or turn it off | `HOME_VIDEO` (upright) and `HOME_VIDEO_WIDE` in `js/main.js`; set both to `''` for photos only |
+| The projector sound | Replace `audio/reel.mp3`. It should be about 5 seconds, with its final click 4.6 seconds in (`ROLL_MS`) |
 | Colours, type and spacing | The variables at the top of `css/style.css` |
-| Which frames flash past in the film leader | `LEADER` at the top of `js/main.js` |
-| The intro's first photo and its pace | `HERO_WIDE`, `HERO_TALL` and `SLIDE_MS` at the top of `js/main.js` |
-| The three Sessions photos | The `images/full/NN.jpg` paths in the Sessions block of `index.html` |
+| Which frames are on the film leader's strip, and how long it runs | `LEADER` at the top of `js/main.js`, and `ROLL_MS` further down |
+| Home's first photo and its pace | `HERO_WIDE`, `HERO_TALL` and `SLIDE_MS` at the top of `js/main.js` |
 
 The typeface is Host Grotesk; frame codes are set in IBM Plex Mono. Both load from Google Fonts.
 

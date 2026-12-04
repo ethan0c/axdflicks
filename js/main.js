@@ -5,13 +5,20 @@ const EMAIL = 'AxDflicks@gmail.com';
 // The intro slideshow starts on these frames: one for wide screens, one for upright phones.
 const HERO_WIDE = 7;
 const HERO_TALL = 1;
-const SLIDE_MS = 5000; // how long each intro photo stays
-// The frames that flash past in the film leader: the strongest and most varied, in this order.
+const SLIDE_MS = 8000; // how long each home photo stays
+// Short, silent, looping footage on home: one clip for upright screens, three side by side for wide ones.
+// Set both to '' to show the photos instead.
+const HOME_VIDEO = 'video/home.mp4';
+const HOME_VIDEO_WIDE = 'video/home-wide.mp4';
+// The recorded projector sound for the leader. It is cut so its last click lands as the film stops.
+const REEL_SOUND = 'audio/reel.mp3';
+// The frames on the strip of film that runs past in the leader: the strongest and most varied, in this order.
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 
-const state = { sel: 3, filter: 'All', mode: 'frames', open: false };
+// mode: which panel is open ('home' for none). wall: the Frames screen is showing. open: a closeup is showing.
+const state = { sel: 3, filter: 'All', mode: 'home', wall: false, open: false };
 const root = document.documentElement;
 const gallery = $('#gallery');
 const closeup = $('#viewer');
@@ -19,8 +26,7 @@ const viewer = $('.viewer-photo');
 const tiles = [];
 const row = $('#row');
 const viewerImg = $('#viewer-img');
-const frameButtons = []; // the strip under a closeup
-const rollButtons = [];  // the same roll, under the opening photo
+const frameButtons = []; // the film strip under a closeup
 
 // ---- Gallery -----------------------------------------------------------
 
@@ -37,6 +43,7 @@ function buildGallery() {
     img.alt = '';
     img.decoding = 'async';
     if (i > 5) img.loading = 'lazy';
+    if (f.at) img.style.objectPosition = f.at; // where the square crop should centre
     img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
     img.sizes = '(max-width: 640px) 46vw, (max-width: 1700px) 30vw, 22vw';
@@ -60,13 +67,13 @@ function buildGallery() {
   });
 }
 
-// ---- Intro: a slow slideshow, with the roll underneath following it ------
+// ---- Home: one full-screen photo at a time, slowly changing ---------------
 
 // Wide screens show the landscape frames, upright phones the portrait ones, so nothing is badly cropped.
 function slideList() {
   const tall = matchMedia('(orientation: portrait)').matches;
   const ids = FRAMES.map((f, i) => ({ id: i + 1, r: f.w / f.h }))
-    .filter((x) => (tall ? x.r < 0.85 : x.r > 1.25 && x.r < 2.2))
+    .filter((x) => shown(FRAMES[x.id - 1]) && (tall ? x.r < 0.85 : x.r > 1.25 && x.r < 2.2))
     .map((x) => x.id);
   const first = tall ? HERO_TALL : HERO_WIDE;
   const at = Math.max(0, ids.indexOf(first));
@@ -74,7 +81,9 @@ function slideList() {
 }
 
 let heroStart = () => {};
-let heroFirst = () => 1; // the frame the intro opens on
+let heroFirst = () => 1; // the frame home is showing
+
+let filming = () => false; // is the home footage showing
 
 function buildHero() {
   const layers = [...document.querySelectorAll('.slide')];
@@ -84,47 +93,81 @@ function buildHero() {
   let top = 0; // which of the two stacked images is showing
 
   const label = (id) => {
-    $('#hero').setAttribute('aria-label', `Open frame ${id}: ${FRAMES[id - 1].alt}`);
+    if (!filming()) $('#hero').setAttribute('aria-label', `Open frame ${id}: ${FRAMES[id - 1].alt}`);
     $('#hero-code').textContent = `${id}A`;
     state.sel = id;
     mark(id);
-    centre(rollButtons[id - 1]);
   };
+  // The new photo fades in on top of the old one, so the screen never dips to black between them.
   const show = (id) => {
     const next = layers[1 - top];
+    const prev = layers[top];
     next.onload = next.onerror = () => {
-      next.classList.remove('on');
-      void next.offsetWidth; // restart the slow zoom
+      next.style.zIndex = 1;
+      prev.style.zIndex = 0;
       next.classList.add('on');
-      layers[top].classList.remove('on');
       top = 1 - top;
-      tick();
+      setTimeout(() => { if (layers[top] === next) prev.classList.remove('on'); }, 2200);
       label(id);
     };
     next.src = `images/full/${pad(id)}.jpg`;
   };
-  const tick = () => {
-    // Hold still while something is open, the tab is hidden, or the intro is scrolled away.
-    if (state.open || state.mode !== 'frames' || document.hidden || !root.classList.contains('intro')) return;
+  const advance = () => {
+    // Hold still while anything else is on screen or the tab is hidden.
+    if (state.open || state.wall || state.mode !== 'home' || document.hidden || root.classList.contains('loading') || filming()) return;
     n = (n + 1) % ids.length;
     show(ids[n]);
   };
 
   layers[0].src = `images/full/${pad(ids[0])}.jpg`;
-  heroStart = () => label(ids[0]); // once the roll exists
-  heroFirst = () => ids[0];
-  if (!still && ids.length > 1) setInterval(tick, SLIDE_MS);
-  matchMedia('(orientation: portrait)').addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); });
+  heroStart = () => label(ids[0]); // once the strips and tiles exist
+  heroFirst = () => ids[n];
+  if (!still && ids.length > 1) setInterval(advance, SLIDE_MS);
 
-  $('#hero').addEventListener('click', () => openCloseup(ids[n]));
-  $('#hero-count').textContent = FRAMES.length;
-  $('#hero-more').addEventListener('click', toWall);
+  // Footage on home. The photo underneath shows until the clip can play.
+  const upright = matchMedia('(orientation: portrait)');
+  let clip = null;
+  const footage = () => {
+    const src = upright.matches ? HOME_VIDEO : HOME_VIDEO_WIDE;
+    const want = Boolean(src) && !still;
+    if (want && !clip) {
+      clip = document.createElement('video');
+      Object.assign(clip, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+      clip.setAttribute('muted', '');
+      clip.setAttribute('playsinline', '');
+      clip.className = 'slide clip';
+      clip.addEventListener('playing', () => clip.classList.add('on'));
+      $('#hero').append(clip);
+    }
+    if (want && clip.getAttribute('src') !== src) { clip.classList.remove('on'); clip.src = src; }
+    if (clip) {
+      clip.hidden = !want;
+      if (want) clip.play().catch(() => {}); else clip.pause();
+    }
+    root.classList.toggle('footage', want);
+    if (want) $('#hero').setAttribute('aria-label', 'Behind the scenes. Open the frames');
+  };
+  filming = () => Boolean(clip) && !clip.hidden;
+  footage();
+  upright.addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); footage(); });
 
-  // The header sits clear over the intro and turns solid once you scroll past it.
-  new IntersectionObserver(([e]) => root.classList.toggle('intro', e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' }).observe($('#intro'));
+  // With footage playing there is no single photo to open, so a tap goes to the frames.
+  $('#hero').addEventListener('click', () => (filming() ? setWall(true, true) : openCloseup(ids[n])));
+  $('#hero-count').textContent = FRAMES.filter(shown).length;
+  $('#hero-more').addEventListener('click', () => setWall(true, true));
 }
 
-const toWall = (smooth) => $('#wall').scrollIntoView({ behavior: smooth === false ? 'auto' : 'smooth' });
+// ---- Frames: the polaroid wall, its own screen ----------------------------
+
+function setWall(on, toTop) {
+  state.wall = on;
+  $('#frames').hidden = !on;
+  root.classList.toggle('intro', !on); // the header is clear over home, solid over the wall
+  $('#nav-frames').classList.toggle('on', on);
+  if (on && toTop) $('#frames').scrollTop = 0;
+  syncLock();
+  syncHash();
+}
 
 // Show only the frames that pass the filter.
 function layout() {
@@ -173,20 +216,22 @@ function buildStrip(row, buttons, pick) {
 
 // ---- Closeup -----------------------------------------------------------
 
-const syncLock = () => root.classList.toggle('lock', state.open || state.mode !== 'frames');
+const syncLock = () => root.classList.toggle('lock', state.open || state.wall || state.mode !== 'home');
 
 // Keep the address in step, so a panel or a single frame can be linked to.
 function syncHash() {
-  const hash = state.mode !== 'frames' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : '';
+  const hash = state.mode !== 'home' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : state.wall ? '#frames' : '';
   try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
 }
 
-// Open whatever the address names: a panel, a frame, or the plain wall.
+// Open whatever the address names: a panel, a frame, the wall, or home.
 function readHash() {
   const hash = location.hash.slice(1);
   const frame = /^frame-(\d+)$/.exec(hash);
-  if (frame && FRAMES[frame[1] - 1]) { setMode('frames'); openCloseup(Number(frame[1])); } else setMode(hash);
-  if (hash === 'wall') toWall(false); // straight to the gallery, past the opening photo
+  if (frame && FRAMES[frame[1] - 1]) { setMode('home'); openCloseup(Number(frame[1])); return; }
+  if (hash === 'frames') { setMode('home'); setWall(true); return; }
+  if (!hash) setWall(false);
+  setMode(hash);
 }
 
 let opener; // what had focus when the closeup opened
@@ -208,13 +253,14 @@ function closeCloseup() {
   closeup.classList.remove('open');
   closeup.hidden = true;
   syncLock();
-  centre(rollButtons[state.sel - 1]);
   const tile = opener && opener.isConnected ? opener : tiles[state.sel - 1];
   if (tile.isConnected) tile.focus({ preventScroll: true });
   syncHash();
 }
 
-const matches = (f) => state.filter === 'All' || f.cat === state.filter;
+// A frame marked `hide: true` in js/frames.js stays off the site everywhere.
+const shown = (f) => !f.hide;
+const matches = (f) => shown(f) && (state.filter === 'All' || f.cat === state.filter);
 
 function select(id, jump) {
   state.sel = id;
@@ -235,7 +281,7 @@ function select(id, jump) {
     next.src = src;
   }
 
-  $('#viewer-info').textContent = `${id} / ${FRAMES.length} · ${f.cat}`;
+  $('#viewer-info').textContent = `${id}A · ${f.cat}`;
   mark(id);
   centre(frameButtons[id - 1], jump);
   syncHash();
@@ -244,7 +290,7 @@ function select(id, jump) {
 
 // The grease-pencil circle: one frame is marked everywhere it appears, on both strips and on the wall.
 function mark(id) {
-  [frameButtons, rollButtons, tiles].forEach((list) => list.forEach((b, i) => b.classList.toggle('picked', i + 1 === id)));
+  [frameButtons, tiles].forEach((list) => list.forEach((b, i) => b.classList.toggle('picked', i + 1 === id)));
 }
 
 // Keep the picked frame in the middle of the strip without moving the page.
@@ -297,8 +343,8 @@ function wireViewer() {
   $('#viewer-close').addEventListener('click', closeCloseup);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (state.mode !== 'frames') setMode('frames'); else closeCloseup(); }
-    if (!state.open || state.mode !== 'frames' || e.target.closest('input, select, textarea')) return;
+    if (e.key === 'Escape') { if (state.mode !== 'home') setMode('home'); else if (state.open) closeCloseup(); else setWall(false); }
+    if (!state.open || state.mode !== 'home' || e.target.closest('input, select, textarea')) return;
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
@@ -319,14 +365,14 @@ function wireViewer() {
   });
 }
 
-// ---- Modes: Sessions, About and Book open over the wall ---------------
+// ---- Panels: About and Book open over whatever is showing ----------------
 
-const MODES = ['frames', 'sessions', 'about', 'book'];
+const MODES = ['home', 'about', 'book']; // 'home' means no panel is open
 const print = $('#print');
 let flipTimer;
 
 function setMode(mode) {
-  if (!MODES.includes(mode)) mode = 'frames';
+  if (!MODES.includes(mode)) mode = 'home';
   state.mode = mode;
   clearTimeout(flipTimer);
 
@@ -358,20 +404,13 @@ function wireModes() {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       // Tapping the open section again closes it.
-      setMode(el.dataset.mode === state.mode ? 'frames' : el.dataset.mode);
+      setMode(el.dataset.mode === state.mode ? 'home' : el.dataset.mode);
     });
   });
 
   // Clicking the veil behind the print or the slip closes it.
   document.querySelectorAll('.panel').forEach((p) => {
-    p.addEventListener('click', (e) => { if (e.target === p || e.target.matches('.session-list')) setMode('frames'); });
-  });
-
-  document.querySelectorAll('[data-see]').forEach((b) => {
-    b.addEventListener('click', () => { closeCloseup(); setFilter(b.dataset.see); setMode('frames'); toWall(false); });
-  });
-  document.querySelectorAll('[data-book]').forEach((b) => {
-    b.addEventListener('click', () => setMode('book')); // same booking card as everywhere else
+    p.addEventListener('click', (e) => { if (e.target === p) setMode('home'); });
   });
 
   // About: flip the print back and forth.
@@ -379,13 +418,14 @@ function wireModes() {
   print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
   $('#flip').addEventListener('click', flip);
 
-  // The name in the header: back to the full wall.
+  // Frames in the menu opens the wall. The name in the header goes home.
+  $('#nav-frames').addEventListener('click', (e) => { e.preventDefault(); closeCloseup(); setMode('home'); setWall(true); });
   $('#home').addEventListener('click', (e) => {
     e.preventDefault();
     closeCloseup();
-    setMode('frames');
+    setMode('home');
     setFilter('All');
-    scrollTo({ top: 0, behavior: 'smooth' });
+    setWall(false);
   });
 
   window.addEventListener('hashchange', readHash);
@@ -395,53 +435,73 @@ function wireModes() {
 // ---- Darkroom ----------------------------------------------------------
 
 function wireDarkroom() {
-  const btn = $('#darkroom');
+  const btns = [...document.querySelectorAll('.dark')]; // one in each footer
   const sync = () => {
     const on = root.classList.contains('safe');
-    btn.setAttribute('aria-pressed', on);
-    btn.querySelector('.label').textContent = on ? 'Lights on' : 'Darkroom';
+    btns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', on);
+      btn.querySelector('.label').textContent = on ? 'Lights on' : 'Darkroom';
+    });
   };
-  btn.addEventListener('click', () => {
+  btns.forEach((btn) => btn.addEventListener('click', () => {
     const on = root.classList.toggle('safe');
     try { localStorage.setItem('axd-darkroom', on ? '1' : '0'); } catch (e) { /* private mode */ }
     sync();
-  });
+  }));
   sync();
 }
 
-// ---- Booking: compose an email, no server needed -----------------------
+// ---- Booking: Instagram or email, no server needed ----------------------
 
-// One tap: each shoot type is its own send button.
-function writeEmail(type, note) {
-  const what = type === 'Something else' ? 'a shoot' : `${type === 'Events' ? 'an' : 'a'} ${type.toLowerCase()} shoot`;
-  const body = ['Hi Ade and David,', '', `I'd like to book ${what}.`, note ? `\n${note}` : null, ''].filter((l) => l !== null);
-  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Shoot request: ${type}`)}&body=${encodeURIComponent(body.join('\n'))}`;
-}
+const INSTAGRAM = 'axdflicks';
 
 function wireBooking() {
-  $('#book-form').addEventListener('submit', (e) => {
+  const form = $('#book-form');
+  const picks = [...form.querySelectorAll('.pick')];
+  const said = $('#book-said');
+  picks.forEach((b) => b.addEventListener('click', () => {
+    picks.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+  }));
+
+  // The message both buttons send: the kind of shoot, plus the note if there is one.
+  const request = () => {
+    const type = picks.find((b) => b.classList.contains('on')).textContent;
+    const note = form.elements.note.value.trim();
+    const what = type === 'Something else' ? 'a shoot' : `${type === 'Events' ? 'an' : 'a'} ${type.toLowerCase()} shoot`;
+    return { type, text: [`Hi Ade and David, I'd like to book ${what}.`, note].filter(Boolean).join('\n\n') };
+  };
+
+  // Instagram cannot be handed a message, so copy it and open the chat ready to paste.
+  $('#send-ig').addEventListener('click', () => {
+    const { text } = request();
+    const copied = navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
+    window.open(`https://ig.me/m/${INSTAGRAM}`, '_blank', 'noopener');
+    copied.then((ok) => { said.textContent = ok ? 'Message copied. Paste it into the chat.' : `Message @${INSTAGRAM} on Instagram.`; });
+  });
+
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const type = e.submitter && e.submitter.value ? e.submitter.value : 'Something else';
-    writeEmail(type, e.target.elements.note.value.trim());
+    const { type, text } = request();
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Shoot request: ${type}`)}&body=${encodeURIComponent(text)}`;
+    said.textContent = `Nothing opened? Email ${EMAIL}`;
   });
 }
 
 buildHero();
 buildGallery();
 buildStrip(row, frameButtons, select);
-buildStrip($('#roll'), rollButtons, openCloseup);
 heroStart();
 
 // Show how many frames each filter holds.
 document.querySelectorAll('.chip').forEach((c) => {
   const name = c.dataset.filter;
-  c.querySelector('sup').textContent = name === 'All' ? FRAMES.length : FRAMES.filter((f) => f.cat === name).length;
+  c.querySelector('sup').textContent = FRAMES.filter((f) => shown(f) && (name === 'All' || f.cat === name)).length;
 });
 wireViewer();
 wireModes();
 wireDarkroom();
 wireBooking();
-layout();
+setFilter('All'); // also takes hidden frames off the wall and the strip
 
 // ---- Sound: a projector tick, only once the visitor asks for it ---------
 
@@ -464,110 +524,195 @@ function wakeSound() {
 
 const audible = () => sound.on && sound.ctx && sound.ctx.state === 'running';
 
-// A sharp click for each frame; a lower, heavier one when the film stops.
+// One frame through the gate: a sharp click over a short low knock. The stop is a heavier clunk.
 function tick(stop) {
   if (!audible()) return;
-  const src = sound.ctx.createBufferSource();
-  const band = sound.ctx.createBiquadFilter();
-  const gain = sound.ctx.createGain();
-  src.buffer = sound.noise;
+  const ctx = sound.ctx;
+  const now = ctx.currentTime;
+  const out = ctx.createGain();
+  out.gain.value = stop ? 0.9 : 0.45;
+  out.connect(ctx.destination);
+
+  const click = ctx.createBufferSource();
+  const band = ctx.createBiquadFilter();
+  click.buffer = sound.noise;
   band.type = 'bandpass';
-  band.frequency.value = stop ? 420 : 1900;
-  band.Q.value = 0.9;
-  gain.gain.value = stop ? 1 : 0.5;
-  src.connect(band).connect(gain).connect(sound.ctx.destination);
+  band.frequency.value = stop ? 900 : 2600;
+  band.Q.value = 1.2;
+  click.connect(band).connect(out);
+  click.start(now);
+
+  const knock = ctx.createOscillator();
+  const env = ctx.createGain();
+  knock.type = 'triangle';
+  knock.frequency.setValueAtTime(stop ? 120 : 190, now);
+  knock.frequency.exponentialRampToValueAtTime(stop ? 50 : 90, now + 0.05);
+  env.gain.setValueAtTime(stop ? 0.9 : 0.35, now);
+  env.gain.exponentialRampToValueAtTime(0.001, now + (stop ? 0.16 : 0.05));
+  knock.connect(env).connect(out);
+  knock.start(now);
+  knock.stop(now + 0.2);
+}
+
+// The projector's motor: a low whirr under the ticks while the film runs. Returns how to stop it.
+function whirr() {
+  if (!audible()) return () => {};
+  const ctx = sound.ctx;
+  const len = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let k = 0; k < len; k++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[k] = last * 3.5; } // soft, low noise
+  const src = ctx.createBufferSource();
+  const low = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  src.buffer = buf;
+  src.loop = true;
+  low.type = 'lowpass';
+  low.frequency.value = 420;
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.25);
+  src.connect(low).connect(gain).connect(ctx.destination);
   src.start();
+  return () => {
+    gain.gain.cancelScheduledValues(ctx.currentTime);
+    gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    src.stop(ctx.currentTime + 0.6);
+  };
+}
+
+// The recorded projector, fetched while the start screen waits. Until it is ready the leader uses the made-up ticks above.
+const reel = { el: null, ready: false };
+function loadReel() {
+  if (reel.el || !REEL_SOUND) return;
+  reel.el = new Audio();
+  reel.el.preload = 'auto';
+  reel.el.addEventListener('canplaythrough', () => { reel.ready = true; }, { once: true });
+  reel.el.src = REEL_SOUND;
+}
+// Plays it from the top. Returns how to cut it short, or null if the recording cannot be used.
+function playReel() {
+  if (!sound.on || !reel.ready) return null;
+  const a = reel.el;
+  a.currentTime = 0;
+  a.volume = 1;
+  a.play().catch(() => {});
+  return () => {
+    const fade = setInterval(() => {
+      a.volume = Math.max(0, a.volume - 0.2);
+      if (a.volume === 0) { clearInterval(fade); a.pause(); }
+    }, 40);
+  };
 }
 
 function setSound(on) {
   sound.on = on;
   try { localStorage.setItem('axd-sound', on ? '1' : '0'); } catch (e) { /* private mode */ }
   if (on) wakeSound();
-  const btn = $('#sound');
-  btn.setAttribute('aria-pressed', on);
-  btn.textContent = on ? 'Sound on' : 'Sound off';
 }
 
 // ---- Start screen and film leader ---------------------------------------
-// Tap to roll: the roll runs through the projector, slows to a stop, and becomes the intro.
+// Tap to roll: a strip of film runs up the screen, fast and blurred, slows, and stops on one photo.
+// That photo then grows to fill the screen and becomes home.
 
 let rolling = false;
+const ROLL_MS = 4600; // how long the film travels
 const leaderSrc = (id) => `images/mid/${pad(id)}.jpg`;
 
-// The frames, in order: the picked set at speed, then a few that suit this screen's shape
-// slowing to a stop on the photo the intro opens with.
+// The frames on the strip, in order, ending on the photo home is showing.
 function leaderRun() {
   const last = heroFirst();
-  const fits = slideList().filter((id) => id !== last);
-  const slow = fits.slice(-4).concat(last);
-  const fast = LEADER.filter((id) => FRAMES[id - 1] && !slow.includes(id));
-  const run = fast.concat(slow);
-  const gaps = run.map((id, k) => (k < fast.length ? 80 : Math.round(80 * Math.pow(1.45, k - fast.length + 1))));
-  return { run, gaps };
+  return LEADER.filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]) && id !== last).concat(last);
 }
 
 function rollLeader() {
   if (rolling) return;
   rolling = true;
   const el = $('#loader');
-  const img = $('#leader-img');
-  const code = $('#leader-code');
-  const { run, gaps } = leaderRun();
-  let k = 0;
-  let timer;
+  const film = $('#film');
+  const big = $('#leader-img');
+  const run = leaderRun();
 
+  film.style.transform = film.style.filter = '';
+  film.replaceChildren(...run.map((id) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const img = new Image();
+    img.alt = '';
+    img.src = leaderSrc(id);
+    cell.append(img);
+    return cell;
+  }));
+  big.hidden = true;
   root.classList.add('loading');
-  el.classList.remove('done', 'wait');
-  el.classList.add('rolling');
+  el.classList.remove('done', 'wait', 'settle');
 
-  const frame = () => {
-    const end = k === run.length - 1;
-    img.src = end ? `images/full/${pad(run[k])}.jpg` : leaderSrc(run[k]);
-    img.style.transform = end ? 'none' : `translateY(${(Math.random() * 10 - 5).toFixed(1)}px)`; // gate weave
-    code.textContent = `${run[k]}A`;
-    el.style.setProperty('--run', `${gaps[k] * 3}ms`); // the sprocket holes slow with the film
-    tick(end);
-    timer = setTimeout(end ? finish : frame, end ? 500 : gaps[k++]);
+  const cells = [...film.children];
+  const pitch = cells[1].offsetTop - cells[0].offsetTop; // one frame plus the gap
+  const dist = pitch * (cells.length - 1);
+  const ease = (t) => 1 - Math.pow(1 - t, 4); // quick away, long slow stop
+  let t0;
+  let at = 0;
+  let skip = false;
+  const cut = playReel(); // the recording, if it is loaded
+  const hush = cut ? () => {} : whirr();
+
+  const step = (now) => {
+    if (t0 === undefined) t0 = now;
+    const t = skip ? 1 : Math.min(1, (now - t0) / ROLL_MS);
+    const y = dist * ease(t);
+    const speed = (4 * Math.pow(1 - t, 3) * dist) / ROLL_MS; // px per ms
+    film.style.transform = `translate3d(0, ${-y}px, 0)`;
+    film.style.filter = speed > 0.7 ? `blur(${Math.min(4, speed * 0.9).toFixed(1)}px)` : 'none'; // motion blur while it is moving fast
+    const passed = Math.round(y / pitch);
+    if (passed !== at) { at = passed; if (t < 1 && !cut) tick(); } // one tick per frame through the gate
+    if (t < 1) requestAnimationFrame(step); else settle();
   };
 
-  // The film stops, the edges pull away, and the leader dissolves into the same photo in the intro.
-  const finish = () => {
+  // The film has stopped: the frame in the gate grows to fill the screen, then the leader dissolves.
+  const settle = () => {
     el.onclick = null;
-    el.classList.remove('rolling');
-    el.classList.add('settle');
+    hush();
+    if (!cut) tick(true); else if (skip) cut(); // the recording ends on its own click
+
+    const r = cells[cells.length - 1].getBoundingClientRect();
+    big.src = `images/full/${pad(run[run.length - 1])}.jpg`;
+    Object.assign(big.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    big.hidden = false;
     setTimeout(() => {
-      el.classList.add('done');
-      setTimeout(() => {
-        root.classList.remove('loading');
-        el.classList.remove('settle');
-        rolling = false;
-      }, 600);
-      try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
-    }, 450);
+      el.classList.add('settle');
+      Object.assign(big.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
+    }, 350);
+    setTimeout(() => el.classList.add('done'), 1300);
+    setTimeout(() => {
+      root.classList.remove('loading');
+      film.replaceChildren();
+      rolling = false;
+    }, 1900);
+    try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
   };
 
-  // A tap while it rolls skips to the end.
-  el.onclick = () => { clearTimeout(timer); k = run.length - 1; frame(); };
-  timer = setTimeout(frame, 350); // a beat of dark before the first frame
+  el.onclick = () => { skip = true; }; // a tap while it rolls skips to the stop
+  requestAnimationFrame(step);
 }
 
-// The start screen: fetch the leader's frames while it waits, so they are sharp from the first one.
+// The start screen: fetch the strip's frames while it waits, so they are sharp from the first one.
 function startScreen() {
-  leaderRun().run.forEach((id) => { new Image().src = leaderSrc(id); });
+  leaderRun().forEach((id) => { new Image().src = leaderSrc(id); });
+  loadReel();
   const go = (withSound) => { setSound(withSound); rollLeader(); };
   $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
   $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); });
   $('#roll-go').focus({ preventScroll: true });
 }
 
-// The sound switch replays the leader, so you hear what you turned on.
-$('#sound').addEventListener('click', () => {
-  setSound(!sound.on);
-  if (sound.on && !matchMedia('(prefers-reduced-motion: reduce)').matches) rollLeader();
+// "Roll" on home plays the leader again, with sound.
+$('#reroll').addEventListener('mouseenter', loadReel, { once: true });
+$('#reroll').addEventListener('click', () => {
+  loadReel();
+  setSound(true);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) rollLeader();
 });
-// Show the saved choice. If sound was left on, the first tap anywhere wakes it (browsers require one).
-$('#sound').setAttribute('aria-pressed', sound.on);
-$('#sound').textContent = sound.on ? 'Sound on' : 'Sound off';
-addEventListener('pointerdown', () => { if (sound.on) wakeSound(); }, { once: true });
 
 if (root.classList.contains('loading')) startScreen();

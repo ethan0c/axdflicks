@@ -38,42 +38,51 @@
   </filter>
 </svg>
 
-<!-- Start screen, then the film leader: the roll runs through the projector before the intro. Once per visit. -->
+<!-- Start screen, then the film leader: a strip of film runs past, slows, and stops on the first photo. Once per visit. -->
 <div class="loader wait" id="loader">
   <div class="start" id="start">
     <p class="axd" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
     <button type="button" class="start-roll" id="roll-go">Tap to roll</button>
     <button type="button" class="start-mute" id="roll-mute">No sound</button>
   </div>
-  <img id="leader-img" alt="">
-  <span class="leader-code" id="leader-code" aria-hidden="true"></span>
+  <div class="reel"><div class="film" id="film"></div></div>
+  <img id="leader-img" alt="" hidden>
 </div>
 
 <header class="top">
   <h1><a href="./" id="home" aria-label="AxDflicks, back to all frames"><img class="mark" src="images/logo-line.png" width="900" height="827" alt=""><span aria-hidden="true">[A<span class="x">x</span>Dflicks]</span></a></h1>
   <nav class="nav" aria-label="Sections">
-    <a href="#sessions" data-mode="sessions">Sessions</a>
+    <a href="#frames" id="nav-frames">Frames</a>
     <a href="#about" data-mode="about">About</a>
     <a href="#book" data-mode="book">Book</a>
   </nav>
 </header>
 
 <main>
-  <!-- Intro: a slow full-screen slideshow with A × D in the middle. The roll underneath follows it. -->
+  <!-- Home is the intro and nothing else: one full-screen photo at a time, slowly changing, with the name over it. -->
   <div class="hero" id="intro">
     <button type="button" class="hero-open" id="hero"><img class="ph slide on" alt="" fetchpriority="high"><img class="ph slide" alt=""></button>
     <p class="axd hero-mark" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
     <span class="hero-code" id="hero-code" aria-hidden="true"></span>
-    <button type="button" class="hero-sound" id="sound" aria-pressed="false">Sound off</button>
-    <button type="button" class="hero-more" id="hero-more" aria-label="Go to all frames"><span id="hero-count"></span> ↓</button>
-  </div>
-  <!-- The roll the opening photo came from. The red circle marks the frame you last looked at. -->
-  <div class="strip holes roll" aria-label="The roll">
-    <div class="strip-row" id="roll"></div>
-    <div class="holes-b"></div>
+    <button type="button" class="hero-sound" id="reroll" aria-label="Play the film roll again">Roll</button>
+    <button type="button" class="hero-more" id="hero-more" aria-label="Go to all frames"><span id="hero-count"></span> →</button>
   </div>
 
-  <div class="chips" id="wall" role="group" aria-label="Filter frames">
+  <footer class="foot foot-home">
+    <span>[A<span class="x">x</span>Dflicks]</span>
+    <span class="foot-links">
+      <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">Instagram</a>
+      <button type="button" class="dark" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <span class="label">Darkroom</span>
+      </button>
+    </span>
+  </footer>
+</main>
+
+<!-- Frames: every photo as a polaroid. Its own screen, under the header. -->
+<section class="wall" id="frames" aria-label="All frames" hidden>
+  <div class="chips" role="group" aria-label="Filter frames">
     <button type="button" class="chip on" data-filter="All" aria-pressed="true">All<sup></sup></button>
     <button type="button" class="chip" data-filter="Portraits" aria-pressed="false">Portraits<sup></sup></button>
     <button type="button" class="chip" data-filter="Editorial" aria-pressed="false">Editorial<sup></sup></button>
@@ -83,18 +92,18 @@
 
   <!-- Gallery: every frame as a polaroid, all the same size. Click one for the closeup. -->
   <div class="gallery" id="gallery" aria-label="All frames"></div>
-</main>
 
-<footer class="foot">
-  <span>[A<span class="x">x</span>Dflicks]</span>
-  <span class="foot-links">
-    <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">Instagram</a>
-    <button type="button" class="dark" id="darkroom" aria-pressed="false">
-      <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
-      <span class="label">Darkroom</span>
-    </button>
-  </span>
-</footer>
+  <footer class="foot">
+    <span>[A<span class="x">x</span>Dflicks]</span>
+    <span class="foot-links">
+      <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">Instagram</a>
+      <button type="button" class="dark" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <span class="label">Darkroom</span>
+      </button>
+    </span>
+  </footer>
+</section>
 
 <!-- Closeup: one frame on the light table, with the roll it came from underneath -->
 <section id="viewer" class="closeup" role="dialog" aria-modal="true" aria-label="Photo closeup" hidden>
@@ -113,49 +122,9 @@
   </div>
 </section>
 
-<!-- Sessions: three cards, one per kind of shoot -->
-<section class="panel sessions" id="sessions" aria-label="Sessions" hidden>
-  <button type="button" class="close" data-mode="frames" aria-label="Close">×</button>
-  <ul class="session-list">
-    <li>
-      <img class="ph" src="images/full/15.jpg" alt="Man in a black suit in hard sunlight with a brick building behind">
-      <div class="session-text">
-        <p class="session-code">15A</p>
-          <h2 class="session-name">Portraits</h2>
-        <div class="session-more">
-          <button type="button" class="link" data-see="Portraits">Frames</button>
-          <button type="button" class="link" data-book="Portraits">Book</button>
-        </div>
-      </div>
-    </li>
-    <li>
-      <img class="ph" src="images/full/14.jpg" alt="Two hands raised over a hidden face against a dark background">
-      <div class="session-text">
-        <p class="session-code">14A</p>
-          <h2 class="session-name">Editorial</h2>
-        <div class="session-more">
-          <button type="button" class="link" data-see="Editorial">Frames</button>
-          <button type="button" class="link" data-book="Editorial">Book</button>
-        </div>
-      </div>
-    </li>
-    <li>
-      <img class="ph" src="images/full/12.jpg" alt="Two people on a stage, one in a red gown, in front of red curtains">
-      <div class="session-text">
-        <p class="session-code">12A</p>
-          <h2 class="session-name">Events</h2>
-        <div class="session-more">
-          <button type="button" class="link" data-see="Events">Frames</button>
-          <button type="button" class="link" data-book="Events">Book</button>
-        </div>
-      </div>
-    </li>
-  </ul>
-</section>
-
 <!-- About: the photo you were looking at flips over; we're on the back -->
 <section class="panel about" id="about" aria-label="About" hidden>
-  <button type="button" class="close" data-mode="frames" aria-label="Close">×</button>
+  <button type="button" class="close" data-mode="home" aria-label="Close">×</button>
   <div class="print" id="print">
     <div class="face front"><img class="ph" id="print-front" src="images/full/03.jpg" alt=""><span class="print-code" id="print-code" aria-hidden="true"></span></div>
     <div class="face back">
@@ -170,20 +139,24 @@
   <button type="button" class="link flip" id="flip">Flip</button>
 </section>
 
-<!-- Book: an order slip slides up from the bottom -->
+<!-- Book: pick the kind of shoot, add a note, send it by Instagram or email -->
 <section class="panel book" id="book" aria-label="Book a shoot" hidden>
-  <button type="button" class="close" data-mode="frames" aria-label="Close">×</button>
+  <button type="button" class="close" data-mode="home" aria-label="Close">×</button>
   <form class="slip" id="book-form">
     <img class="slip-stamp" src="images/logo.png" width="800" height="800" alt="">
     <h2>Book a frame</h2>
-    <input class="field" type="text" name="note" autocomplete="off" placeholder="Date or note" aria-label="Date or a note, if you have one">
-    <div class="picks">
-      <button type="submit" class="pick" name="type" value="Portraits">Portraits <span aria-hidden="true">→</span></button>
-      <button type="submit" class="pick" name="type" value="Editorial">Editorial <span aria-hidden="true">→</span></button>
-      <button type="submit" class="pick" name="type" value="Events">Events <span aria-hidden="true">→</span></button>
-      <button type="submit" class="pick" name="type" value="Something else">Something else <span aria-hidden="true">→</span></button>
+    <div class="picks" role="radiogroup" aria-label="Kind of shoot">
+      <button type="button" class="pick on" role="radio" aria-checked="true">Portraits</button>
+      <button type="button" class="pick" role="radio" aria-checked="false">Editorial</button>
+      <button type="button" class="pick" role="radio" aria-checked="false">Events</button>
+      <button type="button" class="pick" role="radio" aria-checked="false">Something else</button>
     </div>
-    <p class="slip-foot"><a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">@axdflicks</a></p>
+    <input class="field" type="text" name="note" autocomplete="off" placeholder="Date or note" aria-label="Date or a note, if you have one">
+    <div class="sends">
+      <button type="button" class="send" id="send-ig">Instagram <span aria-hidden="true">→</span></button>
+      <button type="submit" class="send">Email <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="slip-foot" id="book-said" aria-live="polite"></p>
   </form>
 </section>
 

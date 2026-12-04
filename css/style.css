@@ -14,7 +14,6 @@
   --sans: 'Host Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace; /* frame codes only */
   --top: 56px;       /* header height */
-  --roll: 106px;     /* height of the film strip under the opening photo */
   --pad: 12px;
 }
 
@@ -76,7 +75,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav { display: flex; gap: 28px; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a { position: relative; }
-.nav a::after, .chip::after, .cap span:first-child::after {
+.nav a::after, .chip::after, .pick::after, .cap span:first-child::after {
   content: '';
   position: absolute;
   inset: 7px -11px;
@@ -87,17 +86,21 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: opacity .2s, transform .25s;
   pointer-events: none;
 }
-.nav a:hover::after, .nav a:focus-visible::after, .chip.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
+.nav a:hover::after, .nav a:focus-visible::after, .nav a.on::after, .chip.on::after, .pick.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
 
 /* The name over the intro */
 .axd { display: flex; margin: 0; font: 500 clamp(38px, 9.5vw, 128px) / 1 var(--sans); letter-spacing: -0.04em; }
 
 /* Intro: a slow full-screen slideshow, the header clear on top of it, A × D in the middle */
-.hero { position: relative; height: calc(100svh - var(--roll)); min-height: 360px; background: #0e0e0e; color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
+.hero { position: relative; height: 100svh; min-height: 360px; background: #0e0e0e; color: #fff; font: 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 140px; background: linear-gradient(rgba(0, 0, 0, .4), transparent); pointer-events: none; }
-.hero-open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 1.6s ease; }
+.hero-open { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 2s ease; }
 .slide.on { opacity: 1; }
+.clip { z-index: 2; object-position: 50% 50%; transition-duration: .6s; filter: brightness(.8); } /* dimmed a little so the white name reads over daylight */
+.clip[hidden] { display: none; }
+.footage .hero-open { cursor: pointer; }
+.footage .hero-code { visibility: hidden; } /* footage has no frame code */
 .hero-open:focus-visible { outline-offset: -4px; }
 .loading .hero-mark { opacity: 0; }
 .hero-mark { transition: opacity 1.2s ease; }
@@ -110,8 +113,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .hero-more, .hero-sound { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .hero-more:hover, .hero-sound:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* Frames: the polaroid wall, its own screen under the header */
+.wall { position: fixed; inset: 0; z-index: 5; padding-top: var(--top); background: var(--page); overflow-y: auto; }
+
 /* Filters: plain words with counts; the red circle marks the one you're on */
-.chips { display: flex; gap: 26px; padding: 0 calc(var(--pad) + 10px) 8px; scroll-margin-top: var(--top); overflow-x: auto; scrollbar-width: none; }
+.chips { display: flex; gap: 26px; padding: 0 calc(var(--pad) + 10px) 8px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   position: relative;
@@ -158,6 +164,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .tile:focus-visible { outline-offset: 3px; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px; color: var(--m); font-size: 15px; }
+.foot-home { padding-top: 20px; }
 .foot-links { display: flex; align-items: center; gap: 24px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -229,12 +236,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .fr.leader { color: var(--on-film); }
 .fr.leader img { width: 76px; padding: 10px; object-fit: contain; border: 1px solid rgba(232, 232, 228, .35); }
 
-/* The roll under the opening photo: the same strip, slimmer */
-.roll { margin-bottom: 6px; }
-.roll .fr img { height: 48px; }
-.roll .fr.leader img { width: 48px; padding: 6px; }
-.roll .ring { border-width: 2.5px; }
-
 /* Grease-pencil circle */
 .ring {
   position: absolute;
@@ -280,34 +281,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .close:hover { transform: rotate(90deg); }
 
-/* Cards (Sessions, the print and the booking slip): white, one thin ink line, flat. Same language as the wall. */
-
-/* Sessions: three cards, one per kind of shoot. The photo takes most of each card. */
-.sessions { display: flex; align-items: center; justify-content: center; padding: 56px var(--pad) var(--pad); background: var(--veil); overflow-y: auto; }
-.session-list { display: flex; gap: var(--pad); width: min(1180px, 100%); height: min(100%, 700px); margin: 0; padding: 0; list-style: none; }
-.session-list li {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-width: 0;
-  border: 1.5px solid var(--i);
-  border-radius: 6px;
-  background: var(--page);
-  color: var(--i);
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .4s, transform .5s cubic-bezier(.2, .8, .2, 1);
-}
-.sessions.open li { opacity: 1; transform: none; }
-.sessions.open li:nth-child(2) { transition-delay: .06s; }
-.sessions.open li:nth-child(3) { transition-delay: .12s; }
-.session-list img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 22%; }
-.session-text { padding: 12px clamp(16px, 2vw, 24px) 8px; border-top: 1.5px solid var(--i); }
-.session-code { margin: 0 0 6px; color: var(--m); font: 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.session-name { font-size: clamp(32px, 3.6vw, 52px); }
-.session-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 24px; padding-top: 8px; }
-.session-more p { flex: 0 0 100%; margin: 0; color: var(--m); }
+/* Cards (the print and the booking slip): white, one thin ink line, flat. Same language as the wall. */
 
 /* About: a print that flips to its back */
 .about { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--veil); perspective: 1600px; }
@@ -378,8 +352,13 @@ input.field {
 }
 input.field::placeholder { color: var(--m); }
 input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
-.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pick {
+/* The kind of shoot: plain words, the red circle on the one picked (same as the filters) */
+.picks { display: flex; flex-wrap: wrap; gap: 4px 30px; padding: 0 10px; }
+.pick { position: relative; min-height: 44px; padding: 0; border: 0; background: none; color: var(--m); font: 500 19px var(--sans); letter-spacing: -0.01em; cursor: pointer; transition: color .2s; }
+.pick:hover, .pick.on { color: var(--i); }
+/* Two ways to send it */
+.sends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.send {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -394,12 +373,12 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   cursor: pointer;
   transition: background .15s, color .15s;
 }
-.pick:hover, .pick:focus-visible { background: var(--i); color: var(--page); }
-.pick span { transition: transform .2s; }
-.pick:hover span { transform: translateX(4px); }
-.slip-foot { color: var(--m); font-size: 15px; }
+.send:hover, .send:focus-visible { background: var(--i); color: var(--page); }
+.send span { transition: transform .2s; }
+.send:hover span { transform: translateX(4px); }
+.slip-foot { min-height: 1.45em; color: var(--m); font-size: 15px; }
 
-/* Film leader: the roll running through the projector before the intro */
+/* Film leader: a strip of film runs up through the middle of a dark screen, slows, and stops */
 .loader { display: none; }
 .loading .loader {
   position: fixed;
@@ -414,35 +393,35 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   cursor: pointer;
   overflow: hidden;
   transition: opacity .6s ease;
+  --cell-w: min(62vw, 600px);
+  --cell-ar: 1.5;
 }
 .loader.done { opacity: 0; pointer-events: none; }
-/* The picture sits exactly where the intro photo will be, so the handover is seamless */
-.loader img { position: absolute; inset: 0 0 var(--roll); width: 100%; height: calc(100% - var(--roll)); min-height: 360px; object-fit: cover; object-position: 50% 30%; }
-/* Sprocket holes running down both edges */
-.loader::before, .loader::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
-  width: clamp(22px, 4vw, 44px);
-  background: #0b0b0b repeating-linear-gradient(transparent 0 12px, #e8e8e4 12px 26px, transparent 26px 40px) 50% 0 / 46% 40px repeat-y;
+.reel { position: absolute; inset: 0; display: flex; justify-content: center; overflow: hidden; }
+.film {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: max-content;
+  padding: calc(50svh - var(--cell-w) / var(--cell-ar) / 2) 30px 60svh;
+  background:
+    repeating-linear-gradient(transparent 0 10px, #e8e8e4 10px 24px, transparent 24px 34px) left 8px top 0 / 14px 34px repeat-y,
+    repeating-linear-gradient(transparent 0 10px, #e8e8e4 10px 24px, transparent 24px 34px) right 8px top 0 / 14px 34px repeat-y,
+    #161616;
+  will-change: transform;
+  transition: opacity .5s;
 }
-.loader::before { left: 0; }
-.loader::after { right: 0; }
-.loader::before, .loader::after { transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
-.loader.rolling::before, .loader.rolling::after { animation: run var(--run, .16s) linear infinite; }
-.loader.settle::before { transform: translateX(-100%); }
-.loader.settle::after { transform: translateX(100%); }
-.loader.settle .leader-code { opacity: 0; transition: opacity .3s; }
-@keyframes run { to { background-position: 50% 40px; } }
-.leader-code { position: absolute; z-index: 2; bottom: calc(var(--roll) + 16px); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
-.leader-code { left: clamp(36px, 6vw, 68px); }
+.cell { flex: none; width: var(--cell-w); height: calc(var(--cell-w) / var(--cell-ar)); background: #0b0b0b; overflow: hidden; }
+.cell img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+/* The stopped frame grows from its place on the strip to fill the screen, where the intro photo is waiting */
+#leader-img { position: absolute; z-index: 2; object-fit: cover; object-position: 50% 30%; transition: left .9s cubic-bezier(.7, 0, .2, 1), top .9s cubic-bezier(.7, 0, .2, 1), width .9s cubic-bezier(.7, 0, .2, 1), height .9s cubic-bezier(.7, 0, .2, 1); }
+.loader.settle .film { opacity: 0; }
+@media (orientation: portrait) { .loading .loader { --cell-w: min(64vw, 360px); --cell-ar: .8; } }
 
 /* Start screen: the name on white, and one thing to tap */
 .start { display: none; }
 .loader.wait { background: var(--page); color: var(--i); }
-.loader.wait::before, .loader.wait::after, .loader.wait img, .loader.wait .leader-code { display: none; }
+.loader.wait .reel, .loader.wait #leader-img { display: none; }
 .loader.wait .start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
 .start .axd { margin-bottom: 10px; text-transform: none; }
 .start button { position: relative; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
@@ -467,19 +446,17 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .tile .cap { padding: 9px 2px 10px; }
   .top h1 { font-size: 19px; }
-  .mark { width: 34px; }
-  .nav { gap: 18px; }
-  .nav a, .chip { font-size: 15px; }
+  .mark { display: none; }
+  .nav { gap: 15px; }
+  .nav a { font-size: 14px; }
+  .chip { font-size: 15px; }
   .chips { gap: 18px; }
   .viewer-photo { margin-top: 52px; }
   .fr img { height: 60px; }
   .fr.leader img { width: 60px; padding: 8px; }
   .slip-stamp { width: 64px; }
-  .sessions { align-items: flex-start; }
-  .session-list { flex-direction: column; height: auto; }
-  .session-list li { flex: none; }
-  .session-list img { flex: none; height: 46svh; }
-  .picks { grid-template-columns: 1fr; }
+  .picks { gap: 0 26px; }
+  .pick, .send { font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
