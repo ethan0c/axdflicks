@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Originals already processed by tools/add_photos.py
+images/inbox/done/
+
+# Editors
+.vscode/
+.idea/
