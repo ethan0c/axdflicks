@@ -106,11 +106,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav { align-items: center; gap: 22px; }
 .nav a:not(.ig) { align-items: baseline; gap: 6px; }
 .nav em { color: var(--m); font: 400 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.nav a > span { min-width: 74px; padding: 0 4px; border-bottom: 1px solid var(--m); font: 600 24px/1 var(--hand); }
-.nav a:not(.ig)::after { inset: 4px -8px 2px 28px; }
+.nav a > span { position: relative; display: inline-block; min-width: 74px; padding: 0 6px 3px; border-bottom: 1px solid var(--m); text-align: center; font: 600 24px/1 var(--hand); }
+.nav a:not(.ig)::after { display: none; } /* on the entries the circle goes round the written word, not the printed label */
+.nav a:not(.ig) > span::after { inset: -6px -8px -4px; } /* more specific than the shared ring rule below */
 .nav .ig { justify-content: center; align-self: center; min-width: 44px; margin-left: -8px; }
 .nav .ig::after { inset: 4px 2px; }
-.nav a::after, .chip::after, .pick::after, .cap span:first-child::after {
+.nav a::after, .nav a > span::after, .chip::after, .pick::after, .cap span:first-child::after {
   content: '';
   position: absolute;
   inset: 7px -11px;
@@ -121,7 +122,7 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: opacity .2s, transform .25s;
   pointer-events: none;
 }
-.nav a:hover::after, .nav a:focus-visible::after, .nav a.on::after, .chip.on::after, .pick.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
+.nav a:hover::after, .nav a:focus-visible::after, .nav a.on::after, .nav a:hover > span::after, .nav a:focus-visible > span::after, .nav a.on > span::after, .chip.on::after, .pick.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
 
 /* The name over the intro */
 .axd { display: flex; margin: 0; font: 500 clamp(38px, 9.5vw, 128px) / 1 var(--sans); letter-spacing: -0.04em; }
@@ -489,7 +490,6 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .nav { gap: 15px; }
   .nav em { display: none; }
   .nav a > span { min-width: 0; font-size: 21px; }
-  .nav a:not(.ig)::after { inset: 6px -7px 4px; }
   .chip { font-size: 15px; }
   .chips { gap: 18px; }
   .viewer-photo { margin-top: 52px; }
