@@ -24,8 +24,8 @@ Then visit `http://localhost:8000`.
 | Frames | Its own screen, from the menu. Every photo as a polaroid, all the same size, with its frame code on the lip. The filters narrow the wall by type; the red circle marks the one in use. Instagram and Darkroom are at the bottom. |
 | Closeup | Click a photo to see it alone, with the film strip below. This is the only place the film strip appears. Step with the strip, the arrows, the arrow keys, a click on either half of the photo, or a swipe. The × or Esc closes it. |
 | Red circle | The grease-pencil mark. It circles the frame you last looked at (on the film strip and on its polaroid), the active filter, the screen you are on in the menu, and whatever you point at. |
-| About | The last photo you viewed, as a polaroid, flips over to show the back of the print. The photo on the front is picked at random each time. |
-| Book | Pick the kind of shoot (the red circle marks it), add a date or note, then send it by Instagram or by email. Instagram copies the message and opens a chat with the studio; Email opens a pre-written email. |
+| About | A contact sheet from one shoot: black-and-white stills from the behind-the-scenes footage (`images/bts/`), two crossed out with a red ×, and the photo that made it (22A) circled in red with "this one" handwritten under it. Tapping it opens that photo. Beside it, the polaroid with a random photo flips over to the story. |
+| Book | A photo lab order envelope: tick a kind of shoot (the box gets a red ×), write a date or note on the line, then tear-off stub: send by Instagram (copies the message and opens a chat) or Email (opens a pre-written email). The order number is the next frame on the roll. |
 | Darkroom | The switch in the footer turns the lights off: the site goes dark under a red safelight, and on Frames the prints hang pegged to a drying line, swaying slightly, each one slowly coming up out of blank paper as if still in the developer tray. The choice is remembered. |
 
 Direct links work: `#about` and `#book` open straight to that screen, `#frame-3` opens the closeup of frame 3, and `#frames` opens the polaroid wall.
@@ -50,6 +50,7 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | A photo's type or description, or the order of the photos | `js/frames.js` |
 | The About text, the booking wording on screen | `index.html` |
 | Where bookings go, or the pre-written message | `EMAIL`, `INSTAGRAM` and `wireBooking` in `js/main.js` |
+| The About contact sheet: which stills, which are crossed out, which photo is circled | `SHEET` in `js/main.js`; stills live in `images/bts/` |
 | Leave a photo off the site without deleting it | Add `hide: true` to its line in `js/frames.js` |
 | Fix a polaroid that crops badly | Add `at: 'x% y%'` to its line in `js/frames.js` (`50% 0%` keeps the top) |
 | The Home footage, or turn it off | `HOME_VIDEO` (upright) and `HOME_VIDEO_WIDE` in `js/main.js`; set both to `''` for photos only |

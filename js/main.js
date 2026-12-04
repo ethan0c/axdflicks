@@ -469,10 +469,38 @@ function wireDarkroom() {
 
 const INSTAGRAM = 'axdflicks';
 
+// About's contact sheet: stills from one shoot, a couple crossed out, and the frame that made it circled.
+const SHEET = { stills: 11, keep: 22, after: 11, crossed: [2, 9] }; // keep = the frame from that shoot; it sits after still number `after`
+function buildSheet() {
+  const box = $('#sheet');
+  if (!box) return;
+  const items = [];
+  for (let k = 1; k <= SHEET.stills; k++) items.push({ src: `images/bts/${pad(k)}.jpg`, crossed: SHEET.crossed.includes(k) });
+  items.splice(SHEET.after, 0, { src: `images/mid/${pad(SHEET.keep)}.jpg`, keep: true, at: FRAMES[SHEET.keep - 1].at });
+  for (let r = 0; r < items.length; r += 4) {
+    const strip = document.createElement('div');
+    strip.className = 'sheet-strip';
+    items.slice(r, r + 4).forEach((it, k) => {
+      const n = r + k + 1;
+      const cell = document.createElement(it.keep ? 'button' : 'span');
+      cell.className = 'sheet-fr' + (it.keep ? ' keep' : '') + (it.crossed ? ' crossed' : '');
+      if (it.keep) {
+        cell.type = 'button';
+        cell.setAttribute('aria-label', `The frame that made it: ${SHEET.keep}A. Open it`);
+        cell.addEventListener('click', () => { setMode('home'); openCloseup(SHEET.keep); });
+      }
+      cell.innerHTML = `<img src="${it.src}" alt="" loading="lazy"${it.at ? ` style="object-position:${it.at}"` : ''}><span class="sheet-no">${n}${it.keep ? ' ▸' : ''}</span>${it.keep ? '<span class="sheet-note" aria-hidden="true">↑ this one</span>' : ''}`;
+      strip.append(cell);
+    });
+    box.append(strip);
+  }
+}
+
 function wireBooking() {
   const form = $('#book-form');
   const picks = [...form.querySelectorAll('.pick')];
   const said = $('#book-said');
+  $('#order-no').textContent = String(FRAMES.filter(shown).length + 1).padStart(3, '0'); // the next frame on the roll is theirs
   picks.forEach((b) => b.addEventListener('click', () => {
     picks.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
   }));
@@ -503,6 +531,7 @@ function wireBooking() {
 
 buildHero();
 buildGallery();
+buildSheet();
 buildStrip(row, frameButtons, select);
 heroStart();
 

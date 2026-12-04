@@ -323,13 +323,32 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Cards (the print and the booking slip): white, one thin ink line, flat. Same language as the wall. */
 
-/* About: a print that flips to its back */
-.about { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--veil); perspective: 1600px; }
+/* About: a contact sheet from one shoot, and beside it the print that flips to its back */
+.about { overflow-y: auto; background: var(--veil); perspective: 1600px; }
+.about-in { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); min-height: 100%; max-width: 1240px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 48px) 32px; }
+.about-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sheet { position: relative; margin: 0; padding: clamp(10px, 1.6vw, 18px); border: 1.5px solid var(--i); border-radius: 6px; background: var(--page); transform: rotate(-.6deg); }
+.sheet-rolls { display: grid; gap: clamp(8px, 1.2vw, 14px); }
+.sheet-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 16px 8px 6px;
+  background: var(--film) repeating-linear-gradient(90deg, transparent 0 11px, var(--page) 11px 20px, transparent 20px 30px) 0 5px / 30px 6px repeat-x;
+}
+.sheet-fr { position: relative; display: block; padding: 0; border: 0; background: none; color: var(--edge); text-align: left; font: 10px var(--mono); letter-spacing: .06em; }
+.sheet-fr img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.sheet-no { display: block; padding: 4px 0 0; }
+/* Grease pencil: a red × through the ones that did not make it, a ring round the one that did */
+.sheet-fr.crossed::after { content: '×'; position: absolute; inset: 0 0 18px; display: grid; place-items: center; color: var(--ring); font: 500 clamp(60px, 7vw, 110px)/1 var(--sans); opacity: .9; pointer-events: none; }
+.sheet-fr.keep { cursor: zoom-in; }
+.sheet-fr.keep::after { content: ''; position: absolute; inset: -9px -8px 10px; border: 3px solid var(--ring); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; transform: rotate(-4deg); pointer-events: none; transition: transform .25s; }
+.sheet-fr.keep:hover::after { transform: rotate(-4deg) scale(1.05); }
+.sheet-note { position: absolute; right: -6px; top: calc(100% + 30px); width: max-content; color: var(--ring); font: 600 28px/1 var(--hand); transform: rotate(-6deg); pointer-events: none; }
 .print {
   position: relative;
-  height: min(100% - 120px, 660px);
+  width: min(100%, 440px);
   aspect-ratio: 4 / 5;
-  max-width: calc(100% - 32px);
   transform-style: preserve-3d;
   transition: transform .8s cubic-bezier(.2, .7, .2, 1);
   cursor: pointer;
@@ -418,6 +437,24 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 .send:hover span { transform: translateX(4px); }
 .slip-foot { min-height: 1.45em; color: var(--m); font-size: 15px; }
 
+/* Book: a lab order envelope. Printed labels in mono, the picks as tick boxes, a line to write on, a stub to send. */
+.envelope { gap: 18px; padding-top: 0; overflow: visible; }
+.env-head { display: flex; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * clamp(20px, 4vw, 36px)) 6px !important; padding: 10px clamp(20px, 4vw, 36px); border-bottom: 1.5px solid var(--i); font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.env-head b { color: var(--a); font-weight: 500; }
+.envelope .slip-stamp { top: 48px; width: 88px; transform: rotate(-8deg); }
+.env-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 12px; }
+.env-label { color: var(--m); font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.envelope .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 0; }
+.envelope .pick { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 17px; }
+.envelope .pick::after { display: none; } /* the box is the mark here, not the ring */
+.envelope .pick::before { content: ''; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--i); border-radius: 2px; color: var(--a); font: 500 22px/1 var(--sans); padding-bottom: 3px; box-sizing: border-box; }
+.envelope .pick.on::before { content: '×'; }
+.envelope input.field { font: 600 26px var(--hand); }
+.envelope input.field::placeholder { color: var(--m); opacity: .6; }
+.env-tear { position: relative; margin: 4px calc(-1 * clamp(20px, 4vw, 36px)) !important; border-top: 1.5px dashed var(--m); }
+.env-tear span { position: absolute; top: -12px; left: 14px; padding: 0 6px; background: var(--page); color: var(--m); font-size: 16px; line-height: 22px; }
+.envelope .send { min-height: 52px; font-size: 17px; }
+
 /* Film leader: a strip of film runs up through the middle of a dark screen, slows, and stops */
 .loader { display: none; }
 .loading .loader {
@@ -496,6 +533,11 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .fr img { height: 60px; }
   .fr.leader img { width: 60px; padding: 8px; }
   .slip-stamp { width: 64px; }
+  .about-in { grid-template-columns: 1fr; align-items: start; gap: 56px; padding-top: 60px; }
+  .about-card { padding-bottom: 24px; }
+  .print { width: min(100%, 340px); }
+  .env-row { grid-template-columns: 1fr; gap: 4px; }
+  .envelope .slip-stamp { display: none; }
   .picks { gap: 0 26px; }
   .pick, .send { font-size: 17px; }
 }
