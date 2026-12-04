@@ -26,7 +26,7 @@ Then visit `http://localhost:8000`.
 | Red circle | The grease-pencil mark. It circles the frame you last looked at (on the film strip and on its polaroid), the active filter, the screen you are on in the menu, and whatever you point at. |
 | About | The last photo you viewed, as a polaroid, flips over to show the back of the print. The photo on the front is picked at random each time. |
 | Book | Pick the kind of shoot (the red circle marks it), add a date or note, then send it by Instagram or by email. Instagram copies the message and opens a chat with the studio; Email opens a pre-written email. |
-| Darkroom | At the bottom of Frames. Turns the whole site safelight red. The choice is remembered. |
+| Darkroom | The switch in the footer turns the lights off: the site goes dark under a red safelight, and on Frames the prints hang pegged to a drying line, swaying slightly, each one slowly coming up out of blank paper as if still in the developer tray. The choice is remembered. |
 
 Direct links work: `#about` and `#book` open straight to that screen, `#frame-3` opens the closeup of frame 3, and `#frames` opens the polaroid wall.
 

@@ -30,6 +30,27 @@
 }
 .safe .ph { filter: url(#safelight); }
 
+/* Darkroom, the frames: prints pegged to a line to dry, each one coming up out of blank paper as if it were still in the tray. */
+.safe .gallery { row-gap: 54px; padding-top: 34px; overflow: hidden; }
+.safe .tile { position: relative; border-color: transparent; background: #4a120d; transform-origin: 50% -14px; animation: sway 7s ease-in-out infinite alternate; }
+.safe .tile:nth-child(even) { animation-duration: 8.5s; animation-direction: alternate-reverse; }
+.safe .tile:nth-child(3n) { animation-duration: 6s; }
+.safe .tile::before { content: ''; position: absolute; top: -15px; left: 50%; z-index: 1; width: 9px; height: 27px; margin-left: -4px; border-radius: 2px; background: linear-gradient(#c9553f 0 45%, #7d261b 45% 52%, #c9553f 52%); } /* the peg */
+.safe .tile::after { content: ''; position: absolute; top: -9px; left: -60px; right: -60px; height: 1px; background: #7d261b; } /* the line */
+.safe .shot { background: #5e1911; } /* blank paper */
+.safe .tile img.in { animation: develop 3.4s ease-out both; }
+.safe .tile:nth-child(3n+2) img.in { animation-delay: .5s; }
+.safe .tile:nth-child(3n) img.in { animation-delay: 1s; }
+.safe .tile:nth-child(4n) img.in { animation-duration: 4.4s; }
+.safe .viewer-photo img { animation: develop 2s ease-out both; }
+@keyframes develop {
+  0% { opacity: 0; filter: url(#safelight) contrast(.3) brightness(1.9) blur(2px); }
+  45% { opacity: .55; filter: url(#safelight) contrast(.55) brightness(1.5) blur(.6px); }
+  100% { opacity: 1; filter: url(#safelight); }
+}
+@keyframes sway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+@media (prefers-reduced-motion: reduce) { .safe .tile, .safe .tile img.in, .safe .viewer-photo img { animation: none; } }
+
 * { box-sizing: border-box; }
 html.lock { overflow: hidden; }
 body {
