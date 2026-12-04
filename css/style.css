@@ -21,7 +21,7 @@
   --a: #ffe9e4;
   --ring: #ffe9e4;
 }
-.safe .ph { filter: grayscale(1) sepia(1) saturate(5) hue-rotate(-38deg) brightness(.85); }
+.safe .ph { filter: url(#safelight); }
 
 * { box-sizing: border-box; }
 body {
