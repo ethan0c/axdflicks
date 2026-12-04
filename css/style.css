@@ -16,7 +16,9 @@
   --sans: 'Host Grotesk', system-ui, sans-serif;
   --fs-s: 12px;      /* labels, frame codes, small print */
   --fs: 14px;        /* everything else */
-  --fs-l: 22px;      /* the name on home and the two card titles, nothing more */
+  --fs-l: 22px;      /* the two card titles, nothing more */
+  --logo: 14px;      /* the name [AxDflicks], the same size everywhere */
+  --stamp: 64px;     /* the hand mark, the same size everywhere it is a stamp */
   --w: 500;          /* capitals */
   --w-text: 400;     /* sentences and the name */
   --top: 56px;       /* header height */
@@ -106,14 +108,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .top h1 a:hover, .name:hover { color: var(--a); } /* the whole name goes red under the pointer */
 .name { pointer-events: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 /* On home the name sits on a solid white label, so it reads over any frame of the footage. */
-.hero-mark .name { padding: 9px 14px 10px; background: var(--page); color: var(--i); font-weight: var(--w); text-shadow: none; }
+.hero-mark .name { padding: 8px 12px 9px; background: var(--page); color: var(--i); font-weight: var(--w); text-shadow: none; }
 .hero-mark .name:hover { background: var(--a); color: var(--page); }
 .hero-mark .name:hover .x { color: var(--page); }
 /* The logo: the name [AxDflicks] (black, red x, weight 500, never in capitals) and the hand mark (images/mark.png, black lines, no background).
    The name is the logo everywhere; the hand mark is only ever a stamp. On dark grounds (the film, Darkroom) the mark turns white. */
 .wm .x, .axd .x { color: var(--a); }
 .foot .wm { color: var(--i); }
-.env-head .wm { font-size: var(--fs); }
+.wm, .top h1 { font-size: var(--logo); }
 .safe .stamp, .safe .slip-stamp { filter: invert(1); }
 .intro .top { background: transparent; color: #fff; }
 .nav { display: flex; gap: 28px; }
@@ -143,7 +145,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav a:hover::after, .nav a:focus-visible::after, .nav a.on::after, .nav a:hover > span::after, .nav a:focus-visible > span::after, .nav a.on > span::after, .chip.on::after, .pick.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
 
 /* The name over the intro */
-.axd { display: flex; margin: 0; font-size: var(--fs-l); line-height: 1; }
+.axd { display: flex; margin: 0; font-size: var(--logo); line-height: 1; }
 
 /* Intro: a slow full-screen slideshow, the header clear on top of it, A × D in the middle */
 .hero { position: relative; height: calc(100svh - var(--foot)); min-height: 360px; background: var(--film); color: #fff; font-size: var(--fs-s); overflow: hidden; }
@@ -385,7 +387,7 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--i);
   transform: rotateY(180deg);
 }
-.back .stamp { position: absolute; top: 5%; right: 5%; width: 34%; }
+.back .stamp { position: absolute; top: 24px; right: 24px; width: var(--stamp); transform: rotate(-8deg); }
 .back .credit { position: absolute; top: clamp(20px, 4vw, 40px); left: clamp(20px, 4vw, 40px); font-size: var(--fs-s); }
 .back .credit a { display: inline-block; padding: 12px 0; margin: -12px 0; }
 .back h2 { font-size: var(--fs-l); }
@@ -413,7 +415,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .book.open .slip { opacity: 1; transform: none; }
 .slip > * { grid-column: 1 / -1; margin: 0; }
-.slip-stamp { position: absolute; top: 14px; right: 18px; width: 96px; }
+.slip-stamp { position: absolute; top: 24px; right: 24px; width: var(--stamp); transform: rotate(-8deg); }
 .slip h2 { font-size: var(--fs-l); }
 input.field {
   min-height: 44px;
@@ -456,7 +458,7 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 .envelope { gap: 18px; padding-top: 0; overflow: visible; }
 .env-head { display: flex; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * clamp(20px, 4vw, 36px)) 6px !important; padding: 10px clamp(20px, 4vw, 36px); border-bottom: 1.5px solid var(--i); font-size: var(--fs-s) }
 .env-head b { color: var(--a); font-weight: inherit; }
-.envelope .slip-stamp { top: 46px; width: 56px; transform: rotate(-8deg); }
+.envelope .slip-stamp { top: 46px; }
 .env-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 12px; }
 .env-label { color: var(--m); font-size: var(--fs-s) }
 .envelope .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 0; }
@@ -561,7 +563,6 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .viewer-photo { margin-top: 52px; }
   .fr img { height: 60px; }
   .fr.leader img { width: 60px; padding: 8px; }
-  .slip-stamp { width: 64px; }
   .about-in { grid-template-columns: 1fr; align-items: start; gap: 56px; padding-top: 60px; }
   .about-card { padding-bottom: 24px; }
   .print { width: min(100%, 340px); }
