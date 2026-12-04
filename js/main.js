@@ -1,19 +1,107 @@
-// AxDflicks — contact sheet interactions.
+// AxDflicks — gallery, closeup and panels.
 // The list of photos lives in js/frames.js. To add photos, see tools/add_photos.py.
 
 const EMAIL = 'AxDflicks@gmail.com';
+// The frame that opens the page, full width: one for wide screens, one for upright phones.
+const HERO_WIDE = 7;
+const HERO_TALL = 1;
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 
-const state = { sel: 3, filter: 'All', mode: 'frames' };
-const viewer = $('#viewer');
+const state = { sel: 3, filter: 'All', mode: 'frames', open: false };
+const root = document.documentElement;
+const gallery = $('#gallery');
+const closeup = $('#viewer');
+const viewer = $('.viewer-photo');
+const tiles = [];
 const row = $('#row');
 const viewerImg = $('#viewer-img');
-const frameButtons = [];
+const frameButtons = []; // the strip under a closeup
+const rollButtons = [];  // the same roll, under the opening photo
 
-// ---- Film strips -------------------------------------------------------
+// ---- Gallery -----------------------------------------------------------
 
-function buildStrips() {
+function buildGallery() {
+  FRAMES.forEach((f, i) => {
+    const id = i + 1;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tile';
+    btn.setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
+
+    const img = document.createElement('img');
+    img.className = 'ph';
+    img.alt = '';
+    img.decoding = 'async';
+    if (i > 5) img.loading = 'lazy';
+    img.addEventListener('load', () => img.classList.add('in'));
+    img.addEventListener('error', () => img.classList.add('in'));
+    img.sizes = '(max-width: 640px) 50vw, (max-width: 1700px) 34vw, 25vw';
+    img.srcset = `images/thumb/${pad(id)}.jpg ${Math.round((400 * f.w) / f.h)}w, images/full/${pad(id)}.jpg ${f.w}w`;
+    img.src = `images/full/${pad(id)}.jpg`;
+
+    const shot = document.createElement('span');
+    shot.className = 'shot';
+    shot.style.aspectRatio = `${f.w} / ${f.h}`;
+    shot.append(img);
+
+    const cap = document.createElement('span');
+    cap.className = 'cap';
+    cap.setAttribute('aria-hidden', 'true');
+    cap.innerHTML = `<span>${id}A</span><span>${f.cat}</span>`;
+
+    btn.append(shot, cap);
+    btn.addEventListener('click', () => openCloseup(id));
+    tiles.push(btn);
+  });
+}
+
+function buildHero() {
+  const upright = matchMedia('(orientation: portrait)');
+  let id;
+  const show = () => {
+    id = upright.matches ? HERO_TALL : HERO_WIDE;
+    const f = FRAMES[id - 1];
+    $('#hero-img').src = `images/full/${pad(id)}.jpg`;
+    $('#hero').setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
+    $('#hero-code').textContent = `${id}A · ${f.cat}`;
+  };
+  show();
+  state.sel = id;
+  upright.addEventListener('change', show);
+  $('#hero').addEventListener('click', () => openCloseup(id));
+  $('#hero-count').textContent = FRAMES.length;
+  $('#hero-more').addEventListener('click', toWall);
+}
+
+const toWall = (smooth) => $('#wall').scrollIntoView({ behavior: smooth === false ? 'auto' : 'smooth' });
+
+const columnCount = () => (innerWidth <= 640 ? 2 : innerWidth <= 1700 ? 3 : 4);
+let columns = 0;
+
+// Deal the frames that pass the filter into columns, always onto the shortest one,
+// so the wall keeps roughly the order of the roll.
+function layout() {
+  columns = columnCount();
+  const cols = Array.from({ length: columns }, () => {
+    const c = document.createElement('div');
+    c.className = 'col';
+    return c;
+  });
+  const heights = new Array(columns).fill(0);
+  tiles.forEach((t, i) => {
+    const f = FRAMES[i];
+    if (!matches(f)) return;
+    const k = heights.indexOf(Math.min(...heights));
+    cols[k].append(t);
+    heights[k] += f.h / f.w;
+  });
+  gallery.replaceChildren(...cols);
+}
+
+// ---- Film strip (closeup only) -----------------------------------------
+
+function buildStrip(row, buttons, pick) {
   // Film leader: the mark sits at the head of the roll and opens About.
   const leader = document.createElement('button');
   leader.type = 'button';
@@ -45,22 +133,63 @@ function buildStrips() {
     code.textContent = `${id}A`;
 
     btn.append(img, ring, code);
-    btn.addEventListener('click', () => select(id));
+    btn.addEventListener('click', () => pick(id));
     row.append(btn);
-    frameButtons.push(btn);
+    buttons.push(btn);
   });
 }
 
-// ---- Viewer ------------------------------------------------------------
+// ---- Closeup -----------------------------------------------------------
+
+const syncLock = () => root.classList.toggle('lock', state.open || state.mode !== 'frames');
+
+// Keep the address in step, so a panel or a single frame can be linked to.
+function syncHash() {
+  const hash = state.mode !== 'frames' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : '';
+  try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
+}
+
+// Open whatever the address names: a panel, a frame, or the plain wall.
+function readHash() {
+  const hash = location.hash.slice(1);
+  const frame = /^frame-(\d+)$/.exec(hash);
+  if (frame && FRAMES[frame[1] - 1]) { setMode('frames'); openCloseup(Number(frame[1])); } else setMode(hash);
+  if (hash === 'wall') toWall(false); // straight to the gallery, past the opening photo
+}
+
+let opener; // what had focus when the closeup opened
+
+function openCloseup(id) {
+  if (!state.open) opener = document.activeElement;
+  state.open = true;
+  closeup.hidden = false;
+  void closeup.offsetWidth; // let the closed state paint so the opening animates
+  closeup.classList.add('open');
+  syncLock();
+  select(id, true);
+  $('#viewer-close').focus({ preventScroll: true });
+}
+
+function closeCloseup() {
+  if (!state.open) return;
+  state.open = false;
+  closeup.classList.remove('open');
+  closeup.hidden = true;
+  syncLock();
+  centre(rollButtons[state.sel - 1]);
+  const tile = opener && opener.isConnected ? opener : tiles[state.sel - 1];
+  if (tile.isConnected) tile.focus({ preventScroll: true });
+  syncHash();
+}
 
 const matches = (f) => state.filter === 'All' || f.cat === state.filter;
 
-function select(id) {
+function select(id, jump) {
   state.sel = id;
   const f = FRAMES[id - 1];
   const src = `images/full/${pad(id)}.jpg`;
 
-  if (!viewerImg.src.endsWith(src)) {
+  if (!viewerImg.getAttribute('src') || !viewerImg.src.endsWith(src)) {
     viewerImg.classList.add('swap');
     const next = new Image();
     next.onload = next.onerror = () => {
@@ -75,14 +204,21 @@ function select(id) {
   }
 
   $('#viewer-info').textContent = `${id} / ${FRAMES.length} · ${f.cat}`;
-  frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
-  centre(frameButtons[id - 1]);
+  mark(id);
+  centre(frameButtons[id - 1], jump);
+  syncHash();
   preload(id);
 }
 
+// The grease-pencil circle: one frame is marked everywhere it appears, on both strips and on the wall.
+function mark(id) {
+  [frameButtons, rollButtons, tiles].forEach((list) => list.forEach((b, i) => b.classList.toggle('picked', i + 1 === id)));
+}
+
 // Keep the picked frame in the middle of the strip without moving the page.
-function centre(btn) {
-  row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' });
+function centre(btn, jump) {
+  const row = btn.parentElement;
+  row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: jump ? 'auto' : 'smooth' });
 }
 
 // Warm the cache for the neighbours so stepping feels instant.
@@ -113,7 +249,8 @@ function setFilter(name) {
     c.setAttribute('aria-pressed', on);
   });
   frameButtons.forEach((b, i) => { b.hidden = !matches(FRAMES[i]); });
-  select(matches(FRAMES[state.sel - 1]) ? state.sel : FRAMES.findIndex(matches) + 1);
+  layout();
+  if (state.open && !matches(FRAMES[state.sel - 1])) select(FRAMES.findIndex(matches) + 1, true);
 }
 
 function wireViewer() {
@@ -125,9 +262,11 @@ function wireViewer() {
   viewerImg.addEventListener('click', (e) => step(isLeft(e) ? -1 : 1));
   viewerImg.addEventListener('mousemove', (e) => viewer.classList.toggle('left', isLeft(e)));
 
+  $('#viewer-close').addEventListener('click', closeCloseup);
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setMode('frames');
-    if (state.mode !== 'frames' || e.target.closest('input, select, textarea')) return;
+    if (e.key === 'Escape') { if (state.mode !== 'frames') setMode('frames'); else closeCloseup(); }
+    if (!state.open || state.mode !== 'frames' || e.target.closest('input, select, textarea')) return;
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
@@ -142,13 +281,14 @@ function wireViewer() {
     startX = null;
   });
 
-  // Filter chips.
+  // Filter chips, and a new deal when the column count changes.
+  addEventListener('resize', () => { if (columnCount() !== columns) layout(); });
   document.querySelectorAll('[data-filter]').forEach((el) => {
     el.addEventListener('click', () => setFilter(el.dataset.filter));
   });
 }
 
-// ---- Modes: Sessions, About and Book open on the table ----------------
+// ---- Modes: Sessions, About and Book open over the wall ---------------
 
 const MODES = ['frames', 'sessions', 'about', 'book'];
 const print = $('#print');
@@ -166,10 +306,10 @@ function setMode(mode) {
     if (show) {
       void p.offsetWidth; // let the closed state paint so the opening animates
       p.classList.add('open');
+      p.querySelector('.close').focus({ preventScroll: true });
     }
   });
-  document.querySelectorAll('.filmnav a[data-mode]').forEach((a) => a.classList.toggle('active', a.dataset.mode === mode));
-  $('.chips').classList.toggle('off', mode !== 'frames');
+  syncLock();
 
   if (mode === 'about') {
     // Start on the photo you were just looking at, then turn it over.
@@ -178,7 +318,7 @@ function setMode(mode) {
     flipTimer = setTimeout(() => print.classList.add('flipped'), 350);
   }
 
-  try { history.replaceState(null, '', mode === 'frames' ? location.pathname + location.search : `#${mode}`); } catch (e) { /* file:// */ }
+  syncHash();
 }
 
 function wireModes() {
@@ -190,24 +330,16 @@ function wireModes() {
     });
   });
 
-  // Clicking the dimmed table behind the print or the slip closes it.
-  document.querySelectorAll('.about, .book').forEach((p) => {
-    p.addEventListener('click', (e) => { if (e.target === p) setMode('frames'); });
+  // Clicking the veil behind the print or the slip closes it.
+  document.querySelectorAll('.panel').forEach((p) => {
+    p.addEventListener('click', (e) => { if (e.target === p || e.target.matches('.session-list')) setMode('frames'); });
   });
 
-  // Sessions: point at (or tap) a photo and it opens up.
-  const items = [...document.querySelectorAll('.session-list li')];
-  const activate = (li) => items.forEach((x) => x.classList.toggle('on', x === li));
-  items.forEach((li) => {
-    li.addEventListener('mouseenter', () => activate(li));
-    li.addEventListener('focusin', () => activate(li));
-    li.addEventListener('click', () => activate(li));
-  });
   document.querySelectorAll('[data-see]').forEach((b) => {
-    b.addEventListener('click', () => { setFilter(b.dataset.see); setMode('frames'); });
+    b.addEventListener('click', () => { closeCloseup(); setFilter(b.dataset.see); setMode('frames'); toWall(false); });
   });
   document.querySelectorAll('[data-book]').forEach((b) => {
-    b.addEventListener('click', () => writeEmail(b.dataset.book, ''));
+    b.addEventListener('click', () => setMode('book')); // same booking card as everywhere else
   });
 
   // About: flip the print back and forth.
@@ -215,15 +347,23 @@ function wireModes() {
   print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
   $('#flip').addEventListener('click', flip);
 
-  window.addEventListener('hashchange', () => setMode(location.hash.slice(1)));
-  setMode(location.hash.slice(1));
+  // The name in the header: back to the full wall.
+  $('#home').addEventListener('click', (e) => {
+    e.preventDefault();
+    closeCloseup();
+    setMode('frames');
+    setFilter('All');
+    scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('hashchange', readHash);
+  readHash();
 }
 
 // ---- Darkroom ----------------------------------------------------------
 
 function wireDarkroom() {
   const btn = $('#darkroom');
-  const root = document.documentElement;
   const sync = () => {
     const on = root.classList.contains('safe');
     btn.setAttribute('aria-pressed', on);
@@ -254,7 +394,11 @@ function wireBooking() {
   });
 }
 
-buildStrips();
+buildHero();
+buildGallery();
+buildStrip(row, frameButtons, select);
+buildStrip($('#roll'), rollButtons, openCloseup);
+mark(state.sel);
 
 // Show how many frames each filter holds.
 document.querySelectorAll('.chip').forEach((c) => {
@@ -265,26 +409,26 @@ wireViewer();
 wireModes();
 wireDarkroom();
 wireBooking();
-select(state.sel);
+layout();
 
-// ---- Loader: the mark, once per visit ----------------------------------
+// ---- Loader: A × D, once per visit --------------------------------------
 
 (function loader() {
-  const root = document.documentElement;
   if (!root.classList.contains('loading')) return;
   const started = performance.now();
   let finished = false;
   const done = () => {
     if (finished) return;
     finished = true;
-    const wait = Math.max(0, 1100 - (performance.now() - started)); // long enough to register, never longer than needed
+    const wait = Math.max(0, 1000 - (performance.now() - started)); // long enough to register, never longer than needed
     setTimeout(() => {
       $('#loader').classList.add('done');
       setTimeout(() => root.classList.remove('loading'), 800);
       try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
     }, wait);
   };
-  if (viewerImg.complete) done(); else viewerImg.addEventListener('load', done);
-  setTimeout(done, 3500); // never trap anyone behind it
+  const first = $('#hero-img');
+  if (first.complete) done(); else first.addEventListener('load', done);
+  setTimeout(done, 3000); // never trap anyone behind it
   $('#loader').addEventListener('click', done);
 })();
