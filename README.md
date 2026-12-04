@@ -1,6 +1,6 @@
-# AxDflicks
+# [AxDflicks]
 
-The website for AxDflicks, a photo studio run by Ade and David (the A and the D). The page opens on a slow full-screen slideshow with [AxDflicks] in the middle and the film roll underneath, then a white wall of polaroids, one per frame. Clicking one opens a closeup with the film strip of every frame underneath.
+The website for [AxDflicks], a photo studio run by Ade and David (the A and the D). The page opens on a slow full-screen slideshow with [AxDflicks] in the middle and the film roll underneath, then a white wall of polaroids, one per frame. Clicking one opens a closeup with the film strip of every frame underneath.
 
 Plain HTML, CSS and JavaScript. There is no build step and nothing to install.
 
