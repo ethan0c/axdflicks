@@ -13,6 +13,7 @@
   --ring: #e5382b;
   --sans: 'Host Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace; /* frame codes only */
+  --hand: 'Caveat', cursive; /* handwriting, for the header entries only */
   --top: 56px;       /* header height */
   --foot: 60px;      /* footer height under home */
   --pad: 12px;
@@ -100,11 +101,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav { display: flex; gap: 28px; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a { position: relative; }
-/* The header reads like the edge print on a negative: small mono capitals, each item with its frame number. */
-.nav { align-items: center; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.nav .no { margin-right: 7px; color: var(--a); }
-.nav .no::before { content: '▸'; margin-right: 3px; font-size: 9px; vertical-align: 1px; }
-.nav .ig { justify-content: center; min-width: 44px; margin-left: -8px; }
+/* The header is the strip along the top of a negative sleeve: printed field names, entries written in by hand. */
+.top { border-bottom: 1.5px solid var(--i); }
+.nav { align-items: center; gap: 22px; }
+.nav a:not(.ig) { align-items: baseline; gap: 6px; }
+.nav em { color: var(--m); font: 400 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.nav a > span { min-width: 74px; padding: 0 4px; border-bottom: 1px solid var(--m); font: 600 24px/1 var(--hand); }
+.nav a:not(.ig)::after { inset: 4px -8px 2px 28px; }
+.nav .ig { justify-content: center; align-self: center; min-width: 44px; margin-left: -8px; }
 .nav .ig::after { inset: 4px 2px; }
 .nav a::after, .chip::after, .pick::after, .cap span:first-child::after {
   content: '';
@@ -483,8 +487,9 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   .top h1 { font-size: 19px; }
   .mark { display: none; }
   .nav { gap: 15px; }
-  .nav { font-size: 11px; }
-  .nav .no { display: none; }
+  .nav em { display: none; }
+  .nav a > span { min-width: 0; font-size: 21px; }
+  .nav a:not(.ig)::after { inset: 6px -7px 4px; }
   .chip { font-size: 15px; }
   .chips { gap: 18px; }
   .viewer-photo { margin-top: 52px; }
