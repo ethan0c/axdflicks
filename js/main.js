@@ -259,7 +259,7 @@ function wireViewer() {
 }
 
 // ---- About and Book --------------------------------------------------------
-// About turns over the photo nearest the middle of the screen, wherever you are on the wall. Book raises a strip at the foot of the screen.
+// About turns over the photo nearest the middle of the screen, wherever you are on the wall. Book raises a strip at the foot of the screen (on touch screens it drops from under the header, clear of the keyboard).
 
 const about = $('#about'); // the back of the photo
 const book = $('#book');
@@ -304,7 +304,7 @@ function setMode(mode) {
   if (mode !== 'home') closeCloseup(); // the mark on the film strip opens About from the closeup
   state.mode = mode;
 
-  // Book rises from the foot of the screen, and sinks back the same way before it is hidden.
+  // Book rises from the foot of the screen (drops from the top on touch screens), and goes back the same way before it is hidden.
   clearTimeout(bookTimer);
   if (mode === 'book') {
     book.hidden = false;
@@ -494,7 +494,8 @@ function rollLeader(last, withSound) {
   void film.offsetWidth;
   film.style.transition = `transform ${ROLL_MS}ms cubic-bezier(.25, 1, .5, 1), opacity .5s`;
   film.style.transform = `translateY(${-stopCell.offsetTop + film.children[0].offsetTop}px)`;
-  if (withSound) { reel.currentTime = 0; reel.play().catch(() => {}); }
+  // The sound must never stop the film: Safari on iPhone can refuse to rewind or play a sound it hasn't loaded yet.
+  if (withSound) { try { reel.currentTime = 0; } catch (e) { /* not loaded yet: it plays from the start anyway */ } reel.play()?.catch?.(() => {}); }
 
   // The film has stopped: the closeup opens underneath, the stopped frame flies to its place there, and the dark lifts.
   const settle = () => {
@@ -554,19 +555,100 @@ function imageTrail(box) {
   return () => { box.removeEventListener('pointermove', drop); layer.remove(); };
 }
 
+// Start screen, on touch screens: no pointer to leave a trail, so the white is a big grid of blank cards instead.
+// Now and then one turns over to show a photo, holds it, and turns back: only a few at a time, at random, in blocks of different sizes.
+function flipGrid(box) {
+  if (mouse) return () => {};
+  const layer = document.createElement('div');
+  layer.className = 'flips';
+  layer.setAttribute('aria-hidden', 'true');
+  box.prepend(layer);
+  let timer;
+  let deck = []; // frames still to be shown, shuffled, so the same photo doesn't come up twice in a row
+
+  const build = () => {
+    clearTimeout(timer);
+    const cols = innerWidth < 500 ? 6 : innerWidth < 900 ? 9 : 12; // small squares, lots of them
+    const cell = innerWidth / cols;
+    const rows = Math.ceil(innerHeight / cell);
+    layer.style.setProperty('--cols', cols);
+    layer.style.setProperty('--cell', `${cell}px`);
+    // Lay the cards: mostly single squares, with some wide, tall and big ones scattered through.
+    const taken = new Set();
+    const cards = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (taken.has(r * cols + c)) continue;
+        const pick = Math.random();
+        let [w, h] = pick < 0.03 ? [3, 3] : pick < 0.1 ? [2, 2] : pick < 0.2 ? [2, 1] : pick < 0.3 ? [1, 2] : [1, 1];
+        const free = () => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (x >= cols || y >= rows || taken.has(y * cols + x)) return false; return true; };
+        if (!free()) [w, h] = [1, 1];
+        for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) taken.add(y * cols + x);
+        const card = document.createElement('div');
+        card.className = `flip${Math.random() < 0.35 ? ' tip' : ''}`; // most turn sideways, some tip over top to bottom
+        card.style.gridArea = `${r + 1} / ${c + 1} / span ${h} / span ${w}`;
+        card.innerHTML = '<span class="card"><span class="face"></span><span class="face pic"><img class="ph" alt=""></span></span>';
+        // Photos only where they can be seen: not under the name's label, and not under Tap to roll at the foot.
+        const top = r * cell;
+        card.usable = top + h * cell < innerHeight - 150 && !(top < 56 && c * cell < 150);
+        cards.push(card);
+      }
+    }
+    layer.replaceChildren(...cards);
+    const usable = cards.filter((card) => card.usable);
+    const most = Math.max(3, Math.round(usable.length * 0.12)); // sparse: never more than about one card in eight turned over
+
+    const show = (card) => {
+      if (!deck.length) deck = FRAMES.map((f, i) => i + 1).sort(() => Math.random() - 0.5);
+      const id = deck.pop();
+      const img = card.querySelector('img');
+      img.style.objectPosition = FRAMES[id - 1].at || '';
+      img.src = src('thumb', id);
+      return img.decode().then(() => card.classList.add('on'), () => {});
+    };
+
+    if (calm) { usable.sort(() => Math.random() - 0.5).slice(0, most).forEach(show); return; } // reduced motion: a still scatter, no turning
+
+    const tick = () => {
+      const up = usable.filter((card) => card.classList.contains('on') || card.busy);
+      if (up.length < most) {
+        const down = usable.filter((card) => !card.classList.contains('on') && !card.busy && Date.now() - (card.last || 0) > 4000);
+        const card = down[Math.floor(Math.random() * down.length)];
+        if (card) {
+          card.busy = true;
+          show(card).then(() => setTimeout(() => {
+            card.classList.remove('on');
+            card.busy = false;
+            card.last = Date.now();
+          }, 1400 + Math.random() * 2600)); // each holds its photo for a different time
+        }
+      }
+      timer = setTimeout(tick, 220 + Math.random() * 700); // and they turn at an uneven pace
+    };
+    tick();
+  };
+
+  build();
+  let wide = innerWidth;
+  const resize = () => { if (innerWidth !== wide) { wide = innerWidth; build(); } }; // turned sideways: lay the grid again
+  addEventListener('resize', resize);
+  return () => { clearTimeout(timer); removeEventListener('resize', resize); layer.remove(); };
+}
+
 // The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#frame-7) rolls to that frame.
 function startScreen() {
   const first = linkedFrame() || takeStop();
   leaderRun(first).forEach((id) => { new Image().src = src('mid', id); });
   loadReel();
-  const stopTrail = imageTrail($('#start'));
-  const go = (withSound) => { stopTrail(); rollLeader(first, withSound); };
+  const stopTrail = imageTrail($('#start')); // with a mouse
+  const stopGrid = flipGrid($('#start')); // on touch screens
+  const go = (withSound) => { stopTrail(); stopGrid(); rollLeader(first, withSound); };
   $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
   $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); }); // or the same tap would reach the film and skip it
 }
 
 // "Roll" in the header plays the leader again, with sound, and stops on a random frame.
-$('#reroll').addEventListener('mouseenter', loadReel, { once: true });
+$('#reroll').addEventListener('pointerdown', loadReel, { once: true }); // a finger or a mouse on its way to pressing it
 $('#reroll').addEventListener('click', () => {
   const id = takeStop();
   if (calm) { openCloseup(id); return; }
