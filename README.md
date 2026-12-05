@@ -15,7 +15,7 @@ Then open `http://localhost:8000`.
 ## Add photos
 
 1. Put photos in a category folder under `images/inbox/`: `portraits`, `editorial`, `street`, or `events`.
-2. Run `python3 tools/add_photos.py` on macOS. The script uses `sips` to make full, medium, and thumbnail versions, adds them to `js/frames.js`, and moves the originals to `images/inbox/done`.
+2. Run `python3 tools/add_photos.py`. The script makes full (2048 px), medium (1280 px), and thumbnail (400 px tall) versions, adds them to `js/frames.js`, and moves the originals to `images/inbox/done`. On macOS it uses the built-in `sips`. On Windows or Linux it uses Pillow (`pip install pillow`, plus `pip install pillow-heif` for iPhone HEIC photos).
 3. Replace each new photo's generic `alt` text in `js/frames.js` with a description, then run `python3 tools/build_seo.py`.
 
 The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `index.html` from the photo list. It runs automatically when photos are added; rerun it after editing descriptions.
