@@ -7,7 +7,7 @@
   --m: rgba(20, 20, 20, .55);   /* black at 55%: secondary text */
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
-  --paper: #ede6da;  /* the back of a print: warm photo paper, for the About card */
+  --paper: #f3eee6;  /* the back of a print: light cream photo paper, for the About card */
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
