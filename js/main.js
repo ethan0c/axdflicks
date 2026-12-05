@@ -216,24 +216,6 @@ function openCloseup(id) {
   syncLock();
   select(id, 0, true);
   $('#viewer-close').focus({ preventScroll: true });
-  setTimeout(hintSwipe, 900);
-}
-
-// Phones have no arrows in the closeup: the first two times it opens, the photo gives a little sideways nudge to say it swipes.
-// Once someone has swiped or tapped through, it never nudges again.
-const HINT = 'axd-swipe-hint';
-const phone = matchMedia('(max-width: 640px) and (pointer: coarse)');
-const hinted = () => { try { return +localStorage.getItem(HINT) || 0; } catch (e) { return 99; } };
-const stopHints = () => { try { localStorage.setItem(HINT, '99'); } catch (e) { /* private browsing: no hints, no harm */ } };
-function hintSwipe() {
-  if (!state.open || calm || !phone.matches || hinted() >= 2) return;
-  if (document.documentElement.classList.contains('landing')) { setTimeout(hintSwipe, 600); return; } // the photo is still flying in from the roll
-  try { localStorage.setItem(HINT, String(hinted() + 1)); } catch (e) { return; }
-  const box = $('.viewer-photo');
-  box.classList.remove('nudge');
-  void box.offsetWidth;
-  box.classList.add('nudge');
-  box.addEventListener('animationend', () => box.classList.remove('nudge'), { once: true });
 }
 
 function closeCloseup() {
@@ -253,19 +235,19 @@ function select(id, dir = 0, jump = false) {
   const full = src('full', id);
 
   if (!viewerImg.src.endsWith(full)) {
-    // Fetch it first and swap the moment it is ready; the current photo stays up meanwhile, so the screen never goes blank.
+    // Stepping along the roll: the photo on screen slides off one side and the next comes in from the other, like turning a page.
+    // Opening one: fetch it first and swap the moment it is ready, so the screen never goes blank.
+    const sliding = dir !== 0 && !calm && viewerImg.src !== '';
+    if (sliding) slideOut(dir);
     const fetched = new Image();
     fetched.onload = fetched.onerror = () => {
       if (state.sel !== id) return; // a newer pick won
       viewerImg.src = full;
       viewerImg.alt = f.alt;
-      viewerImg.style.setProperty('--dir', dir);
-      viewerImg.classList.remove('enter');
-      void viewerImg.offsetWidth; // restart the slide-in
-      viewerImg.classList.add('enter');
+      if (sliding) slideIn(dir);
     };
     fetched.src = full;
-  }
+  } else settle();
 
   $('#viewer-info').textContent = f.code;
   frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
@@ -282,7 +264,36 @@ function select(id, dir = 0, jump = false) {
 
 // The frame after (dir 1) or before (dir -1) this one; the roll runs round.
 const next = (id, dir) => ORDER[(ORDER.indexOf(id) + dir + ORDER.length) % ORDER.length];
-const step = (dir) => { stopHints(); select(next(state.sel, dir), dir); };
+const step = (dir) => select(next(state.sel, dir), dir);
+
+// The slide between frames. The photo leaving is a copy that glides off and is removed; the real one waits out of sight, then glides in.
+// Both start from wherever the photo is right now (under a finger, or partway through the last slide), so nothing ever jumps.
+const SLIDE = { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+const shift = (el) => parseFloat(getComputedStyle(el).translate) || 0; // how far it sits off centre, in px
+const away = () => viewer.clientWidth + 24; // all the way out of the photo's box, with a gap between the two
+function slideOut(dir) {
+  const from = shift(viewerImg);
+  viewerImg.getAnimations().forEach((a) => a.cancel());
+  viewerImg.style.translate = '';
+  const leaving = viewerImg.cloneNode();
+  leaving.removeAttribute('id');
+  leaving.alt = '';
+  leaving.classList.add('leaving');
+  viewer.append(leaving);
+  leaving.animate([{ translate: `${from}px 0` }, { translate: `${-dir * away()}px 0` }], { ...SLIDE, fill: 'forwards' })
+    .finished.then(() => leaving.remove(), () => leaving.remove());
+  viewerImg.style.visibility = 'hidden'; // until the next photo is ready to come in
+}
+function slideIn(dir) {
+  viewerImg.style.visibility = '';
+  viewerImg.animate([{ translate: `${dir * away()}px 0` }, { translate: '0 0' }], SLIDE);
+}
+// A drag that didn't go far enough: the photo springs back to the middle.
+function settle() {
+  const from = shift(viewerImg);
+  viewerImg.style.translate = '';
+  if (from && !calm) viewerImg.animate([{ translate: `${from}px 0` }, { translate: '0 0' }], { duration: 300, easing: SLIDE.easing });
+}
 
 function wireViewer() {
   $('#prev').addEventListener('click', () => step(-1));
@@ -302,15 +313,45 @@ function wireViewer() {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
   });
 
-  // Swipe on touch screens.
-  let startX = null;
-  viewer.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
-  viewer.addEventListener('touchend', (e) => {
-    if (startX === null) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-    startX = null;
-  });
+  // Swipe on touch screens: the photo follows the finger, and a long enough or quick enough flick carries it off to the next one.
+  let touch = null;
+  viewer.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    touch = { x: t.clientX, y: t.clientY, at: performance.now(), from: shift(viewerImg), sideways: null };
+  }, { passive: true });
+  viewer.addEventListener('touchmove', (e) => {
+    if (!touch || e.touches.length > 1) return;
+    const dx = e.touches[0].clientX - touch.x, dy = e.touches[0].clientY - touch.y;
+    if (touch.sideways === null && Math.hypot(dx, dy) > 8) touch.sideways = Math.abs(dx) > Math.abs(dy);
+    if (!touch.sideways) return;
+    viewerImg.getAnimations().forEach((a) => a.cancel());
+    viewerImg.style.translate = `${touch.from + dx}px 0`;
+  }, { passive: true });
+  const letGo = (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const quick = Math.abs(dx) / (performance.now() - touch.at) > 0.35; // px per ms
+    const sideways = touch.sideways;
+    touch = null;
+    if (!sideways) return;
+    if (e.type === 'touchend' && (Math.abs(dx) > viewer.clientWidth / 4 || (quick && Math.abs(dx) > 24))) step(dx < 0 ? 1 : -1);
+    else settle();
+  };
+  viewer.addEventListener('touchend', letGo);
+  viewer.addEventListener('touchcancel', letGo);
+
+  // A trackpad swipe or a turn of the wheel steps one frame. A trackpad keeps sending scroll after the fingers lift,
+  // so after a step it waits for the scrolling to stop before it takes another.
+  let wheelSum = 0, wheelQuiet, wheelSpent = false;
+  viewer.addEventListener('wheel', (e) => {
+    if (state.mode !== 'home') return;
+    e.preventDefault();
+    clearTimeout(wheelQuiet);
+    wheelQuiet = setTimeout(() => { wheelSum = 0; wheelSpent = false; }, 180);
+    if (wheelSpent) return;
+    wheelSum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(wheelSum) > 40) { step(wheelSum > 0 ? 1 : -1); wheelSpent = true; }
+  }, { passive: false });
 
   // The photos can't be dragged out, or saved from the right-click or long-press menu.
   // This only slows people down: nothing in a browser can stop a screenshot.
@@ -639,7 +680,6 @@ function rollLeader(last, withSound) {
     const handOver = () => {
       const ready = viewerImg.complete && viewerImg.naturalWidth && viewerImg.src.endsWith(src('full', last));
       if (!ready && Date.now() < gaveUp) { setTimeout(handOver, 50); return; }
-      viewerImg.classList.remove('enter'); // it is already in place: no slide-in on top of the landing
       root.classList.remove('loading', 'landing');
       loader.classList.remove('settle', 'lift');
       film.replaceChildren();
