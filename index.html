@@ -104,44 +104,48 @@
   </div>
 </section>
 
-<!-- About: the photo you were looking at flips over; we're on the back -->
-<section class="panel about" id="about" aria-label="About" hidden>
-  <button type="button" class="close" data-mode="home" aria-label="Close">×</button>
+<!-- About: a contact sheet from one shoot, and the credits, as at the end of a film. Opens under the header. -->
+<section class="panel about" id="about" aria-labelledby="about-title" tabindex="-1" hidden>
   <div class="about-in">
-    <!-- A contact sheet from one shoot: the stills behind it, crossed out or kept, and the frame that made it circled. Filled in by main.js. -->
-    <figure class="sheet" aria-label="Contact sheet from one shoot">
+    <!-- The stills behind one photo: two crossed out, and the frame that made it. Filled in by main.js. -->
+    <figure class="sheet">
+      <figcaption class="label"><span>Contact sheet · one shoot</span><span id="sheet-count"></span></figcaption>
       <div class="sheet-rolls" id="sheet"></div>
     </figure>
-    <div class="about-card">
-      <div class="print" id="print">
-        <div class="face front"><img class="ph" id="print-front" src="images/full/03.jpg" alt=""><span class="print-code" id="print-code" aria-hidden="true"></span></div>
-        <div class="face back">
-          <p class="credit">Made by <a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></p>
-          <img class="stamp" src="images/mark.png" width="900" height="827"
-               alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
-          <h2>A <span class="x">×</span> D</h2>
-          <p class="lead">Two photographers, one frame at a time.</p>
-          <p>We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
-        </div>
-      </div>
-      <button type="button" class="link flip" id="flip">Flip</button>
+    <div class="credits">
+      <p class="label">▸02 About</p>
+      <h2 class="big" id="about-title">Two photographers,<br> one frame at a time.</h2>
+      <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
+      <dl class="roll-call">
+        <div><dt>A</dt><dd>Ade</dd></div>
+        <div><dt>D</dt><dd>David</dd></div>
+        <div><dt>Rolls</dt><dd>Portraits · Editorial · Street · Events</dd></div>
+        <div><dt>On the roll</dt><dd id="exp-count"></dd></div>
+        <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
+      </dl>
+      <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
     </div>
+  </div>
+  <div class="panel-foot">
+    <span></span>
+    <a href="#book" data-mode="book" class="bar go">Book a frame <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
-<!-- Book: pick the kind of shoot, add a note, send it by Instagram or email -->
-<section class="panel book" id="book" aria-label="Book a shoot" hidden>
-  <button type="button" class="close" data-mode="home" aria-label="Close">×</button>
-  <!-- The envelope you drop film off in at a lab: printed labels, tick boxes, a line to write on, a stub to send. -->
-  <form class="slip envelope" id="book-form">
-    <div class="env-head">
-      <span><span class="wm wm-s">axdflicks</span> Photo lab</span>
-      <span>Order No. <b id="order-no">029</b></span>
+<!-- Book: the last frames on the roll, then an empty one with your number on it. Pick the kind of shoot, add a note, send it by Instagram or email. -->
+<section class="panel book" id="book" aria-labelledby="book-title" tabindex="-1" hidden>
+  <div class="book-head">
+    <div class="book-title">
+      <p class="label">▸03 Book</p>
+      <h2 class="big" id="book-title">Book a frame.</h2>
+      <p class="text">The next frame on the roll is yours.</p>
     </div>
-    <img class="slip-stamp" src="images/mark.png" width="900" height="827" alt="">
-    <h2>Book a frame</h2>
-    <div class="env-row">
-      <span class="env-label" id="kind-label">Kind</span>
+    <img class="stamp" src="images/mark.png" width="900" height="827" alt="">
+  </div>
+  <div class="strip book-roll" aria-hidden="true"><div class="strip-row" id="book-row"></div></div>
+  <form class="order" id="book-form">
+    <div class="order-row">
+      <span class="label" id="kind-label">Kind of shoot</span>
       <div class="picks" role="radiogroup" aria-labelledby="kind-label">
         <button type="button" class="pick on" role="radio" aria-checked="true">Portraits</button>
         <button type="button" class="pick" role="radio" aria-checked="false">Editorial</button>
@@ -149,20 +153,21 @@
         <button type="button" class="pick" role="radio" aria-checked="false">Something else</button>
       </div>
     </div>
-    <label class="env-row">
-      <span class="env-label">Date / note</span>
-      <input class="field" type="text" name="note" autocomplete="off" placeholder="write it here" aria-label="Date or a note, if you have one">
+    <label class="order-row">
+      <span class="label">Date / note</span>
+      <input class="field" type="text" name="note" autocomplete="off" placeholder="Write it here" aria-label="Date or a note, if you have one">
     </label>
-    <div class="env-tear" aria-hidden="true"><span>✂</span></div>
-    <div class="env-row">
-      <span class="env-label">Send</span>
-      <div class="sends">
-        <button type="button" class="send" id="send-ig">Instagram <span aria-hidden="true">→</span></button>
-        <button type="submit" class="send">Email <span aria-hidden="true">→</span></button>
-      </div>
-    </div>
-    <p class="slip-foot" id="book-said" aria-live="polite"></p>
   </form>
+  <div class="panel-foot">
+    <div class="order-foot">
+      <p class="said" id="book-said" aria-live="polite"></p>
+      <p class="label">Order no. <b id="order-no"></b> · axdflicks photo lab</p>
+    </div>
+    <div class="sends">
+      <button type="submit" form="book-form" class="bar go line">Send by email <span aria-hidden="true">→</span></button>
+      <button type="button" class="bar go" id="send-ig">Send by Instagram <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
 </section>
 
 <script src="js/frames.js" defer></script>
