@@ -24,7 +24,37 @@ const frameButtons = []; // the film strip under a closeup
 
 // ---- Gallery -----------------------------------------------------------
 
+// The order on the wall: the kinds of photo mixed through each other, a new mix each visit,
+// so a row never sits in one mood. Frame numbers stay as they are in js/frames.js.
+function mixed() {
+  const kinds = {};
+  FRAMES.forEach((f, i) => { (kinds[f.cat] = kinds[f.cat] || []).push(i + 1); });
+  return Object.values(kinds)
+    .flatMap((ids) => ids.sort(() => Math.random() - .5).map((id, k) => ({ id, at: (k + Math.random()) / ids.length }))) // spread each kind evenly down the wall
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.id);
+}
+
+// The photo's own colour, made vivid: it shows as a block behind the photo on hover. Black-and-white photos keep the red.
+function tint(img, tile) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 4;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 4, 4);
+    const d = ctx.getImageData(0, 0, 4, 4).data;
+    let r = 0, g = 0, b = 0;
+    for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (!max || (max - min) / max < .14) return; // no colour to speak of
+    const span = max - min;
+    const hue = 60 * (max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4);
+    tile.style.setProperty('--c', `hsl(${Math.round(hue)} 85% 55%)`);
+  } catch (e) { /* file:// won't let the pixels be read */ }
+}
+
 function buildGallery() {
+  const order = mixed();
   FRAMES.forEach((f, i) => {
     const id = i + 1;
     const btn = document.createElement('button');
@@ -37,8 +67,8 @@ function buildGallery() {
     img.className = 'ph';
     img.alt = '';
     img.decoding = 'async';
-    if (i > 2) img.loading = 'lazy';
-    img.addEventListener('load', () => img.classList.add('in'));
+    if (order.indexOf(id) > 2) img.loading = 'lazy';
+    img.addEventListener('load', () => { img.classList.add('in'); tint(img, btn); });
     img.addEventListener('error', () => img.classList.add('in'));
     img.sizes = `${Math.round(Math.min(100, 48 * f.w / f.h))}vw`; // about how wide it shows in its row
     const wide = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h); // width when the long edge is `edge`
@@ -50,10 +80,12 @@ function buildGallery() {
     shot.append(img);
 
     btn.append(shot);
-    gallery.append(btn);
     btn.addEventListener('click', () => openCloseup(id));
     tiles.push(btn);
   });
+  gallery.append(...order.map((id) => tiles[id - 1]));
+  // About sits second in the wall: a photo that turns over.
+  gallery.children[0].after($('#about-tpl').content.firstElementChild.cloneNode(true));
   revealTiles();
 }
 
@@ -70,7 +102,7 @@ function revealTiles() {
       io.unobserve(t);
     });
   }, { rootMargin: '0px 0px -40px 0px' });
-  tiles.forEach((t) => io.observe(t));
+  [...gallery.children].forEach((t) => io.observe(t));
 }
 
 // A frame marked `hide: true` stays off the wall and the strip.
@@ -122,7 +154,7 @@ function buildStrip(row, buttons, pick) {
 
 // ---- Closeup -----------------------------------------------------------
 
-const syncLock = () => root.classList.toggle('lock', state.open || state.mode !== 'home');
+const syncLock = () => root.classList.toggle('lock', state.open || state.mode === 'book');
 
 // Keep the address in step, so a panel or a single frame can be linked to.
 function syncHash() {
@@ -266,41 +298,42 @@ function wireViewer() {
   document.addEventListener('dragstart', (e) => { if (e.target.closest('img')) e.preventDefault(); });
 }
 
-// ---- Panels: About and Book open under the header, over the wall ---------
+// ---- About and Book --------------------------------------------------------
+// About turns a photo over in the wall. Book raises a strip at the foot of the screen.
 
-const MODES = ['home', 'about', 'book']; // 'home' means no panel is open
+const MODES = ['home', 'about', 'book']; // 'home' means neither is open
 const bookBar = $('.nav .bar');
-const print = $('#print');
-let flipTimer;
-
-// The print on About: a different photo every time it is dealt.
-let dealt = 0;
-function dealPrint() {
-  const pool = FRAMES.map((f, i) => i + 1).filter((id) => shown(FRAMES[id - 1]) && id !== dealt);
-  dealt = pool[Math.floor(Math.random() * pool.length)];
-  const img = $('#print-front');
-  img.src = `images/mid/${pad(dealt)}.jpg`;
-  img.style.objectPosition = FRAMES[dealt - 1].at || '';
-  $('#print-code').textContent = `${dealt}A`;
-}
+const BTS = 11; // behind-the-scenes stills in images/bts/: the front of the About photo, a new one each time it turns back
+let still = 4;
 
 function setMode(mode) {
   if (!MODES.includes(mode)) mode = 'home';
   if (mode !== 'home') closeCloseup(); // the leader frame in the closeup opens About
+  const was = state.mode;
   state.mode = mode;
-  clearTimeout(flipTimer);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('.panel').forEach((p) => {
-    const show = p.id === mode;
-    p.classList.remove('open');
-    p.hidden = !show;
-    if (show) {
-      p.scrollTop = 0;
-      void p.offsetWidth; // let the closed state paint so the opening animates
-      p.classList.add('open');
-      p.focus({ preventScroll: true });
-    }
-  });
+  const book = $('#book');
+  book.classList.remove('open');
+  book.hidden = mode !== 'book';
+  if (mode === 'book') {
+    void book.offsetWidth; // let the closed state paint so the opening animates
+    book.classList.add('open');
+    book.querySelector('input').focus({ preventScroll: true });
+  }
+
+  const about = $('#about');
+  about.classList.toggle('flipped', mode === 'about');
+  if (mode === 'about') {
+    const r = about.getBoundingClientRect();
+    const top = $('.top').offsetHeight;
+    scrollTo({ top: scrollY + r.top - top - Math.max(12, (innerHeight - top - r.height) / 2), behavior: calm ? 'auto' : 'smooth' }); // centred under the header
+    about.focus({ preventScroll: true });
+  } else if (was === 'about') {
+    // Once it has turned back, put a different still on the front for next time.
+    still = (still % BTS) + 1;
+    setTimeout(() => { if (state.mode !== 'about') $('#about-front').src = `images/bts/${pad(still)}.jpg`; }, 50);
+  }
 
   // The header shows where you are: the section in black, and Book's arrow turns to a × while it is open.
   $('#nav-frames').classList.toggle('on', mode === 'home');
@@ -310,13 +343,6 @@ function setMode(mode) {
   });
   bookBar.querySelector('span').textContent = mode === 'book' ? '×' : '→';
   bookBar.setAttribute('aria-label', mode === 'book' ? 'Close Book' : 'Book');
-  if (mode === 'book') showYours();
-  if (mode === 'about') {
-    // Start on a photo, then turn it over.
-    dealPrint();
-    print.classList.remove('flipped');
-    flipTimer = setTimeout(() => print.classList.add('flipped'), 700);
-  }
 
   syncLock();
   syncHash();
@@ -331,10 +357,15 @@ function wireModes() {
     });
   });
 
-  // About: the print turns back and forth. Turning it to the words deals a new photo for the next turn.
-  const flip = () => { if (print.classList.toggle('flipped')) setTimeout(dealPrint, 450); };
-  print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
-  print.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === print) { e.preventDefault(); flip(); } });
+  // The About photo turns over and back with a tap. Scrolled out of sight, it turns back by itself.
+  const about = $('#about');
+  const turn = () => setMode(state.mode === 'about' ? 'home' : 'about');
+  about.addEventListener('click', (e) => { if (!e.target.closest('a')) turn(); });
+  about.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === about) { e.preventDefault(); turn(); } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'about') setMode('home'); }).observe(about);
+
+  // A tap on the dimmed wall behind Book closes it.
+  $('#book').addEventListener('click', (e) => { if (e.target.id === 'book') setMode('home'); });
 
   // Frames in the menu goes to the top of the wall. The name in the header does too.
   $('#nav-frames').addEventListener('click', (e) => { e.preventDefault(); closeCloseup(); setMode('home'); scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -372,55 +403,6 @@ function wireDarkroom() {
 
 const INSTAGRAM = 'axdflicks';
 
-// About's contact sheet: stills from one shoot, a couple crossed out, and the frame that made it.
-const SHEET = { stills: 11, keep: 22, after: 11, crossed: [2, 9] }; // keep = the frame from that shoot; it sits after still number `after`
-function buildSheet() {
-  const box = $('#sheet');
-  const items = [];
-  for (let k = 1; k <= SHEET.stills; k++) items.push({ src: `images/bts/${pad(k)}.jpg`, crossed: SHEET.crossed.includes(k) });
-  items.splice(SHEET.after, 0, { src: `images/mid/${pad(SHEET.keep)}.jpg`, keep: true, at: FRAMES[SHEET.keep - 1].at });
-  $('#sheet-count').textContent = `${items.length} exp`;
-  for (let r = 0; r < items.length; r += 4) {
-    const strip = document.createElement('div');
-    strip.className = 'sheet-strip';
-    items.slice(r, r + 4).forEach((it, k) => {
-      const n = r + k + 1;
-      const cell = document.createElement(it.keep ? 'button' : 'span');
-      cell.className = 'sheet-fr' + (it.keep ? ' keep' : '') + (it.crossed ? ' crossed' : '');
-      if (it.keep) {
-        cell.type = 'button';
-        cell.setAttribute('aria-label', `The frame that made it: ${SHEET.keep}A. Open it`);
-        cell.addEventListener('click', () => { setMode('home'); openCloseup(SHEET.keep); });
-      }
-      cell.innerHTML = `<span class="sheet-img"><img src="${it.src}" alt="" loading="lazy"${it.at ? ` style="object-position:${it.at}"` : ''}></span><span class="sheet-no">${it.keep ? `${SHEET.keep}A` : n}</span>`;
-      strip.append(cell);
-    });
-    box.append(strip);
-  }
-}
-
-// Book's roll: the last three frames shot, then a blank one with the visitor's number on it, then unexposed film to the edge.
-const nextFrame = FRAMES.length + 1; // the next frame on the roll is the visitor's
-function buildBookRoll() {
-  const roll = $('#book-row');
-  const fr = (cls, gate, code) => `<span class="fr${cls}"><span class="gate">${gate}</span><span class="code"><span>${code}</span></span></span>`;
-  const last = FRAMES.map((f, i) => i + 1).filter((id) => shown(FRAMES[id - 1])).slice(-3);
-  roll.innerHTML = last.map((id) => {
-    const f = FRAMES[id - 1];
-    return fr('', `<img class="ph" src="images/thumb/${pad(id)}.jpg" alt="" loading="lazy"${f.at ? ` style="object-position:${f.at}"` : ''}>`, `${id}A`);
-  }).join('')
-    + fr(' yours', `<b>${nextFrame}A</b><small>Yours</small>`, `${nextFrame}A`)
-    + [1, 2, 3, 4, 5].map((k) => fr(' blank', '', `${nextFrame + k}A`)).join('');
-  [...roll.children].forEach((el, k) => el.style.setProperty('--k', k));
-}
-
-// On a narrow screen the roll scrolls; bring the visitor's frame into view.
-function showYours() {
-  const roll = $('#book-row');
-  const yours = roll.querySelector('.yours');
-  roll.scrollLeft = yours.offsetLeft - Math.max(0, roll.clientWidth - yours.offsetWidth * 1.6);
-}
-
 function wireBooking() {
   const form = $('#book-form');
   const said = $('#book-said');
@@ -443,7 +425,7 @@ function wireBooking() {
   });
 }
 
-// With a mouse: the frame's number rides beside the pointer on a small black label, and the photo leans toward the pointer.
+// With a mouse: the frame's number rides beside the pointer on a small label in the photo's own colour, and the photo leans toward the pointer.
 function wireTag() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -461,14 +443,14 @@ function wireTag() {
   const leave = () => { over = null; tag.classList.remove('on'); };
   gallery.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const tile = e.target.closest('.tile');
+    const tile = e.target.closest('.tile:not(.about-tile)');
     tx = e.clientX;
     ty = e.clientY;
     if (tile !== over) {
       if (!over) { x = tx; y = ty; } // appear at the pointer, not fly in from where it last was
       over = tile;
       tag.classList.toggle('on', !!tile);
-      if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
+      if (tile) { tag.textContent = `${tiles.indexOf(tile) + 1}A`; tag.style.background = tile.style.getPropertyValue('--c'); }
     }
     if (tile && !calm) {
       const r = tile.getBoundingClientRect();
@@ -482,8 +464,6 @@ function wireTag() {
 }
 
 buildGallery();
-buildSheet();
-buildBookRoll();
 buildStrip(row, frameButtons, select);
 
 wireViewer();

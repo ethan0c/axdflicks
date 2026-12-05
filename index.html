@@ -95,20 +95,14 @@
   </div>
 </section>
 
-<!-- About: a contact sheet from one shoot, and a print that turns over to the story. Opens under the header. -->
-<section class="panel about" id="about" aria-labelledby="about-title" tabindex="-1" hidden>
-  <div class="about-in">
-    <!-- The stills behind one photo: two crossed out, and the frame that made it. Filled in by main.js. -->
-    <figure class="sheet">
-      <figcaption class="label"><span>Contact sheet</span><span id="sheet-count"></span></figcaption>
-      <div class="sheet-rolls" id="sheet"></div>
-    </figure>
-    <!-- The print: a photo from the wall that turns over; we're on the back. A new photo each time. -->
-    <div class="print" id="print" role="button" tabindex="0" aria-label="Turn the print over">
-      <div class="face front"><img class="ph" id="print-front" src="images/mid/03.jpg" alt=""><span class="print-code" id="print-code" aria-hidden="true"></span></div>
+<!-- About: one photo in the wall turns over; we're on the back. main.js puts this card second in the wall. -->
+<template id="about-tpl">
+  <div class="tile about-tile" id="about" role="button" tabindex="0" aria-label="About AxDflicks: turn this photo over">
+    <div class="flip">
+      <span class="face front shot"><img class="ph in" id="about-front" src="images/bts/04.jpg" alt=""></span>
       <div class="face back">
         <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
-        <h2 class="big" id="about-title">Two photographers,<br> one frame at a time.</h2>
+        <h2 class="big">Two photographers,<br> one frame at a time.</h2>
         <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
         <dl class="roll-call">
           <div><dt>A</dt><dd>Ade</dd></div>
@@ -118,37 +112,24 @@
       </div>
     </div>
   </div>
-  <div class="panel-foot">
-    <span></span>
-    <a href="#book" data-mode="book" class="bar go">Book a frame <span aria-hidden="true">→</span></a>
-  </div>
-</section>
+</template>
 
-<!-- Book: the last frames on the roll, then an empty one with your number on it. Add a date or a note, send it by Instagram or email. -->
+<!-- Book: a black strip rises at the foot of the wall, with one line to write on and two ways to send it -->
 <section class="panel book" id="book" aria-labelledby="book-title" tabindex="-1" hidden>
-  <div class="book-head">
-    <div class="book-title">
-      <h2 class="big" id="book-title">Book a frame.</h2>
-      <p class="text">The next frame on the roll is yours.</p>
-    </div>
-    <img class="stamp" src="images/mark.png" width="900" height="827" alt="">
-  </div>
-  <div class="strip book-roll" aria-hidden="true"><div class="strip-row" id="book-row"></div></div>
-  <form class="order" id="book-form">
-    <label class="order-row">
-      <span class="label">Date / note</span>
-      <input class="field" type="text" name="note" autocomplete="off" placeholder="Write it here" aria-label="Date or a note, if you have one">
-    </label>
-  </form>
-  <div class="panel-foot">
-    <div class="order-foot">
+  <form class="drawer" id="book-form">
+    <h2 class="big" id="book-title">Book a frame.</h2>
+    <div class="order-row">
+      <label>
+        <span class="label">Date / note</span>
+        <input class="field" type="text" name="note" autocomplete="off" placeholder="Write it here" aria-label="Date or a note, if you have one">
+      </label>
       <p class="said" id="book-said" aria-live="polite"></p>
     </div>
     <div class="sends">
-      <button type="submit" form="book-form" class="bar go line">Send by email <span aria-hidden="true">→</span></button>
-      <button type="button" class="bar go" id="send-ig">Send by Instagram <span aria-hidden="true">→</span></button>
+      <button type="submit" class="send">Send by email <span aria-hidden="true">→</span></button>
+      <button type="button" class="send main" id="send-ig">Send by Instagram <span aria-hidden="true">→</span></button>
     </div>
-  </div>
+  </form>
 </section>
 
 <script src="js/frames.js" defer></script>
