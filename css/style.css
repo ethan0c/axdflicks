@@ -120,9 +120,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* Frames and About sit dead centre in the header, between the name in one corner and Book in the other */
 .nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
 /* Roll plays the film leader again, from wherever you are; it sits with the sections so people find it */
-/* Roll gets a small red play mark, so it reads as something to press and not a section */
-.play { display: none; margin-right: 6px; color: var(--a); font-size: 9px; vertical-align: 1px; }
-@media (pointer: coarse) { .play { display: inline; } .nav .mid #reroll { color: var(--i); } }
+/* Roll gets a small red play mark and full black, so it reads as something to press and not a section */
+.play { display: inline-block; margin-right: 6px; color: var(--a); font-size: 9px; vertical-align: 1px; transition: transform .15s var(--ease); }
+.nav .mid #reroll { color: var(--i); }
 .nav .mid button { padding: 0; border: 0; background: none; color: var(--m); font: inherit; cursor: pointer; transition: color .1s; }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a.on { color: var(--i); }
@@ -507,6 +507,7 @@ input.field:focus-visible { outline: 0; }
 @media (hover: hover) {
   .wm:hover, .bar:hover, .send:hover, .start-roll:hover { background-size: 100% 100%; color: var(--page); }
   .nav a:hover, .nav .mid button:hover { color: var(--i); }
+  #reroll:hover .play { transform: translateX(2px); } /* the mark nudges forward, like the film about to run */
   .nav .bar:hover { color: var(--page); }
   .tile:hover .shot::after { opacity: 1; }
   .safe .tile:hover img, .safe .fr:hover img { filter: none; } /* Darkroom: the print under the pointer comes into the light */
