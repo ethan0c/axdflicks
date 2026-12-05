@@ -478,7 +478,7 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
 }
 .start button { position: relative; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.start-roll { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.start .start-roll { color: var(--a); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; } /* the one red thing to tap */
 .start-mute { color: var(--m); }
 .start-mute:hover { color: var(--i); text-decoration: underline; text-underline-offset: 4px; }
 
