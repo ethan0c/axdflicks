@@ -21,9 +21,8 @@ BASE = "https://axdflicks.com/"
 NAME = "AxDflicks"
 EMAIL = "AxDflicks@gmail.com"
 INSTAGRAM = "https://www.instagram.com/axdflicks/"
-SUMMARY = ("AxDflicks is a photo studio run by Ade and David, two college students who make photos together: "
-           "portraits, editorial, street and event photography. One of them spots the shot, the other brings it to life, "
-           "then they switch.")
+SUMMARY = ("AxDflicks is a photo studio run by Ade and David. AXD = Ade x David: they both love taking pictures, "
+           "so they decided to do it together. Portraits, editorial, street and event photography.")
 RIGHTS = "© AxDflicks. All rights reserved."
 ORDER = ["Portraits", "Street", "Editorial", "Events"]
 

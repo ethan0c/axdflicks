@@ -1,6 +1,6 @@
 # AxDflicks
 
-> AxDflicks is a photo studio run by Ade and David, two college students who make photos together: portraits, editorial, street and event photography. One of them spots the shot, the other brings it to life, then they switch.
+> AxDflicks is a photo studio run by Ade and David. AXD = Ade x David: they both love taking pictures, so they decided to do it together. Portraits, editorial, street and event photography.
 
 The website is one page: every photo on a single white wall. About and Book open over it, and every photo has its own link.
 
