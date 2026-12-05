@@ -81,8 +81,8 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 h2 { margin: 0; font: inherit; line-height: 1.1; }
 button, input { text-transform: inherit; letter-spacing: inherit; font-weight: inherit; }
 /* Sentence case: real sentences only */
-.big, .text, .said, .hint { text-transform: none; letter-spacing: 0; }
-.text, .said, .hint { font-weight: var(--w-text); }
+.big, .text, .said, .ask { text-transform: none; letter-spacing: 0; }
+.text, .said, .ask { font-weight: var(--w-text); }
 a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* taps answer at once: no wait to see if it is a double-tap zoom */
 .x { color: var(--a); }
 /* Focus rings only for people moving round with Tab (main.js adds .tabbing on Tab, takes it off at the next click or tap).
@@ -108,17 +108,23 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   transition: background .3s, color .3s;
 }
 .top h1 { display: flex; margin: 0; font-size: var(--logo); }
+/* Down among the photos (main.js adds .quiet while you scroll down): the middle of the header fades, white band and all, leaving the two corners */
+.nav .mid, .nav .ig { transition: opacity .18s var(--ease); } /* quick both ways, so it keeps up with the scroll */
+.quiet .top { background: transparent; pointer-events: none; }
+.quiet .top .wm, .quiet .nav .bar { pointer-events: auto; }
+.quiet .nav .mid, .quiet .nav .ig { opacity: 0; }
+.quiet .nav .mid:focus-within, .quiet .nav .ig:focus-visible { opacity: 1; pointer-events: auto; } /* someone tabbing through still sees where they are */
 
 /* The logo: the name axdflicks, lowercase, in Krona One, white on a red label that sits flush to an edge or corner.
    The hand mark (images/mark.png) sits at the head of the film strip, in white. */
 .wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
 /* The two corners of the header are a pair: the name's red label on the left, Book now's black bar on the right, the same size,
-   and on hover each fills with the other's colour, wiping in from its own outside edge like film advancing. */
+   and on hover each fills with the other's colour, wiping in from the left like film advancing. */
 .top .wm, .nav .bar { width: var(--corner); justify-content: center; }
 .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); transition: background-size .25s var(--wipe); } /* in the header and on the start screen */
-/* Every block button (Book now, Tap to roll, the two Sends) has the same hover: it fills with red, wiping in from its right edge.
-   The name's label is already red, so it fills with black from the left instead. */
-.bar, .send, .start-roll { background-image: linear-gradient(var(--a), var(--a)); background-position: right; background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .25s var(--wipe), color .2s var(--wipe); }
+/* Every block button (Book now, Tap to roll, the Sends) has the name's hover: it fills with red, wiping in from the left, at the same speed.
+   The name's label is already red, so it fills with black. */
+.bar, .send, .start-roll { background-image: linear-gradient(var(--a), var(--a)); background-position: left; background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .25s var(--wipe), color .2s var(--wipe); }
 .nav .bar { background-color: var(--i); }
 .wm:focus-visible, .bar:focus-visible { outline-color: var(--page); outline-offset: -5px; }
 
@@ -202,7 +208,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* ---- Closeup: one frame, as big as the screen allows, and the roll it came from ----
    On phones and upright screens the film runs across the foot; on wide screens it runs down the right edge, so the photo gets the full height. */
 
-.closeup, .panel { position: fixed; inset: 0; }
+.closeup { position: fixed; inset: 0; }
 .closeup { z-index: 20; display: flex; flex-direction: column; background: var(--page); opacity: 0; transition: opacity .15s; }
 .closeup.open { opacity: 1; }
 /* Close is the ×, top left, in the name's corner: the way back to the frames, as the name is */
@@ -389,67 +395,56 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .roll-call dd { margin: 0; text-align: right; }
 .roll-call a { margin: -12px 0; padding: 12px 0; } /* a bigger target to tap */
 
-/* ---- Book: the wall becomes a contact sheet. Tap a photo and a red pencil ring goes round it; a black strip at the foot shows what's circled and sends it ---- */
+/* ---- Book: like About, a photo turns over, and its back is the booking card ----
+   On it: the photo you were looking at as a small print, circled in red pencil, "Something like this?", and three ways to send it.
+   Tap any other photo while it is open and that one takes the print's place. Uses .back's paper, motif strip and turn (above). */
 
-.panel { top: var(--top); z-index: 9; pointer-events: none; opacity: 0; transition: opacity .2s; } /* the wall stays live under it: only the strip takes taps */
-.panel.open { opacity: 1; }
-.panel:focus { outline: 0; }
-.drawer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) min(360px, 30vw);
-  min-height: 132px;
-  padding-left: 32px;
-  background: var(--i);
-  color: var(--page);
-  pointer-events: auto;
-  transform: translateY(100%);
-  transition: transform .32s var(--wipe);
-}
-.panel.open .drawer { transform: none; }
-.picking .gallery { padding-bottom: calc(var(--gap) + var(--book-h, 180px)); } /* the last row can scroll up clear of the strip (main.js measures it) */
-.picking .tile { cursor: pointer; }
-.picking .tile.picked .shot::after { opacity: 0; } /* the ring says it, no need for the hover line too */
-/* The ring: drawn in the photo's own shape by main.js, so the line is even all round. It draws itself in when circled and rubs out backwards when taken out. */
-.ring { display: none; position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.picking .ring { display: block; }
-.ring path { fill: none; stroke: var(--a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-in; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .25)); }
-.picked .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset .55s cubic-bezier(.5, 0, .25, 1); }
-/* What to do, until something is circled; then the circled photos as small prints */
-.ask { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding: 20px clamp(20px, 3vw, 40px) 10px 0; }
-.hint { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-height: 56px; align-content: center; margin: 0; font-size: clamp(18px, 1.6vw, 22px); }
-.hint b { font-weight: var(--w-text); }
-.hint span { font-size: var(--fs); opacity: .6; }
-.picks { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-.picks::-webkit-scrollbar { display: none; }
-.pick { position: relative; display: block; height: 56px; padding: 0; border: 0; background: var(--film); cursor: pointer; }
-.pick img { display: block; height: 100%; width: auto; }
-.pick span { position: absolute; left: 0; bottom: 0; padding: 2px 5px; background: var(--a); color: var(--page); font-size: 10px; letter-spacing: .1em; }
-.pick b { font-weight: 700; }
-.pick::after { content: '×'; position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 20px; height: 20px; background: var(--i); color: var(--page); font-size: 14px; line-height: 1; }
-.aside { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0; font-size: var(--fs-s); }
-.said { margin: 0; opacity: .8; }
-.alts { display: flex; gap: 8px; }
-.text-us { display: none; } /* only on touch screens, which can send a text */
-@media (pointer: coarse) { .text-us { display: inline-block; } }
-.mail { min-height: 40px; padding: 0 12px; border: 0; background: color-mix(in srgb, var(--page) 16%, transparent); color: var(--page); font: inherit; cursor: pointer; transition: background .15s; }
+.booking { justify-content: flex-start; gap: clamp(8px, 2.6cqh, 16px); padding-block: calc(var(--band-in) + var(--band) + clamp(8px, 3cqh, 18px)); }
+.booking > * { margin-inline: max(calc(var(--band-in) + var(--band) + 12px), clamp(16px, 6cqw, 32px)); }
+/* The print: the photo at its own shape, as big as fits, with room round it for the ring (main.js sizes and draws the ring once the print is in) */
+.print { position: relative; flex: 1 1 0; min-height: 0; }
+.print img { position: absolute; top: 50%; left: 50%; max-width: 70%; max-height: 70%; translate: -50% -50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.print .ring { position: absolute; top: 50%; left: 50%; translate: -50% -50%; overflow: visible; pointer-events: none; }
+.ring path { fill: none; stroke: var(--a); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .25)); }
+.print.drawn .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset .6s cubic-bezier(.5, 0, .25, 1) var(--ring-delay, 0s); }
+.ask { display: flex; flex-direction: column; gap: 4px; margin-block: 0; }
+.ask > b { font-weight: var(--w-text); font-size: clamp(18px, 5.4cqw, 24px); line-height: 1.15; }
+.ask span { font-size: var(--fs-s); color: var(--m); }
+.ask i { font-style: normal; color: var(--a); letter-spacing: .1em; }
+.ask i b { font-weight: 700; }
+.said { min-height: 1.3em; margin-block: 0; font-size: var(--fs-s); color: var(--m); }
+/* Instagram first and widest, in black; Text and Email beside it, outlined. Each wipes red on hover. On a narrow card they wrap. */
+.sends { display: flex; flex-wrap: wrap; gap: 6px; }
 .send {
   display: flex;
+  flex: 1 1 auto;
   justify-content: space-between;
   align-items: center;
-  min-height: 56px;
-  padding: 0 calc(var(--pad) + 8px) 0 22px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
   border: 0;
-  background-color: var(--page);
-  color: var(--i);
+  background-color: var(--i);
+  color: var(--page);
   font: inherit;
   cursor: pointer;
 }
+.sends .send:first-child { flex-grow: 1.6; }
+.send.alt { justify-content: center; background-color: transparent; color: var(--i); box-shadow: inset 0 0 0 1.5px var(--i); }
+.text-us { display: none; }
+.can-text .text-us { display: flex; } /* main.js: phones, tablets and Macs, which can send a text */
 .send:active { transform: translateY(1px); }
-.send:focus-visible { outline-color: var(--ring); outline-offset: -5px; }
+.send:focus-visible { outline-color: var(--ring); outline-offset: 3px; }
+/* Two photos wide: the print on the left half, the words and the sends on the right, as About lays out */
+.booking.wide { display: grid; grid-template: 'print .' minmax(0, 1fr) 'print ask' auto 'print sends' auto 'print said' auto / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 0; }
+.booking.wide .print { grid-area: print; margin-inline: calc(var(--band-in) + var(--band)) 0; }
+.booking.wide .ask { grid-area: ask; }
+.booking.wide .sends { grid-area: sends; }
+.booking.wide .said { grid-area: said; }
+.booking.wide > :not(.print) { margin-inline: 8px calc(var(--band-in) + var(--band) + 16px); }
+/* A narrow card (small phones): the three sends stay on one line */
+@container (max-width: 340px) { .booking .send { padding: 0 10px; } .booking .send span { display: none; } .booking .sends { gap: 5px; } }
+.booking-on #gallery .tile:not(.flipped) { cursor: copy; } /* while Book is open, a tap on a photo puts it on the card */
 
 /* Film leader: a strip of movie film runs up through the middle of a dark screen, slows, and stops.
    Everything on it is sized from the frame's width (--cell-w): the gap between frames, the margins, and four sprocket holes to a frame on each side. */
@@ -558,8 +553,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .fr:hover .code { opacity: 1; }
   .fr:hover .gate { outline-color: rgba(255, 255, 255, .5); }
   .start-mute:hover { color: var(--i); }
-  .mail:hover { background: color-mix(in srgb, var(--page) 28%, transparent); }
-  .pick:hover img { opacity: .6; }
 }
 
 @media (max-width: 640px) {
@@ -577,12 +570,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .viewer-bar { padding: 0; }
   .viewer-ctrl { display: none; }
   .start .start-roll { width: calc(100% - 48px); }
-  .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
-  .ask { gap: 8px; padding: 12px 16px 2px; }
-  .hint { min-height: 48px; }
-  .hint span { display: none; }
-  .pick { height: 48px; }
-  .send { margin: 4px 16px 16px; } /* inside the black strip, so it reads as its button */
   .nav .bar:not(.on) span, .book-this span { display: none; }
 }
 
