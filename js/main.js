@@ -12,6 +12,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 const src = (size, id) => `images/${size}/${pad(id)}.jpg`; // size: thumb, mid or full
 const code = (id) => FRAMES[id - 1].code; // the frame's name on the site and in links: ST12 (js/frames.js)
+const codeHTML = (c) => c.replace(/\d+$/, '<b>$&</b>'); // ST<b>12</b>: on the film the number is the heavier part
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -105,7 +106,7 @@ function wireTag() {
     const tile = document.elementFromPoint(x, y)?.closest('#gallery .tile');
     if (tile !== over) {
       over = tile;
-      if (tile) tag.textContent = code(tiles.indexOf(tile) + 1);
+      if (tile) tag.innerHTML = codeHTML(code(tiles.indexOf(tile) + 1));
       tag.classList.toggle('on', !!tile);
     }
     tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -134,7 +135,7 @@ function buildStrip() {
     btn.type = 'button';
     btn.className = 'fr';
     btn.setAttribute('aria-label', `Enlarge frame ${f.code}: ${f.alt}`);
-    btn.innerHTML = `<span class="gate"><img class="ph" src="${src('thumb', id)}" alt="" loading="lazy"></span><span class="code">${f.code}</span>`;
+    btn.innerHTML = `<span class="gate"><img class="ph" src="${src('thumb', id)}" alt="" loading="lazy"></span><span class="code">${codeHTML(f.code)}</span>`;
     if (f.at) btn.querySelector('img').style.objectPosition = f.at;
     btn.addEventListener('click', () => select(id));
     strip.append(btn);

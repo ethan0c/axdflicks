@@ -14,6 +14,7 @@
   --edge: var(--on-film);
   --ring: var(--a);
   /* Type: Host Grotesk for everything, in three sizes and two weights. Capitals (500) for everything you click or scan, sentence case (400) only for sentences.
+     One exception: the number in a frame's code is bold (700), ST05.
      The name alone is set in Krona One. */
   --sans: 'Host Grotesk', system-ui, sans-serif;
   --label: 'Krona One', var(--sans);
@@ -281,6 +282,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .fr .gate { position: relative; display: block; width: calc(var(--fr-h) * 1.5); height: var(--fr-h); overflow: hidden; outline: 2px solid transparent; outline-offset: 0; transition: outline-color .08s; } /* every frame the same 3:2 */
 .fr .gate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fr .code { display: block; padding: 14px 0 8px; text-align: center; letter-spacing: .14em; opacity: 0; transition: opacity .08s; } /* only the frame you're on, or point at, shows its number */
+.fr .code b, .tag b { font-weight: 700; } /* ST05: the number heavier than the category, the one place the site sets bold */
 .fr.picked .code, .fr.leader .code { opacity: 1; }
 .fr.leader { color: var(--on-film); }
 /* .fr.leader: the blank leader at the head of the roll; the white mark on it is enough to tell it apart */
