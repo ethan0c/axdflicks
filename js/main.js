@@ -11,7 +11,7 @@ const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 const src = (size, id) => `images/${size}/${pad(id)}.jpg`; // size: thumb, mid or full
-const code = (id) => FRAMES[id - 1].code; // the frame's name on the site and in links: S12 (js/frames.js)
+const code = (id) => FRAMES[id - 1].code; // the frame's name on the site and in links: ST12 (js/frames.js)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -165,13 +165,14 @@ function syncHash() {
   try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
 }
 
-// The frame a link names (#S12), if there is one. Links from before the codes (#frame-7, by place on the roll) still work,
+// The frame a link names (#ST12), if there is one. Older links still work: #frame-7 (by place on the roll) and the one-letter codes (#S12),
 // and the address is rewritten to the code as the frame opens.
 function linkedFrame() {
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  // as people type them: so5 or S5 for S05 (no code has an O in it)
+  // as people type them: sto5 or ST5 for ST05 (no code has an O in its number)
   const typed = /^([A-Z]+?)([\dO]+)$/.exec(h);
-  const k = typed ? typed[1] + String(Number(typed[2].replace(/O/g, '0'))).padStart(2, '0') : h;
+  const ONE = { P: 'PT', S: 'ST', E: 'EV' }; // the codes' first, one-letter prefixes
+  const k = typed ? (ONE[typed[1]] || typed[1]) + String(Number(typed[2].replace(/O/g, '0'))).padStart(2, '0') : h;
   const i = FRAMES.findIndex((f) => f.code === k);
   if (i >= 0) return i + 1;
   const old = /^FRAME-(\d+)$/.exec(h);
@@ -774,7 +775,7 @@ function flipGrid(box) {
   };
 }
 
-// The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#S12) rolls to that frame.
+// The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#ST12) rolls to that frame.
 function startScreen() {
   const first = linkedFrame() || takeStop();
   leaderRun(first).forEach((id) => { new Image().src = src('mid', id); });

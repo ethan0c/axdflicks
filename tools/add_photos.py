@@ -26,7 +26,7 @@ MID = ROOT / "images" / "mid"
 THUMB = ROOT / "images" / "thumb"
 FRAMES = ROOT / "js" / "frames.js"
 CATS = {"portraits": "Portraits", "editorial": "Editorial", "street": "Street", "events": "Events"}
-PREFIX = {"Portraits": "P", "Editorial": "ED", "Street": "S", "Events": "E"}  # a frame's code: P07, ED04, S12, E03 (see js/frames.js)
+PREFIX = {"Portraits": "PT", "Editorial": "ED", "Street": "ST", "Events": "EV"}  # a frame's code: PT07, ED04, ST12, EV03 (see js/frames.js)
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".webp"}
 
 # (folder, JPEG quality, how to size it). "edge" = longest side, "height" = exact height.

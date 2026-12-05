@@ -38,7 +38,7 @@ def frames():
     text = (ROOT / "js" / "frames.js").read_text(encoding="utf-8")
     rows = re.findall(r"^\s*\{ code: '([^']*)', cat: '([^']*)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
     if len(rows) != len(re.findall(r"^\s*\{", text, flags=re.M)):
-        raise SystemExit("A line in js/frames.js is not in the usual shape: { code: 'S12', cat: 'Street', w: 1600, h: 1066, alt: '...' },")
+        raise SystemExit("A line in js/frames.js is not in the usual shape: { code: 'ST12', cat: 'Street', w: 1600, h: 1066, alt: '...' },")
     codes = [k for k, *_ in rows]
     if len(set(codes)) != len(codes):
         raise SystemExit("Two photos in js/frames.js have the same code: " + ", ".join(sorted({k for k in codes if codes.count(k) > 1})))
@@ -87,7 +87,7 @@ The website is one page: every photo on a single white wall. About and Book open
 - [Frames]({BASE}): every photo
 - [About]({BASE}#about): who Ade and David are
 - [Book]({BASE}#book): one line to say what you want shot
-- Any single photo: {BASE}#S12, by its code: P for portraits, ED editorial, S street, E events, then its number in that category
+- Any single photo: {BASE}#ST12, by its code: PT for portraits, ED editorial, ST street, EV events, then its number in that category
 
 ## Using the photos
 
