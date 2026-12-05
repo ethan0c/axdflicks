@@ -137,18 +137,20 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Gallery: a justified grid. Every photo keeps its own shape; each row grows or shrinks a little so its edges line up.
    Each tile's width is its aspect ratio (--ar) times the row height, and every tile in a row grows by the same proportion. */
 .gallery {
-  --row-h: clamp(150px, 22vw, 340px); /* the height a row aims for */
+  --row-h: min(42vw, 78svh); /* the height a row aims for: tall enough that a row holds three photos at most */
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: clamp(10px, 1.6vw, 22px);
-  padding: clamp(14px, 2.2vw, 30px) clamp(12px, 3vw, 44px) 0;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: clamp(8px, 1.2vw, 18px) clamp(8px, 1.2vw, 18px) 0;
   min-height: 60svh;
 }
 .gallery::after { content: ''; flex: 999 1 0; } /* soaks up the last row's spare room, so it keeps the usual height instead of stretching */
 .tile {
   flex: var(--ar) 1 calc(var(--ar) * var(--row-h));
   min-width: 0;
+  max-width: calc(var(--ar) * (100svh - var(--top) - 36px)); /* a photo alone in its row never grows taller than the screen */
   display: block;
   padding: 0;
   border: 0;
@@ -509,7 +511,7 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 
 @media (max-width: 640px) {
   :root { --pad: 8px; }
-  .gallery { --row-h: 150px; }
+  .gallery { --row-h: 62vw; }
   :root { --logo: 15px; }
   .wm { padding: 0 14px; }
   .nav { gap: 16px; }

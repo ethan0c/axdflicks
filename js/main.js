@@ -37,10 +37,10 @@ function buildGallery() {
     img.className = 'ph';
     img.alt = '';
     img.decoding = 'async';
-    if (i > 5) img.loading = 'lazy';
+    if (i > 2) img.loading = 'lazy';
     img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
-    img.sizes = `${Math.round(Math.min(100, 30 * f.w / f.h))}vw`; // about how wide it shows in its row
+    img.sizes = `${Math.round(Math.min(100, 48 * f.w / f.h))}vw`; // about how wide it shows in its row
     const wide = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h); // width when the long edge is `edge`
     img.srcset = `images/thumb/${pad(id)}.jpg ${Math.round((400 * f.w) / f.h)}w, images/mid/${pad(id)}.jpg ${wide(1280)}w, images/full/${pad(id)}.jpg ${wide(2048)}w`;
     img.src = `images/full/${pad(id)}.jpg`;
