@@ -11,7 +11,13 @@ const HOME_VIDEO_WIDE = 'video/home-wide.mp4';
 // The recorded projector sound for the leader. It is cut so its last click lands as the film stops.
 const REEL_SOUND = 'audio/reel.mp3';
 // The frames on the strip of film that runs past in the leader: the strongest and most varied, in this order.
-const LEADER_STOP = 7; // the frame the film stops on when home is footage (the blue hoodie)
+// When home is footage, each roll stops on the next of these frames and starts the footage `at` that many seconds in,
+// then the list comes round again. On upright screens 0, 4 and 8 are the clip's three shots.
+const LEADER_TAKES = [
+  { stop: 7, at: 0 }, // the blue hoodie; the clip opens by the pillar
+  { stop: 22, at: 4 }, // the graduate on the grass, then the footage of that shoot
+  { stop: 19, at: 8 }, // four friends at dusk; the clip walks across the lawn
+];
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
@@ -147,7 +153,7 @@ function buildHero() {
     if (want) $('#hero').setAttribute('aria-label', 'Behind the scenes. Open the frames');
   };
   filming = () => Boolean(clip) && !clip.hidden;
-  restartFootage = () => { if (filming()) { clip.currentTime = 0; clip.play().catch(() => {}); } };
+  restartFootage = (at = 0) => { if (filming()) { clip.currentTime = at; clip.play().catch(() => {}); } };
   footage();
   upright.addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); footage(); });
 
@@ -663,12 +669,14 @@ function setSound(on) {
 // That photo then grows to fill the screen and becomes home.
 
 let rolling = false;
+let takes = 0; // how many times the leader has run this visit
+const nextTake = () => LEADER_TAKES[takes % LEADER_TAKES.length];
 const ROLL_MS = 4600; // how long the film travels
 const leaderSrc = (id) => `images/mid/${pad(id)}.jpg`;
 
 // The frames on the strip, in order, ending on the photo home is showing.
 function leaderRun() {
-  const last = filming() ? LEADER_STOP : heroFirst();
+  const last = filming() ? nextTake().stop : heroFirst();
   return LEADER.filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]) && id !== last).concat(last);
 }
 
@@ -679,6 +687,9 @@ function rollLeader() {
   const film = $('#film');
   const big = $('#leader-img');
   const run = leaderRun();
+  const take = nextTake();
+  takes++;
+  new Image().src = `images/full/${pad(run[run.length - 1])}.jpg`; // the frame it stops on, sharp by the time it grows
 
   film.style.transform = film.style.filter = '';
   const stop = run.length - 1; // the frame it stops on
@@ -734,10 +745,10 @@ function rollLeader() {
       el.classList.add('settle');
       Object.assign(big.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
     }, 350);
-    // With footage on home, the still burns through like a projector lamp catching, and the footage starts from its first frame underneath.
+    // With footage on home, the still burns through like a projector lamp catching, and the footage starts underneath from this take's shot.
     const burns = filming();
     if (burns) {
-      setTimeout(() => { restartFootage(); el.classList.add('burn'); }, 1450);
+      setTimeout(() => { restartFootage(take.at); el.classList.add('burn'); }, 1450);
     } else {
       setTimeout(() => el.classList.add('done'), 1300);
     }
