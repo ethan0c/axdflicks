@@ -24,6 +24,7 @@
   --w: 500;          /* capitals */
   --w-text: 400;     /* sentences and the name */
   --top: 56px;       /* header height */
+  --corner: 148px;   /* the width of the header's two corner blocks: the name and Book now */
   --pad: 12px;
   /* Motion: one easing for anything that moves into place, one for wipes. Quick, never bouncy. */
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -115,8 +116,12 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* The logo: the name axdflicks, lowercase, in Krona One, white on a red label that sits flush to an edge or corner.
    The hand mark (images/mark.png) is only ever a stamp; on dark grounds (the film, Darkroom) it turns white. */
 .wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; background: var(--a); color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
-.top .wm, .foot .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); transition: background-size .25s var(--wipe); }
-.top .wm:hover, .foot .wm:hover { background-size: 100% 100%; } /* black wipes across the red, like film advancing */
+/* The two corners of the header are a pair: the name's red label on the left, Book now's black bar on the right, the same size,
+   and on hover each fills with the other's colour, wiping in from its own outside edge like film advancing. */
+.top .wm, .nav .bar { width: var(--corner); justify-content: center; transition: background-size .25s var(--wipe); }
+.top .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); }
+.nav .bar { background: linear-gradient(var(--a), var(--a)) right / 0% 100% no-repeat var(--i); }
+.top .wm:hover, .nav .bar:hover { background-size: 100% 100%; }
 .wm:focus-visible, .bar:focus-visible { outline-color: var(--page); outline-offset: -5px; }
 .safe .stamp { filter: invert(1); }
 
@@ -128,12 +133,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .nav .mid button:hover { color: var(--i); }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a:hover, .nav a.on { color: var(--i); }
-.nav .ig { justify-content: center; min-width: 44px; margin: 0 -8px; color: var(--i); }
-.nav .bar { gap: 14px; padding: 0 calc(var(--pad) + 8px) 0 22px; background: var(--i); color: var(--page); }
+.nav .bar { gap: 10px; padding: 0; color: var(--page); }
+.nav .bar b { font-weight: inherit; }
 .nav .bar:hover, .nav .bar.on { color: var(--page); }
-.nav .bar.on span { font-size: 20px; line-height: 0; } /* Book turns into its own close while it is open */
-.bar span { transition: transform .15s var(--ease); }
-.bar:hover span { transform: translateX(4px); }
+.nav .bar.on span { font-size: 20px; line-height: 0; } /* open, it reads Close × */
 .bar:active, .start-roll:active { transform: translateY(1px); } /* a press you can feel */
 
 /* Frames: the wall of photos under the header. This is the page. */
@@ -146,7 +149,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  padding: var(--gap) var(--gap) 0;
+  padding: var(--gap);
   min-height: 60svh;
 }
 .row { position: relative; display: flex; gap: var(--gap); }
@@ -178,7 +181,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   left: 0;
   z-index: 8;
   margin: 16px 0 0 16px;
-  padding: 7px 10px 6px;
+  padding: 7px calc(9px - .1em) 7px 9px; /* the letter spacing adds room after the last letter; take it back so the sides match */
+  text-box: trim-both cap alphabetic; /* measure from the tops and bottoms of the capitals, so top and bottom match too */
   background: var(--a);
   color: var(--page);
   font-size: var(--fs-s);
@@ -192,13 +196,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .tag.on { opacity: 1; clip-path: inset(0); }
 
-.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px 0; color: var(--m); font-size: var(--fs); }
-.foot .wm { height: var(--top); } /* flush to the left edge, like the header's */
-.foot { flex-wrap: wrap; row-gap: 4px; } /* on a very narrow phone the links drop under the name instead of pushing the page sideways */
-.foot-links { display: flex; align-items: center; gap: 24px; margin-left: auto; }
-.foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.dark:hover, .foot a:hover { color: var(--i); }
+.dark { min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; } /* the Darkroom switch on the About card */
+.dark:hover { color: var(--a); }
 
 /* ---- Closeup: one frame, and the roll it came from ---- */
 
@@ -487,7 +486,8 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .wm { padding: 0 14px; }
   .nav { gap: 16px; }
   .nav .mid { gap: 16px; }
-  .nav .bar { gap: 8px; padding: 0 12px 0 14px; }
+  :root { --corner: 114px; }
+  .nav .bar:not(.on) span { display: none; } /* Book now fills its block; open, it still reads Close × */
   .top { gap: 8px; }
   .strip { --fr-h: 60px; }
   .viewer-photo { margin-top: 52px; }
@@ -497,13 +497,14 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .send { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--page) 35%, transparent); }
 }
 
-/* Phones: the header gives up the Instagram icon (it is in the footer too), then the arrow on Book */
+/* Narrower screens: the header gives up Instagram (it is on the About card and in Book), then Frames */
+@media (max-width: 800px) { .nav .ig { display: none; } }
 @media (max-width: 480px) {
-  .nav .ig { display: none; }
   #nav-frames { display: none; } /* the name in the corner already goes back to the frames */
 }
 @media (max-width: 350px) {
-  .nav .bar span { display: none; }
+  :root { --corner: 100px; }
+  .wm { padding: 0; }
   .nav .mid { position: static; transform: none; } /* no room to centre them: they sit just left of Book */
 }
 

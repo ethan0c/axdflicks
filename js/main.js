@@ -5,8 +5,6 @@ const EMAIL = 'AxDflicks@gmail.com';
 const INSTAGRAM = 'axdflicks';
 // The frames that come first on the wall and run past on the film leader: the strongest and most varied, in this order.
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
-// Each roll of the leader stops on the next of these frames, then the list comes round again.
-const LEADER_STOPS = [7, 22, 19, 8];
 const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its last click lands as the film stops.
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -312,8 +310,8 @@ function setMode(mode) {
   $('#nav-frames').classList.toggle('on', mode === 'home');
   document.querySelectorAll('.nav [data-mode]').forEach((a) => a.classList.toggle('on', a.dataset.mode === mode));
   const bar = $('.nav .bar');
+  bar.querySelector('b').textContent = mode === 'book' ? 'Close' : 'Book now';
   bar.querySelector('span').textContent = mode === 'book' ? '×' : '→';
-  bar.setAttribute('aria-label', mode === 'book' ? 'Close Book' : 'Book');
 
   syncLock();
   syncHash();
@@ -329,7 +327,7 @@ function wireModes() {
   });
 
   // The turned photo turns back with a tap. Scrolled out of sight, it turns back by itself.
-  about.addEventListener('click', (e) => { if (!e.target.closest('a')) setMode('home'); });
+  about.addEventListener('click', (e) => { if (!e.target.closest('a, button')) setMode('home'); });
   about.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === about) setMode('home'); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'about') setMode('home'); }).observe(about);
 
@@ -352,7 +350,7 @@ function wireDarkroom() {
   const show = () => {
     const on = root.classList.contains('safe');
     btn.setAttribute('aria-pressed', on);
-    btn.querySelector('.dark-label').textContent = on ? 'Lights on' : 'Darkroom';
+    btn.textContent = on ? 'On' : 'Off';
   };
   btn.addEventListener('click', () => {
     const on = root.classList.toggle('safe');
@@ -407,8 +405,7 @@ document.addEventListener('click', (e) => {
 const reel = new Audio(); // the recorded projector; fetched by loadReel while the start screen waits
 const loadReel = () => { if (!reel.src) { reel.preload = 'auto'; reel.src = 'audio/reel.mp3'; } };
 let rolling = false;
-let takes = 0; // how many times the leader has run this visit
-const takeStop = () => LEADER_STOPS[takes++ % LEADER_STOPS.length];
+const takeStop = () => 1 + Math.floor(Math.random() * FRAMES.length); // where the film stops: any frame, at random
 // The frames on the strip, in order, ending on the one it stops on.
 const leaderRun = (last) => LEADER.filter((id) => id !== last).concat(last);
 const place = (el, r) => Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
@@ -527,7 +524,7 @@ function startScreen() {
   $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); }); // or the same tap would reach the film and skip it
 }
 
-// "Roll" in the header plays the leader again, with sound, and stops on the next frame in LEADER_STOPS.
+// "Roll" in the header plays the leader again, with sound, and stops on a random frame.
 $('#reroll').addEventListener('mouseenter', loadReel, { once: true });
 $('#reroll').addEventListener('click', () => {
   const id = takeStop();
