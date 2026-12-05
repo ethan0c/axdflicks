@@ -460,6 +460,9 @@ input.field:focus-visible { outline: 0; }
 .start > :not(.trail) { position: absolute; z-index: 1; }
 .start .wm { top: 0; left: 0; height: var(--top); }
 .trail { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* Darkroom: the trail is under the safelight too. One red layer over the whole trail multiplies its photos red; over the near-black room it changes nothing you can see. */
+.safe .trail img { filter: grayscale(1); }
+.safe .trail::after { content: ''; position: absolute; inset: 0; background: var(--safelight); mix-blend-mode: multiply; }
 .trail img { position: absolute; max-width: none; height: auto; object-fit: cover; transform: translate(-50%, -50%); animation: trail 1.1s cubic-bezier(.2, .8, .2, 1) forwards; }
 @keyframes trail {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); }

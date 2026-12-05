@@ -529,7 +529,7 @@ function rollLeader(last, withSound) {
 const TRAIL_GAP = 80; // how far the pointer travels before the next photo drops
 function imageTrail(box) {
   if (calm || !mouse) return () => {};
-    const layer = document.createElement('div');
+  const layer = document.createElement('div');
   layer.className = 'trail';
   layer.setAttribute('aria-hidden', 'true');
   box.prepend(layer);
