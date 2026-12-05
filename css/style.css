@@ -123,6 +123,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .nav { display: flex; align-items: stretch; gap: 26px; }
 /* Frames and About sit dead centre in the header, between the name in one corner and Book in the other */
 .nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
+/* Roll plays the film leader again, from wherever you are; it sits with the sections so people find it */
+.nav .mid button { padding: 0; border: 0; background: none; color: var(--m); font: inherit; cursor: pointer; transition: color .1s; }
+.nav .mid button:hover { color: var(--i); }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a:hover, .nav a.on { color: var(--i); }
 .nav .ig { justify-content: center; min-width: 44px; margin: 0 -8px; color: var(--i); }
@@ -191,7 +194,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px 0; color: var(--m); font-size: var(--fs); }
 .foot .wm { height: var(--top); } /* flush to the left edge, like the header's */
-.foot-links { display: flex; align-items: center; gap: 24px; }
+.foot { flex-wrap: wrap; row-gap: 4px; } /* on a very narrow phone the links drop under the name instead of pushing the page sideways */
+.foot-links { display: flex; align-items: center; gap: 24px; margin-left: auto; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .dark:hover, .foot a:hover { color: var(--i); }
@@ -494,8 +498,14 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
 }
 
 /* Phones: the header gives up the Instagram icon (it is in the footer too), then the arrow on Book */
-@media (max-width: 480px) { .nav .ig { display: none; } }
-@media (max-width: 350px) { .nav .bar span { display: none; } }
+@media (max-width: 480px) {
+  .nav .ig { display: none; }
+  #nav-frames { display: none; } /* the name in the corner already goes back to the frames */
+}
+@media (max-width: 350px) {
+  .nav .bar span { display: none; }
+  .nav .mid { position: static; transform: none; } /* no room to centre them: they sit just left of Book */
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

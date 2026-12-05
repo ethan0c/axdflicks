@@ -527,7 +527,7 @@ function startScreen() {
   $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); }); // or the same tap would reach the film and skip it
 }
 
-// "Roll" in the footer plays the leader again, with sound, and stops on the next frame in LEADER_STOPS.
+// "Roll" in the header plays the leader again, with sound, and stops on the next frame in LEADER_STOPS.
 $('#reroll').addEventListener('mouseenter', loadReel, { once: true });
 $('#reroll').addEventListener('click', () => {
   const id = takeStop();
