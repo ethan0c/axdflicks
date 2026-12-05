@@ -4,11 +4,11 @@
 const EMAIL = 'AxDflicks@gmail.com';
 const INSTAGRAM = 'axdflicks';
 const TEXT_TO = ['+17062545344', '+14705562569']; // "Text us" starts a group text to both of these
-// The order of the wall and the film strip, by photo number (its line in js/frames.js): strongest first, varied so no two
-// neighbours are alike (colour against black and white, close against wide, one kind of shoot against another).
-// A photo missing from this list goes on the end, as new photos from tools/add_photos.py do until they are placed here.
-const WALL = [7, 1, 24, 17, 2, 19, 4, 33, 10, 3, 31, 22, 6, 39, 15, 23, 12, 16, 36, 5, 28, 30, 25, 42,
-  11, 21, 27, 38, 26, 32, 14, 8, 13, 37, 9, 40, 18, 35, 29, 20, 34, 41];
+// The order of the wall and the film strip, by photo number (its line in js/frames.js): strongest first, and graded by colour,
+// so no row on the wall has two photos of the same cast: blue, red, warm (orange, brown, gold), black and white or near-black.
+// The first row is blue, red, black and white. Photos missing from this list go on the end, as new ones from tools/add_photos.py do.
+const WALL = [7, 42, 1, 24, 19, 2, 17, 4, 10, 3, 33, 31, 22, 6, 39, 23, 15, 12, 16, 36, 5, 28, 30, 25,
+  11, 27, 26, 21, 38, 14, 32, 37, 8, 40, 13, 9, 35, 18, 29, 20, 34, 41];
 // The first 24 run past on the film leader and turn over on the start screen, and the film only ever stops on one of them.
 const LEADER = WALL.slice(0, 24);
 const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its last click lands as the film stops.
