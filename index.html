@@ -62,6 +62,7 @@
 <!-- Closeup: one frame on the light table, with the roll it came from underneath -->
 <section id="viewer" class="closeup" role="dialog" aria-modal="true" aria-label="Photo closeup" hidden>
   <button type="button" class="close" id="viewer-close" aria-label="Close closeup">×</button>
+  <button type="button" class="bar book-this" id="book-this" aria-label="Book a shoot like this one"><b>Book now</b> <span aria-hidden="true">→</span></button>
   <div class="viewer-photo"><img id="viewer-img" class="ph" alt=""></div>
   <div class="viewer-bar">
     <p id="viewer-info" class="viewer-meta" aria-live="polite"></p>
@@ -87,21 +88,18 @@
   </dl>
 </div>
 
-<!-- Book: a black strip rises at the foot of the wall, with one line to write on and two ways to send it -->
-<section class="panel book" id="book" aria-labelledby="book-title" tabindex="-1" hidden>
+<!-- Book: a black strip rises at the foot of the wall, with one line to write on. Send copies the message and opens the Instagram chat; email is the fallback. -->
+<section class="panel book" id="book" aria-label="Book a shoot" tabindex="-1" hidden>
   <form class="drawer" id="book-form">
-    <h2 class="big" id="book-title">Book a frame.</h2>
-    <div class="order-row">
-      <label>
-        <span class="label">Date / note</span>
-        <input class="field" type="text" name="note" autocomplete="off" placeholder="Write it here" aria-label="Date or a note, if you have one">
-      </label>
-      <p class="said" id="book-said" aria-live="polite"></p>
+    <div class="ask">
+      <div class="line">
+        <!-- Shown when Book was opened from a photo: that frame goes in the message. Tap to take it out. -->
+        <button type="button" class="ref" id="book-ref" hidden><b></b> <span aria-hidden="true">×</span></button>
+        <input class="field" type="text" name="note" autocomplete="off" enterkeyhint="send" placeholder="What do you want shot?" aria-label="What do you want shot?">
+      </div>
+      <p class="aside"><span class="said" id="book-said" aria-live="polite"></span><button type="button" class="mail" id="send-email">Or email us</button></p>
     </div>
-    <div class="sends">
-      <button type="submit" class="send">Send by email <span aria-hidden="true">→</span></button>
-      <button type="button" class="send main" id="send-ig">Send by Instagram <span aria-hidden="true">→</span></button>
-    </div>
+    <button type="submit" class="send">Send on Instagram <span aria-hidden="true">→</span></button>
   </form>
 </section>
 

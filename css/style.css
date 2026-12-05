@@ -209,6 +209,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   cursor: pointer;
   transition: transform .2s var(--ease);
 }
+/* Book now, from a photo: the message says "something like this one". Top left, opposite the ×. */
+.book-this { position: absolute; top: 0; left: 0; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: var(--corner); height: 56px; padding: 0; border: 0; background-color: var(--i); color: var(--page); font: inherit; cursor: pointer; }
+.book-this b { font-weight: inherit; }
 .viewer-photo { position: relative; flex: 1; min-height: 0; margin: 56px var(--pad) 0; touch-action: pan-y; }
 .viewer-photo img {
   position: absolute;
@@ -280,9 +283,11 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* Wide screens: the photo takes the whole height, and the film runs down the right edge with the × above it and the arrows below.
    The sprocket holes run down both sides, as on the film leader. */
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
-  .closeup { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
-  .closeup::before { content: ''; grid-area: 1 / 2 / 4 / 3; background: var(--film); } /* the black column the film runs in */
-  .viewer-photo { grid-area: 1 / 1 / 4 / 2; margin: var(--pad); }
+  .closeup { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; }
+  .closeup::before { content: ''; grid-area: 1 / 2 / 5 / 3; background: var(--film); } /* the black column the film runs in */
+  .viewer-photo { grid-area: 1 / 1 / 5 / 2; margin: var(--pad); }
+  /* red at the foot of the black column, and like the name's red label it fills with black on hover */
+  .book-this { position: static; grid-area: 4 / 2; width: auto; background-color: var(--a); background-image: linear-gradient(var(--i), var(--i)); color: var(--page); }
   .close { position: static; grid-area: 1 / 2; justify-self: center; height: 56px; }
   .strip { --fr-h: 64px; grid-area: 2 / 2; display: flex; flex-direction: column; min-height: 0; } /* 96px frames + 52px of edge: as wide as the header's corners */
   .strip-row {
@@ -336,7 +341,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 @container (max-height: 300px) { .back .us { display: none; } } /* too short for a photo and the words */
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
-.label { display: block; margin: 0; font-size: var(--fs-s); letter-spacing: .14em; opacity: .7; }
 .roll-call { margin: 0; border-top: 1px solid var(--i); }
 .roll-call div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--i) 20%, transparent); }
 .roll-call dt { color: var(--m); font-size: var(--fs-s); letter-spacing: .14em; }
@@ -354,10 +358,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) min(360px, 30vw);
-  align-items: center;
-  gap: clamp(20px, 3vw, 40px);
-  min-height: 168px;
+  grid-template-columns: minmax(0, 1fr) min(360px, 30vw);
+  min-height: 132px;
   padding-left: 32px;
   background: var(--i);
   color: var(--page);
@@ -365,38 +367,41 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   transition: transform .32s var(--wipe);
 }
 .panel.open .drawer { transform: none; }
-.drawer .big { font-size: clamp(24px, 2.4vw, 34px); }
-.order-row { display: flex; flex-direction: column; gap: 6px; padding: 20px 0 8px; }
-.order-row label { display: flex; flex-direction: column; gap: 4px; }
+/* The one line to write on, with the frame it was booked from (if any) in front of it */
+.ask { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 26px clamp(20px, 3vw, 40px) 8px 0; }
+.line { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--page); }
+.line:focus-within { border-bottom-width: 2px; margin-bottom: -1px; }
 input.field {
-  min-height: 44px;
-  padding: 6px 0;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 0;
   border: 0;
-  border-bottom: 1px solid var(--page);
   border-radius: 0;
   background: none;
   color: var(--page);
-  font-size: 16px; /* 16px or more, so phones don't zoom in on it */
+  font-size: clamp(18px, 1.6vw, 22px); /* 16px or more, so phones don't zoom in on it */
 }
-input.field::placeholder { color: var(--page); opacity: .55; }
-input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
-.said { min-height: 1.45em; margin: 0; font-size: var(--fs-s); opacity: .8; }
-.sends { align-self: stretch; display: flex; flex-direction: column; }
+input.field::placeholder { color: var(--page); opacity: .5; }
+input.field:focus-visible { outline: 0; }
+.ref { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px; border: 1px solid color-mix(in srgb, var(--page) 45%, transparent); background: none; color: var(--page); font: inherit; font-size: var(--fs-s); letter-spacing: .1em; cursor: pointer; }
+.ref b { font-weight: inherit; }
+.ref span { font-size: 16px; line-height: 0; opacity: .7; }
+.aside { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0; font-size: var(--fs-s); }
+.said { margin: 0; opacity: .8; }
+.mail { min-height: 40px; padding: 0; border: 0; background: none; color: var(--page); font: inherit; opacity: .7; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
 .send {
-  flex: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 56px;
   padding: 0 calc(var(--pad) + 8px) 0 22px;
   border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--page) 35%, transparent);
-  background-color: transparent;
-  color: var(--page);
+  background-color: var(--page);
+  color: var(--i);
   font: inherit;
   cursor: pointer;
 }
-.send.main { border: 0; background-color: var(--page); color: var(--i); }
 .send:active { transform: translateY(1px); }
 .send:focus-visible { outline-color: var(--ring); outline-offset: -5px; }
 
@@ -500,15 +505,17 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .nav { gap: 16px; }
   .nav .mid { gap: 16px; }
   :root { --corner: 114px; }
-  .nav .bar:not(.on) span { display: none; } /* Book now fills its block; open, it still reads Close × */
+  /* Book now fills its block; open, the header's still reads Close × */
   .top { gap: 8px; }
   .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
   .viewer-photo { margin: 52px 0 0; } /* edge to edge */
   .viewer-bar { display: none; } /* swipe, or tap either half of the photo */
   .start .start-roll { width: calc(100% - 48px); }
-  .drawer { grid-template-columns: 1fr; gap: 0; padding: 22px 16px 0; }
-  .sends { margin: 8px -16px 0; }
-  .send { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--page) 35%, transparent); }
+  .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
+  .ask { padding: 14px 16px 2px; }
+  .send { margin: 4px 16px 16px; } /* inside the black strip, so it reads as its button */
+  .book-this { height: 52px; } /* the closeup's top margin on phones */
+  .nav .bar:not(.on) span, .book-this span { display: none; }
 }
 
 /* Narrower screens: the header gives up Instagram (it is on the About card and in Book), then Frames */

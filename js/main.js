@@ -262,6 +262,7 @@ function wireViewer() {
 const about = $('#about'); // the back of the photo
 const book = $('#book');
 let turned = null; // the photo that is turned over
+let bookRef = null; // the frame Book was opened from, if it was opened from a closeup
 let bookTimer;
 
 // The photo nearest the middle of the screen that is big enough to hold the words.
@@ -305,6 +306,7 @@ function setMode(mode) {
   clearTimeout(bookTimer);
   if (mode === 'book') {
     book.hidden = false;
+    showRef();
     void book.offsetWidth; // let the closed state paint so the rise animates
     book.classList.add('open');
     book.querySelector('input').focus({ preventScroll: true });
@@ -331,6 +333,7 @@ function wireModes() {
   document.querySelectorAll('[data-mode]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
+      if (el.dataset.mode === 'book') bookRef = null; // from the header: no frame in particular
       setMode(el.dataset.mode === state.mode ? 'home' : el.dataset.mode);
     });
   });
@@ -374,23 +377,42 @@ function wireDarkroom() {
 function wireBooking() {
   const form = $('#book-form');
   const said = $('#book-said');
+  const ref = $('#book-ref');
 
-  // The message both bars send: one line, plus the note if there is one.
-  const request = () => ['Hi Ade and David, I\'d like to book a shoot.', form.elements.note.value.trim()].filter(Boolean).join('\n\n');
+  // The message: one line, what they wrote (if anything), and the frame they booked from (if any), with its link.
+  const request = () => [
+    'Hi Ade and David, I\'d like to book a shoot.',
+    form.elements.note.value.trim(),
+    bookRef && `Something like ${bookRef}A: ${location.origin}${location.pathname}#frame-${bookRef}`,
+  ].filter(Boolean).join('\n\n');
 
-  // Instagram cannot be handed a message, so copy it and open the chat ready to paste.
-  $('#send-ig').addEventListener('click', () => {
+  // Send (or Enter): Instagram cannot be handed a message, so copy it and open the chat ready to paste.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
     const text = request();
     const copied = navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
     window.open(`https://ig.me/m/${INSTAGRAM}`, '_blank', 'noopener');
-    copied.then((ok) => { said.textContent = ok ? 'Message copied. Paste it into the chat.' : `Message @${INSTAGRAM} on Instagram.`; });
+    copied.then((ok) => { said.textContent = ok ? 'Copied. Paste it into the chat.' : `Message @${INSTAGRAM} on Instagram.`; });
   });
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  $('#send-email').addEventListener('click', () => {
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Shoot request')}&body=${encodeURIComponent(request())}`;
-    said.textContent = `Nothing opened? Email ${EMAIL}`;
+    said.textContent = `Nothing opened? ${EMAIL}`;
   });
+
+  // Book now in the closeup books "something like this one".
+  $('#book-this').addEventListener('click', () => { bookRef = state.sel; setMode('book'); });
+  ref.addEventListener('click', () => { bookRef = null; showRef(); form.elements.note.focus(); });
+}
+
+// The frame Book was opened from shows beside the line, so they can see it goes in the message.
+function showRef() {
+  const ref = $('#book-ref');
+  ref.hidden = !bookRef;
+  if (bookRef) {
+    ref.querySelector('b').textContent = `${bookRef}A`;
+    ref.setAttribute('aria-label', `Take frame ${bookRef}A out of the message`);
+  }
 }
 
 buildGallery();
