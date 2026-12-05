@@ -20,7 +20,8 @@ def main():
     page = ROOT / "index.html"
     html = page.read_text(encoding="utf-8")
     for name in FILES:
-        stamp = hashlib.sha1((ROOT / name).read_bytes()).hexdigest()[:8]
+        # Windows checkouts can have \r\n line endings: hash as \n so the stamp matches on every computer
+        stamp = hashlib.sha1((ROOT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
         html, n = re.subn(rf'(["\']){re.escape(name)}(?:\?v=[0-9a-f]*)?\1', rf"\g<1>{name}?v={stamp}\g<1>", html)
         if not n:
             raise SystemExit(f"{name} is not linked from index.html.")
