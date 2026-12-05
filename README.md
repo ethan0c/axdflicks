@@ -32,7 +32,7 @@ The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `in
 | Studio summary used in generated SEO files | `tools/build_seo.py` (then rerun it) |
 | About photo, share image, or projector audio | `images/us.jpg`, `images/og.jpg`, `audio/reel.mp3` |
 
-Direct links to `#about`, `#book`, and `#frame-3` open those views. `404.html` is the custom not found page; preview it directly when using the local Python server.
+Direct links to `#about`, `#book`, and a frame by its code, `#S12`, open those views (old `#frame-3` links still open the same photo). A code is P, ED, S or E for the category and a number; `tools/add_photos.py` gives new photos the next one. Never change or reuse a code once it is out in the world. `404.html` is the custom not found page; preview it directly when using the local Python server.
 
 ## Publish
 

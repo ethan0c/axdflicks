@@ -36,8 +36,13 @@ ORDER = ["Portraits", "Street", "Editorial", "Events"]
 
 def frames():
     text = (ROOT / "js" / "frames.js").read_text(encoding="utf-8")
-    rows = re.findall(r"^\s*\{ cat: '([^']*)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
-    return [{"id": i + 1, "cat": c, "w": int(w), "h": int(h), "alt": a} for i, (c, w, h, a) in enumerate(rows)]
+    rows = re.findall(r"^\s*\{ code: '([^']*)', cat: '([^']*)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
+    if len(rows) != len(re.findall(r"^\s*\{", text, flags=re.M)):
+        raise SystemExit("A line in js/frames.js is not in the usual shape: { code: 'S12', cat: 'Street', w: 1600, h: 1066, alt: '...' },")
+    codes = [k for k, *_ in rows]
+    if len(set(codes)) != len(codes):
+        raise SystemExit("Two photos in js/frames.js have the same code: " + ", ".join(sorted({k for k in codes if codes.count(k) > 1})))
+    return [{"id": i + 1, "code": k, "cat": c, "w": int(w), "h": int(h), "alt": a} for i, (k, c, w, h, a) in enumerate(rows)]
 
 
 def photo_url(n):
@@ -60,7 +65,7 @@ def sitemap(photos, today):
 def llms(photos):
     counts = Counter(p["cat"] for p in photos)
     kinds = ", ".join(f"{c} ({counts[c]} frames)" for c in ORDER if counts[c])
-    lines = "\n".join(f"- [Frame {p['id']}A]({BASE}#frame-{p['id']}): {p['alt']} ({p['cat']})" for p in photos)
+    lines = "\n".join(f"- [Frame {p['code']}]({BASE}#{p['code']}): {p['alt']} ({p['cat']})" for p in photos)
     return f"""# {NAME}
 
 > {SUMMARY}
@@ -82,7 +87,7 @@ The website is one page: every photo on a single white wall. About and Book open
 - [Frames]({BASE}): every photo
 - [About]({BASE}#about): who Ade and David are
 - [Book]({BASE}#book): one line to say what you want shot
-- Any single photo: {BASE}#frame-1 to {BASE}#frame-{len(photos)}
+- Any single photo: {BASE}#S12, by its code: P for portraits, ED editorial, S street, E events, then its number in that category
 
 ## Using the photos
 
@@ -115,7 +120,7 @@ def structured(photos):
                 "image": [{
                     "@type": "ImageObject", "contentUrl": photo_url(p["id"]),
                     "thumbnailUrl": f"{BASE}images/thumb/{p['id']:02d}.jpg",
-                    "url": f"{BASE}#frame-{p['id']}", "name": f"Frame {p['id']}A", "description": p["alt"],
+                    "url": f"{BASE}#{p['code']}", "name": f"Frame {p['code']}", "description": p["alt"],
                     "width": p["w"], "height": p["h"], "genre": p["cat"],
                     "creator": {"@id": studio}, "creditText": NAME, "copyrightNotice": RIGHTS,
                 } for p in photos],

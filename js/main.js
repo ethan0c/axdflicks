@@ -11,6 +11,7 @@ const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 const src = (size, id) => `images/${size}/${pad(id)}.jpg`; // size: thumb, mid or full
+const code = (id) => FRAMES[id - 1].code; // the frame's name on the site and in links: S12 (js/frames.js)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -36,7 +37,7 @@ function buildGallery() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tile';
-    btn.setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
+    btn.setAttribute('aria-label', `Open frame ${f.code}: ${f.alt}`);
     btn.innerHTML = '<span class="shot"><img class="ph" decoding="async"></span>';
 
     const img = btn.querySelector('img');
@@ -104,7 +105,7 @@ function wireTag() {
     const tile = document.elementFromPoint(x, y)?.closest('#gallery .tile');
     if (tile !== over) {
       over = tile;
-      if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
+      if (tile) tag.textContent = code(tiles.indexOf(tile) + 1);
       tag.classList.toggle('on', !!tile);
     }
     tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -132,8 +133,8 @@ function buildStrip() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fr';
-    btn.setAttribute('aria-label', `Enlarge frame ${id}: ${f.alt}`);
-    btn.innerHTML = `<span class="gate"><img class="ph" src="${src('thumb', id)}" alt="" loading="lazy"></span><span class="code">${id}A</span>`;
+    btn.setAttribute('aria-label', `Enlarge frame ${f.code}: ${f.alt}`);
+    btn.innerHTML = `<span class="gate"><img class="ph" src="${src('thumb', id)}" alt="" loading="lazy"></span><span class="code">${f.code}</span>`;
     if (f.at) btn.querySelector('img').style.objectPosition = f.at;
     btn.addEventListener('click', () => select(id));
     strip.append(btn);
@@ -160,14 +161,21 @@ function syncLock() {
 
 // Keep the address in step, so About, Book or a single frame can be linked to.
 function syncHash() {
-  const hash = state.mode !== 'home' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : '';
+  const hash = state.mode !== 'home' ? `#${state.mode}` : state.open ? `#${code(state.sel)}` : '';
   try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
 }
 
-// The frame a link names (#frame-7), if there is one.
+// The frame a link names (#S12), if there is one. Links from before the codes (#frame-7, by place on the roll) still work,
+// and the address is rewritten to the code as the frame opens.
 function linkedFrame() {
-  const m = /^#frame-(\d+)$/.exec(location.hash);
-  return m && FRAMES[m[1] - 1] ? Number(m[1]) : null;
+  const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  // as people type them: so5 or S5 for S05 (no code has an O in it)
+  const typed = /^([A-Z]+?)([\dO]+)$/.exec(h);
+  const k = typed ? typed[1] + String(Number(typed[2].replace(/O/g, '0'))).padStart(2, '0') : h;
+  const i = FRAMES.findIndex((f) => f.code === k);
+  if (i >= 0) return i + 1;
+  const old = /^FRAME-(\d+)$/.exec(h);
+  return old && FRAMES[old[1] - 1] ? Number(old[1]) : null;
 }
 
 // Open whatever the address names: About, Book or a frame. Anything else is the wall.
@@ -240,7 +248,7 @@ function select(id, dir = 0, jump = false) {
     fetched.src = full;
   }
 
-  $('#viewer-info').textContent = `${id}A`;
+  $('#viewer-info').textContent = f.code;
   frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
   // Bring the frame to the middle of the strip, which runs across the foot on phones and down the side on big screens.
   const fr = frameButtons[id - 1];
@@ -438,7 +446,7 @@ function wireBooking() {
   const request = () => [
     'Hi Ade and David, I\'d like to book a shoot.',
     form.elements.note.value.trim(),
-    bookRef && `Something like ${bookRef}A: ${location.origin}${location.pathname}#frame-${bookRef}`,
+    bookRef && `Something like ${code(bookRef)}: ${location.origin}${location.pathname}#${code(bookRef)}`,
   ].filter(Boolean).join('\n\n');
 
   // Send (or Enter): Instagram cannot be handed a message, so copy it and open the chat ready to paste.
@@ -473,8 +481,8 @@ function showRef() {
   const ref = $('#book-ref');
   ref.hidden = !bookRef;
   if (bookRef) {
-    ref.querySelector('b').textContent = `${bookRef}A`;
-    ref.setAttribute('aria-label', `Take frame ${bookRef}A out of the message`);
+    ref.querySelector('b').textContent = code(bookRef);
+    ref.setAttribute('aria-label', `Take frame ${code(bookRef)} out of the message`);
   }
 }
 
@@ -766,7 +774,7 @@ function flipGrid(box) {
   };
 }
 
-// The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#frame-7) rolls to that frame.
+// The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#S12) rolls to that frame.
 function startScreen() {
   const first = linkedFrame() || takeStop();
   leaderRun(first).forEach((id) => { new Image().src = src('mid', id); });

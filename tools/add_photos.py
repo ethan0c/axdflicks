@@ -26,6 +26,7 @@ MID = ROOT / "images" / "mid"
 THUMB = ROOT / "images" / "thumb"
 FRAMES = ROOT / "js" / "frames.js"
 CATS = {"portraits": "Portraits", "editorial": "Editorial", "street": "Street", "events": "Events"}
+PREFIX = {"Portraits": "P", "Editorial": "ED", "Street": "S", "Events": "E"}  # a frame's code: P07, ED04, S12, E03 (see js/frames.js)
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".webp"}
 
 # (folder, JPEG quality, how to size it). "edge" = longest side, "height" = exact height.
@@ -104,7 +105,11 @@ def make_sizes_pillow(src, name):
 def main():
     make_sizes = make_sizes_sips if USE_SIPS else make_sizes_pillow
     text = FRAMES.read_text(encoding="utf-8")
-    count = len(re.findall(r"^\s*\{ cat:", text, flags=re.M))
+    count = len(re.findall(r"^\s*\{ code:", text, flags=re.M))
+    # the next number in each category: one past the highest code already used, so a code is never reused
+    taken = {}
+    for prefix, n in re.findall(r"code: '([A-Z]+)(\d+)'", text):
+        taken[prefix] = max(taken.get(prefix, 0), int(n))
     new_lines = []
 
     for folder, cat in CATS.items():
@@ -115,11 +120,14 @@ def main():
             count += 1
             name = f"{count:02d}.jpg"
             w, h = make_sizes(src, name)
-            new_lines.append(f"  {{ cat: '{cat}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
+            prefix = PREFIX[cat]
+            taken[prefix] = taken.get(prefix, 0) + 1
+            code = f"{prefix}{taken[prefix]:02d}"
+            new_lines.append(f"  {{ code: '{code}', cat: '{cat}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
             done = INBOX / "done" / folder
             done.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(done / src.name))
-            print(f"added {src.name} as frame {count} ({cat})")
+            print(f"added {src.name} as {code}")
 
     if not new_lines:
         print("Nothing to add. Put photos in images/inbox/portraits, editorial, street or events.")
