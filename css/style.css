@@ -20,7 +20,6 @@
   --fs: 14px;        /* everything else */
   --fs-l: clamp(28px, 2.8vw, 40px);  /* the About and Book titles, nothing more */
   --logo: 18px;      /* the name axdflicks on its red label, the same size everywhere */
-  --stamp: 64px;     /* the hand mark, the same size everywhere it is a stamp */
   --w: 500;          /* capitals */
   --w-text: 400;     /* sentences and the name */
   --top: 56px;       /* header height */
@@ -35,39 +34,28 @@
   --perf-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 279 475' preserveAspectRatio='none'%3E%3Crect y='138.5' width='279' height='198' fill='%23fff'/%3E%3C/svg%3E");
 }
 
-/* Darkroom: everything under a red safelight. */
+/* Darkroom: the lights go off, and the only light left is the red safelight, glowing from the top of the room.
+   On the wall the prints are seen under it, in red, and each one comes up out of blank paper as if still in the tray.
+   Point at a print, or open it, and it is carried into the light: its own colours come back. */
 .safe {
-  --page: #140403;
-  --i: #ff7a66;
-  --m: #e0604c;
-  --a: #ffe9e4;
-  --hold: #1d0605;
-  --veil: rgba(20, 4, 3, .96);
-  --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%23140403'/%3E%3C/svg%3E");
-  --perf-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 279 475' preserveAspectRatio='none'%3E%3Crect y='138.5' width='279' height='198' fill='%23140403'/%3E%3C/svg%3E");
+  --page: #0d0403;
+  --i: #ff5a45;      /* the safelight: text, lines, bars */
+  --m: rgba(255, 90, 69, .6);
+  --a: #ffb4a6;      /* the bulb itself: the name's label, the hover line */
+  --hold: #1a0705;   /* blank paper */
+  --veil: rgba(13, 4, 3, .96);
+  --under: grayscale(1) sepia(1) saturate(7) hue-rotate(-42deg) brightness(.8); /* a print under the safelight */
+  --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%230d0403'/%3E%3C/svg%3E");
+  --perf-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 279 475' preserveAspectRatio='none'%3E%3Crect y='138.5' width='279' height='198' fill='%230d0403'/%3E%3C/svg%3E");
 }
-.safe .ph { filter: url(#safelight); }
-
-/* Darkroom, the frames: prints pegged to a line to dry, each one coming up out of blank paper as if it were still in the tray. */
-.safe .gallery { row-gap: 54px; padding-top: 34px; overflow: hidden; }
-.safe .tile { position: relative; transform-origin: 50% -14px; animation: sway 7s ease-in-out infinite alternate; }
-.safe .tile:nth-child(even) { animation-duration: 8.5s; animation-direction: alternate-reverse; }
-.safe .tile:nth-child(3n) { animation-duration: 6s; }
-.safe .tile::before { content: ''; position: absolute; top: -15px; left: 50%; z-index: 1; width: 9px; height: 27px; margin-left: -4px; border-radius: 2px; background: linear-gradient(#c9553f 0 45%, #7d261b 45% 52%, #c9553f 52%); } /* the peg */
-.safe .tile::after { content: ''; position: absolute; top: -9px; left: -60px; right: -60px; height: 1px; background: #7d261b; } /* the line */
-.safe .shot { background: #5e1911; } /* blank paper */
-.safe .tile img.in { animation: develop 3.4s ease-out both; }
-.safe .tile:nth-child(3n+2) img.in { animation-delay: .5s; }
-.safe .tile:nth-child(3n) img.in { animation-delay: 1s; }
-.safe .tile:nth-child(4n) img.in { animation-duration: 4.4s; }
-.safe .viewer-photo img { animation: develop 2s ease-out both; }
+.safe body { background: radial-gradient(70% 55% at 50% 0, rgba(255, 50, 25, .13), transparent) fixed var(--page); } /* the safelight's glow */
+.safe .tile img, .safe .fr:not(.leader) img, .safe .us { filter: var(--under); transition: opacity .3s, filter .45s var(--ease); }
+.safe .tile img.in { animation: develop 2.6s ease-out backwards; } /* backwards, not both: once developed, hovering can still bring the colour back */
 @keyframes develop {
-  0% { opacity: 0; filter: url(#safelight) contrast(.3) brightness(1.9) blur(2px); }
-  45% { opacity: .55; filter: url(#safelight) contrast(.55) brightness(1.5) blur(.6px); }
-  100% { opacity: 1; filter: url(#safelight); }
+  0% { opacity: 0; filter: var(--under) contrast(.3) brightness(1.9) blur(2px); }
+  45% { opacity: .6; filter: var(--under) contrast(.6) brightness(1.4) blur(.5px); }
 }
-@keyframes sway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
-@media (prefers-reduced-motion: reduce) { .safe .tile, .safe .tile img.in, .safe .viewer-photo img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .safe .tile img.in { animation: none; } }
 
 * { box-sizing: border-box; }
 html { scrollbar-gutter: stable; } /* locking the page for Book doesn't shift the wall sideways */
@@ -115,7 +103,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .top h1 { display: flex; margin: 0; font-size: var(--logo); }
 
 /* The logo: the name axdflicks, lowercase, in Krona One, white on a red label that sits flush to an edge or corner.
-   The hand mark (images/mark.png) is only ever a stamp; on dark grounds (the film, Darkroom) it turns white. */
+   The hand mark (images/mark.png) sits at the head of the film strip, in white. */
 .wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; background: var(--a); color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
 /* The two corners of the header are a pair: the name's red label on the left, Book now's black bar on the right, the same size,
    and on hover each fills with the other's colour, wiping in from its own outside edge like film advancing. */
@@ -126,7 +114,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .bar, .send, .start-roll { background-image: linear-gradient(var(--a), var(--a)); background-position: right; background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .25s var(--wipe), color .2s var(--wipe); }
 .nav .bar { background-color: var(--i); }
 .wm:focus-visible, .bar:focus-visible { outline-color: var(--page); outline-offset: -5px; }
-.safe .stamp { filter: invert(1); }
 
 .nav { display: flex; align-items: stretch; gap: 26px; }
 /* Frames and About sit dead centre in the header, between the name in one corner and Book in the other */
@@ -236,7 +223,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .viewer-photo.left img { cursor: w-resize; }
 .viewer-photo img.enter { animation: enter .22s var(--ease) both; }
 @keyframes enter { from { opacity: .4; transform: translateX(calc(var(--dir, 0) * 16px)); } } /* the next frame comes in from the side the film is moving */
-.safe .viewer-photo img.enter { animation: develop 2s ease-out both; }
 .viewer-bar { display: flex; justify-content: flex-end; align-items: center; padding: 0 4px 0 calc(var(--pad) + 4px); }
 .viewer-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* read out to screen readers; on screen the number is under the frame on the strip */
 .viewer-ctrl { display: flex; }
@@ -340,18 +326,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
-.back .us { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; } /* Ade and David, filling whatever room the words leave */
-.back .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.back .stamp { flex: none; margin-bottom: 4px; }
-.back .big { font-size: clamp(20px, 6.4cqw, 34px); }
-.back .text { max-width: 460px; }
+.back .us { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; } /* Ade and David, as big as the words leave room for */
+.back .text { max-width: 460px; font-size: clamp(14px, 3.6cqw, 17px); opacity: 1; }
 .back .roll-call { max-width: 460px; width: 100%; }
-@container (max-height: 470px) { .back .us { display: none; } } /* too short for a photo and the words */
-@container (max-height: 400px) { .back .stamp { display: none; } }
+@container (max-height: 300px) { .back .us { display: none; } } /* too short for a photo and the words */
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
 .label { display: block; margin: 0; font-size: var(--fs-s); letter-spacing: .14em; opacity: .7; }
-.stamp { width: var(--stamp); height: auto; transform: rotate(-8deg); }
 .roll-call { margin: 0; border-top: 1px solid var(--i); }
 .roll-call div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--i) 20%, transparent); }
 .roll-call dt { color: var(--m); font-size: var(--fs-s); letter-spacing: .14em; }
@@ -497,6 +478,7 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .nav a:hover, .nav .mid button:hover { color: var(--i); }
   .nav .bar:hover { color: var(--page); }
   .tile:hover .shot::after { opacity: 1; }
+  .safe .tile:hover img, .safe .fr:hover img { filter: none; } /* Darkroom: the print under the pointer comes into the light */
   .dark:hover, .roll-call a:hover { color: var(--a); }
   .close:hover { transform: rotate(90deg); }
   #next:hover { transform: translateX(3px); }

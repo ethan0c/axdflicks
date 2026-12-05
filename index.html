@@ -29,17 +29,6 @@
 </head>
 <body>
 
-<!-- Darkroom look: maps each photo's brightness onto safelight red, keeping the detail. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="safelight" color-interpolation-filters="sRGB">
-    <feColorMatrix type="matrix" values="
-      .223 .751 .076 0 .02
-      .030 .100 .010 0 0
-      .021 .072 .007 0 0
-      0    0    0    1 0"/>
-  </filter>
-</svg>
-
 <!-- Start screen, then the film leader: a strip of film runs past, slows, and stops on one photo, which opens in the closeup. Once per visit. -->
 <div class="loader wait" id="loader">
   <div class="start" id="start">
@@ -88,16 +77,10 @@
 
 <!-- About: the photo nearest the middle of the screen turns over, and this is its back. main.js lays it over that photo. -->
 <div class="back" id="about" role="button" tabindex="0" aria-label="About AxDflicks. Turn the photo back over" hidden>
-  <!-- Ade and David. Put the photo at images/us.jpg; until then a still from a shoot stands in. -->
-  <img class="us" src="images/us.jpg" alt="Ade and David" onerror="this.onerror=null; this.src='images/bts/04.jpg'; this.alt=''">
-  <div class="title-row">
-    <h2 class="big">Two photographers,<br> one frame at a time.</h2>
-    <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
-  </div>
+  <!-- Ade and David, together. Put the photo at images/us.jpg; until then a behind-the-scenes still stands in. -->
+  <img class="us" src="images/us.jpg" alt="Ade and David" onerror="this.onerror=null; this.src='images/bts/06.jpg'; this.alt=''">
   <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
   <dl class="roll-call">
-    <div><dt>A</dt><dd>Ade</dd></div>
-    <div><dt>D</dt><dd>David</dd></div>
     <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">@axdflicks</a></dd></div>
     <div><dt>Darkroom</dt><dd><button type="button" class="dark" aria-pressed="false">Off</button></dd></div>
     <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
