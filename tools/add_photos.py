@@ -66,6 +66,7 @@ def main():
     FRAMES.write_text(text[:end] + "\n".join(new_lines) + "\n" + text[end:])
     print(f"{len(new_lines)} photo(s) added. Total frames: {count}.")
     subprocess.run(["python3", str(ROOT / "tools" / "build_seo.py")], check=True)  # sitemap, llms.txt, structured data
+    subprocess.run(["python3", str(ROOT / "tools" / "stamp.py")], check=True)  # so browsers fetch the new js/frames.js
 
 
 if __name__ == "__main__":

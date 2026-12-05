@@ -34,12 +34,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Krona+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4063a722">
 <script>
   // Apply the saved darkroom setting before first paint.
   try { if (localStorage.getItem('axd-darkroom') === '1') document.documentElement.classList.add('safe'); } catch (e) {}
   // Run the film leader once per visit, and never for people who prefer reduced motion or who arrive on a link to About or Book.
-  try { if (!sessionStorage.getItem('axd-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/^#(about|book)$/.test(location.hash)) document.documentElement.classList.add('loading'); } catch (e) {}
+  // Add ?intro to the address to see the start screen again, every time, whatever the rest says.
+  try { if (/[?&]intro\b/.test(location.search) || (!sessionStorage.getItem('axd-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/^#(about|book)$/.test(location.hash))) document.documentElement.classList.add('loading'); } catch (e) {}
 </script>
 <!-- ld+json: written by tools/build_seo.py -->
 <script type="application/ld+json">
@@ -834,7 +835,7 @@
   </form>
 </section>
 
-<script src="js/frames.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="js/frames.js?v=df19de3c" defer></script>
+<script src="js/main.js?v=bf9401c7" defer></script>
 </body>
 </html>
