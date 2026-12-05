@@ -203,11 +203,11 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .closeup, .panel { position: fixed; inset: 0; }
 .closeup { z-index: 20; display: flex; flex-direction: column; background: var(--page); opacity: 0; transition: opacity .15s; }
 .closeup.open { opacity: 1; }
-/* Close is the × */
+/* Close is the ×, top left, in the name's corner: the way back to the frames, as the name is */
 .close {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  left: 4px;
   z-index: 2;
   width: 52px;
   height: 52px;
@@ -219,8 +219,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   cursor: pointer;
   transition: transform .2s var(--ease);
 }
-/* Book now, from a photo: the message says "something like this one". Top left, opposite the ×. */
-.book-this { position: absolute; top: 0; left: 0; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: var(--corner); height: 56px; padding: 0; border: 0; background-color: var(--i); color: var(--page); font: inherit; cursor: pointer; }
+/* Book now, from a photo: the message says "something like this one". Top right, the same block in the same place as the header's Book now. */
+.book-this { position: absolute; top: 0; right: 0; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: var(--corner); height: 56px; padding: 0; border: 0; background-color: var(--i); color: var(--page); font: inherit; cursor: pointer; }
 .book-this b { font-weight: inherit; }
 .viewer-photo { position: relative; flex: 1; min-height: 0; margin: 56px var(--pad) 0; touch-action: pan-y; }
 .viewer-photo img {
@@ -562,7 +562,7 @@ input.field:focus-visible { outline: 0; }
   /* Book now fills its block; open, the header's still reads Close × */
   .top { gap: 8px; }
   .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
-  .viewer-photo { margin: 52px 0 0; } /* edge to edge */
+  .viewer-photo { margin: var(--top) 0 0; } /* edge to edge, under the header's height */
   /* The photo sits in the middle of its space; its label and the arrows sit at the foot, above the film. */
   .viewer-bar { justify-content: space-between; min-height: 48px; padding: 0 0 0 var(--pad); }
   .viewer-cap { display: block; margin: 0; color: var(--m); font-size: var(--fs-s); letter-spacing: .1em; }
@@ -571,7 +571,6 @@ input.field:focus-visible { outline: 0; }
   .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
   .ask { padding: 14px 16px 2px; }
   .send { margin: 4px 16px 16px; } /* inside the black strip, so it reads as its button */
-  .book-this { height: 52px; } /* the closeup's top margin on phones */
   .nav .bar:not(.on) span, .book-this span { display: none; }
 }
 
@@ -592,7 +591,8 @@ input.field:focus-visible { outline: 0; }
   :root { --corner: 100px; }
   .wm { padding: 0; }
   .top { gap: 0; }
-  .nav, .nav .mid { gap: 14px; }
+  .nav { gap: 10px; } /* About, Roll and Book now only just fit in 320px: any wider and Book now runs off the edge */
+  .nav .mid { gap: 14px; }
   .nav .mid { position: static; transform: none; } /* no room to centre them: they sit just left of Book */
 }
 
