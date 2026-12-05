@@ -1,11 +1,11 @@
-/* AxDflicks — polaroids and film strips on a white wall. Pictures first, barely any words. */
+/* AxDflicks — photos and film strips on a white wall. Pictures first, barely any words. */
 
 :root {
   /* Colour: black, white, one red. Every grey is black at a lower opacity. */
   --page: #fff;      /* the wall */
   --i: #141414;      /* black: text, lines, film */
   --m: rgba(20, 20, 20, .55);   /* black at 55%: secondary text */
-  --a: #c3271b;      /* the one red: the ×, the circle */
+  --a: #c3271b;      /* the one red: the x in the name, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
@@ -22,7 +22,6 @@
   --w: 500;          /* capitals */
   --w-text: 400;     /* sentences and the name */
   --top: 56px;       /* header height */
-  --foot: 60px;      /* footer height under home */
   --pad: 12px;
 }
 
@@ -39,7 +38,7 @@
 
 /* Darkroom, the frames: prints pegged to a line to dry, each one coming up out of blank paper as if it were still in the tray. */
 .safe .gallery { row-gap: 54px; padding-top: 34px; overflow: hidden; }
-.safe .tile { position: relative; border-color: transparent; background: #4a120d; transform-origin: 50% -14px; animation: sway 7s ease-in-out infinite alternate; }
+.safe .tile { position: relative; transform-origin: 50% -14px; animation: sway 7s ease-in-out infinite alternate; }
 .safe .tile:nth-child(even) { animation-duration: 8.5s; animation-direction: alternate-reverse; }
 .safe .tile:nth-child(3n) { animation-duration: 6s; }
 .safe .tile::before { content: ''; position: absolute; top: -15px; left: 50%; z-index: 1; width: 9px; height: 27px; margin-left: -4px; border-radius: 2px; background: linear-gradient(#c9553f 0 45%, #7d261b 45% 52%, #c9553f 52%); } /* the peg */
@@ -104,20 +103,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .top h1 a { display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .top h1 .x { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .top h1 a:hover .x { transform: rotate(90deg); }
-.top h1 a, .name { transition: color .2s; }
-.top h1 a:hover, .name:hover { color: var(--a); } /* the whole name goes red under the pointer */
-.name { pointer-events: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
-/* On home the name sits on a solid white label, so it reads over any frame of the footage. */
-.hero-mark .name { padding: 8px 12px 9px; background: var(--page); color: var(--i); font-weight: var(--w); text-shadow: none; }
-.hero-mark .name:hover { background: var(--a); color: var(--page); }
-.hero-mark .name:hover .x { color: var(--page); }
+.top h1 a { transition: color .2s; }
+.top h1 a:hover { color: var(--a); } /* the whole name goes red under the pointer */
 /* The logo: the name [AxDflicks] (black, red x, weight 500, never in capitals) and the hand mark (images/mark.png, black lines, no background).
    The name is the logo everywhere; the hand mark is only ever a stamp. On dark grounds (the film, Darkroom) the mark turns white. */
 .wm .x, .axd .x { color: var(--a); }
 .foot .wm { color: var(--i); }
 .wm, .top h1 { font-size: var(--logo); }
 .safe .stamp, .safe .slip-stamp { filter: invert(1); }
-.intro .top { background: transparent; color: #fff; }
 .nav { display: flex; gap: 28px; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a { position: relative; }
@@ -127,56 +120,16 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav a:not(.ig) { align-items: baseline; gap: 6px; min-height: 0; padding: 14px 0; } /* label and entry share a baseline; the padding keeps the tap target and centres them in the bar */
 .nav em { color: var(--m); font-style: normal; font-size: var(--fs-s) }
 .nav a > span { position: relative; display: inline-block; min-width: 74px; padding: 0 6px 3px; border-bottom: 1px solid var(--m); text-align: center; font-size: var(--fs); line-height: 1; }
-.nav a:not(.ig)::after { display: none; } /* on the entries the circle goes round the written word, not the printed label */
-.nav a:not(.ig) > span::after { inset: -6px -8px -4px; } /* more specific than the shared ring rule below */
+.nav a > span { transition: border-color .2s; }
+.nav a:hover > span, .nav a.on > span { border-bottom-color: var(--i); } /* the line it is written on darkens */
 .nav .ig { justify-content: center; align-self: center; min-width: 44px; margin-left: -8px; }
-.nav .ig::after { inset: 4px 2px; }
-.nav a::after, .nav a > span::after, .chip::after, .pick::after, .cap span:first-child::after {
-  content: '';
-  position: absolute;
-  inset: 7px -11px;
-  border: 2px solid var(--ring);
-  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
-  transform: rotate(-4deg) scale(.85);
-  opacity: 0;
-  transition: opacity .2s, transform .25s;
-  pointer-events: none;
-}
-.nav a:hover::after, .nav a:focus-visible::after, .nav a.on::after, .nav a:hover > span::after, .nav a:focus-visible > span::after, .nav a.on > span::after, .chip.on::after, .pick.on::after, .tile:hover .cap span:first-child::after, .tile.picked .cap span:first-child::after { opacity: 1; transform: rotate(-4deg) scale(1); }
-
-/* The name over the intro */
+/* The name, as text (start screen) */
 .axd { display: flex; margin: 0; font-size: var(--logo); line-height: 1; }
 
-/* Intro: a slow full-screen slideshow, the header clear on top of it, A × D in the middle */
-.hero { position: relative; height: calc(100svh - var(--foot)); min-height: 360px; background: var(--film); color: #fff; font-size: var(--fs-s); overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 140px; background: linear-gradient(rgba(0, 0, 0, .4), transparent); pointer-events: none; }
-.hero-open { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 2s ease; }
-.slide.on { opacity: 1; }
-.clip { z-index: 2; object-position: 50% 50%; transition-duration: .6s; filter: brightness(.9); } /* the grade (black and white, grain) is in the file; dimmed a touch more so the white name reads */
-.clip[hidden] { display: none; }
-.footage .hero-open { cursor: pointer; }
-.footage .hero-code { visibility: hidden; } /* footage has no frame code */
-.hero-open:focus-visible { outline-offset: -4px; }
-.loading .hero-mark { opacity: 0; }
-.hero-mark { transition: opacity 1.2s ease; }
-.hero-mark { position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center; text-transform: none; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); pointer-events: none; }
-.hero-code, .hero-more, .hero-sound { position: absolute; z-index: 1; bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
-.hero-code { left: calc(var(--pad) + 4px); bottom: 16px; pointer-events: none; }
-/* Home says nothing: no header and no words over the footage. The name is the way in. */
-.intro .top, .intro .hero-code, .intro .hero-more, .intro .hero-sound { opacity: 0; visibility: hidden; }
-.top { transition: opacity .4s, visibility .4s, background .3s, color .3s; }
-.intro .hero::before { opacity: 0; }
-.hero-more { right: calc(var(--pad) + 4px); }
-.hero-sound { right: calc(var(--pad) + 64px); opacity: .75; }
-.hero-sound[aria-pressed="true"] { opacity: 1; }
-.hero-more, .hero-sound { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.hero-more:hover, .hero-sound:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Frames: the wall of photos under the header. This is the page. */
+.wall { display: block; padding-top: var(--top); }
 
-/* Frames: the polaroid wall, its own screen under the header */
-.wall { position: fixed; inset: 0; z-index: 5; padding-top: var(--top); background: var(--page); overflow-y: auto; }
-
-/* Filters: plain words with counts; the red circle marks the one you're on */
+/* Filters: plain words with counts; the one you're on is dark and underlined */
 .chips { display: flex; gap: 26px; padding: 0 calc(var(--pad) + 10px) 8px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -193,36 +146,43 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .chip sup { display: inline-block; margin-left: 3px; color: var(--m); font-size: var(--fs-s); }
 .chip:hover, .chip.on { color: var(--i); }
+.chip.on { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
 
-/* Gallery: columns of photos, edge to edge */
-.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2.4vw, 36px); padding: 8px clamp(12px, 3vw, 44px) 0; min-height: 60svh; }
-/* Each frame is a polaroid: white border, deeper at the bottom, its frame code on the lip */
+/* Gallery: a justified grid. Every photo keeps its own shape; each row grows or shrinks a little so its edges line up.
+   Each tile's width is its aspect ratio (--ar) times the row height, and every tile in a row grows by the same proportion. */
+.gallery {
+  --row-h: clamp(150px, 22vw, 340px); /* the height a row aims for */
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: clamp(10px, 1.6vw, 22px);
+  padding: 8px clamp(12px, 3vw, 44px) 0;
+  min-height: 60svh;
+}
+.gallery::after { content: ''; flex: 999 1 0; } /* soaks up the last row's spare room, so it keeps the usual height instead of stretching */
 .tile {
+  flex: var(--ar) 1 calc(var(--ar) * var(--row-h));
+  min-width: 0;
   display: block;
-  width: 100%;
-  padding: 5% 5% 0;
-  border: 1px solid var(--i);
-  border-radius: 3px;
-  background: var(--page);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--m);
   font-size: var(--fs-s);
+  text-align: left;
   cursor: zoom-in;
   transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }
-.tile:hover { transform: translateY(-4px) rotate(-.7deg); }
-.tile:nth-child(even):hover { transform: translateY(-4px) rotate(.7deg); }
-.shot { position: relative; display: block; aspect-ratio: 1; background: var(--hold); overflow: hidden; }
-.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; opacity: 0; transition: opacity .5s; }
+.tile:hover { transform: translateY(-3px); }
+.shot { position: relative; display: block; aspect-ratio: var(--ar); background: var(--hold); overflow: hidden; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
 .tile img.in { opacity: 1; }
-/* The red pencil circles the code on hover and stays on the frame you last opened */
-.cap span:first-child { position: relative; }
-.cap span:first-child::after { inset: -5px -8px; }
-.tile .cap { display: flex; padding: 14px 2px 16px; transition: color .2s; }
-.tile:hover .cap, .tile:focus-visible .cap { color: var(--i); }
+/* The frame code under each photo; it darkens on hover and on the frame you last opened */
+.tile .cap { display: flex; padding: 8px 0 2px; transition: color .2s; }
+.tile:hover .cap, .tile:focus-visible .cap, .tile.picked .cap { color: var(--i); }
 .tile:focus-visible { outline-offset: 3px; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 40px calc(var(--pad) + 4px) 20px; color: var(--m); font-size: var(--fs); }
-.foot-home { height: var(--foot); padding-top: 0; padding-bottom: 0; } /* always on screen under the footage */
 .foot-links { display: flex; align-items: center; gap: 24px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -294,18 +254,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .fr.leader { color: var(--on-film); }
 .fr.leader img { width: 76px; padding: 10px; object-fit: contain; border: 1px solid rgba(255, 255, 255, .35); filter: invert(1); } /* white lines on the film */
 
-/* Grease-pencil circle */
-.ring {
-  position: absolute;
-  inset: -6px -6px 16px;
-  border: 3px solid var(--ring);
-  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
-  transform: rotate(-4deg) scale(.9);
-  opacity: 0;
-  transition: opacity .2s, transform .25s;
-  pointer-events: none;
-}
-.fr.picked .ring { opacity: 1; transform: rotate(-4deg) scale(1); }
+/* The frame you are on: a thin white frame round it, and its code in white */
+.fr img { outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s; }
+.fr.picked img { outline-color: #fff; }
+.fr.picked .code { color: #fff; }
 
 /* ---- Panels: Sessions, About and Book open over the wall ---- */
 
@@ -357,12 +309,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .sheet-fr { position: relative; display: block; padding: 0; border: 0; background: none; color: var(--edge); text-align: left; font-size: var(--fs-s); }
 .sheet-fr img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .sheet-no { display: block; padding: 4px 0 0; }
-/* Grease pencil: a red × through the ones that did not make it, a ring round the one that did */
+/* Grease pencil: a red × through the ones that did not make it, a note under the one that did */
 .sheet-fr.crossed::after { content: '×'; position: absolute; inset: 0 0 18px; display: grid; place-items: center; color: var(--ring); font-size: clamp(60px, 7vw, 110px); line-height: 1; opacity: .9; pointer-events: none; }
 .sheet-fr.keep { cursor: zoom-in; }
-.sheet-fr.keep::after { content: ''; position: absolute; inset: -9px -8px 10px; border: 3px solid var(--ring); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; transform: rotate(-4deg); pointer-events: none; transition: transform .25s; }
-.sheet-fr.keep:hover::after { transform: rotate(-4deg) scale(1.05); }
-.sheet-note { position: absolute; right: -6px; top: calc(100% + 30px); width: max-content; color: var(--ring); font-size: var(--fs-s); transform: none; pointer-events: none; }
+.sheet-note { position: absolute; right: 0; top: calc(100% + 10px); width: max-content; color: var(--ring); font-size: var(--fs-s); transform: none; pointer-events: none; }
 .print {
   position: relative;
   width: min(100%, 440px);
@@ -463,7 +413,6 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 .env-label { color: var(--m); font-size: var(--fs-s) }
 .envelope .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 0; }
 .envelope .pick { display: flex; align-items: center; gap: 10px; text-align: left; font-size: var(--fs); }
-.envelope .pick::after { display: none; } /* the box is the mark here, not the ring */
 .envelope .pick::before { content: ''; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--i); border-radius: 2px; color: var(--a); font-size: 18px; line-height: 1; padding-bottom: 2px; box-sizing: border-box; }
 .envelope .pick.on::before { content: '×'; }
 .envelope input.field { font-size: var(--fs); }
@@ -484,7 +433,7 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
   font-size: var(--fs-s);
   cursor: pointer;
   overflow: hidden;
-  transition: opacity .6s ease;
+  transition: opacity .6s ease, background .9s ease;
   --cell-w: min(62vw, 600px);
   --cell-ar: 1.5;
 }
@@ -505,57 +454,38 @@ input.field:focus-visible { outline: 0; border-bottom: 2px solid var(--a); }
 }
 .cell { flex: none; width: var(--cell-w); height: calc(var(--cell-w) / var(--cell-ar)); background: var(--film); overflow: hidden; }
 .cell img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-/* The stopped frame grows from its place on the strip to fill the screen, where the intro photo is waiting */
+/* The stopped frame flies from its place on the strip to its place in the closeup, while the dark lifts off the closeup underneath */
 #leader-img { position: absolute; z-index: 2; object-fit: cover; object-position: 50% 30%; transition: left .9s cubic-bezier(.7, 0, .2, 1), top .9s cubic-bezier(.7, 0, .2, 1), width .9s cubic-bezier(.7, 0, .2, 1), height .9s cubic-bezier(.7, 0, .2, 1); }
+.loader.settle { background: transparent; }
 .loader.settle .film { opacity: 0; }
-/* The burn: the still flares like a projector lamp catching, a light leak sweeps across, and it burns away to the footage. */
-.leak { position: absolute; inset: -20%; z-index: 3; opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(closest-side at 72% 46%, rgba(255, 255, 255, .95), rgba(195, 39, 27, .7) 45%, transparent 100%), radial-gradient(closest-side at 20% 70%, rgba(195, 39, 27, .5), transparent 100%); }
-.loader.burn { background: transparent; transition: background .2s; }
-.loader.burn #leader-img { animation: burn 1.2s ease-in forwards; }
-.loader.burn .leak { animation: leak 1.2s ease-out forwards; }
-@keyframes burn {
-  0% { opacity: 1; filter: none; }
-  10% { filter: brightness(1.7); }
-  20% { filter: brightness(.85); }
-  34% { filter: brightness(2) contrast(.85); }
-  46% { opacity: 1; filter: brightness(1.2); }
-  100% { opacity: 0; filter: brightness(3.2) saturate(.4) blur(2px); }
-}
-@keyframes leak {
-  0% { opacity: 0; transform: translateX(-12%); }
-  35% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(10%); }
-}
+.landing .viewer-photo img { visibility: hidden; } /* the flying photo stands in for it until it lands */
 @media (orientation: portrait) { .loading .loader { --cell-w: min(64vw, 360px); --cell-ar: .8; } }
 
-/* Start screen: the name on white, and one thing to tap */
+/* Start screen: the name on white, and one thing to tap. With a mouse, moving it leaves a trail of photos. */
 .start { display: none; }
 .loader.wait { background: var(--page); color: var(--i); }
 .loader.wait .reel, .loader.wait #leader-img { display: none; }
 .loader.wait .start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
 .start .axd { margin-bottom: 10px; text-transform: none; }
-.start button { position: relative; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.start-roll::after {
-  content: '';
-  position: absolute;
-  inset: 2px -18px;
-  border: 2px solid var(--ring);
-  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
-  transform: rotate(-4deg);
-  animation: breathe 1.8s ease-in-out infinite;
+.start > :not(.trail) { position: relative; z-index: 1; background: var(--page); } /* the words sit on white, so they read over the trail */
+.start .axd { padding: 6px 10px; }
+.trail { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.trail img { position: absolute; max-width: none; height: auto; object-fit: cover; transform: translate(-50%, -50%); animation: trail 1.1s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes trail {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
 }
-@keyframes breathe { 50% { transform: rotate(-4deg) scale(1.07); } }
-.start-roll:focus-visible { outline: 0; } /* the red circle is already its marker */
+.start button { position: relative; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.start-roll { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 .start-mute { color: var(--m); }
 .start-mute:hover { color: var(--i); text-decoration: underline; text-underline-offset: 4px; }
 
-@media (min-width: 1700px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
-
 @media (max-width: 640px) {
   :root { --pad: 8px; }
-  .gallery { grid-template-columns: repeat(2, 1fr); }
-  .tile .cap { padding: 9px 2px 10px; }
+  .gallery { --row-h: 150px; }
+  .tile .cap { padding: 6px 0 0; }
   .nav { gap: 8px; }
   .nav a > span { padding: 0 3px 3px; }
   .nav .ig { min-width: 36px; margin-left: 0; }

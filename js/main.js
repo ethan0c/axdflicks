@@ -2,28 +2,17 @@
 // The list of photos lives in js/frames.js. To add photos, see tools/add_photos.py.
 
 const EMAIL = 'AxDflicks@gmail.com';
-// The intro slideshow starts on these frames: one for wide screens, one for upright phones.
-const SLIDE_MS = 8000; // how long each home photo stays
-// Short, silent, looping footage on home: one clip for upright screens, three side by side for wide ones.
-// Set both to '' to show the photos instead.
-const HOME_VIDEO = 'video/home.mp4';
-const HOME_VIDEO_WIDE = 'video/home-wide.mp4';
 // The recorded projector sound for the leader. It is cut so its last click lands as the film stops.
 const REEL_SOUND = 'audio/reel.mp3';
 // The frames on the strip of film that runs past in the leader: the strongest and most varied, in this order.
-// When home is footage, each roll stops on the next of these frames and starts the footage `at` that many seconds in,
-// then the list comes round again. On upright screens 0, 4 and 8 are the clip's three shots.
-const LEADER_TAKES = [
-  { stop: 7, at: 0 }, // the blue hoodie; the clip opens by the pillar
-  { stop: 22, at: 4 }, // the graduate on the grass, then the footage of that shoot
-  { stop: 19, at: 8 }, // four friends at dusk; the clip walks across the lawn
-];
+// Each roll stops on the next of these frames and opens it in the closeup, then the list comes round again.
+const LEADER_STOPS = [7, 22, 19, 8];
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 
-// mode: which panel is open ('home' for none). wall: the Frames screen is showing. open: a closeup is showing.
-const state = { sel: 3, filter: 'All', mode: 'home', wall: false, open: false };
+// mode: which panel is open ('home' for none). open: a closeup is showing.
+const state = { sel: 3, filter: 'All', mode: 'home', open: false };
 const root = document.documentElement;
 const gallery = $('#gallery');
 const closeup = $('#viewer');
@@ -41,6 +30,7 @@ function buildGallery() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tile';
+    btn.style.setProperty('--ar', (f.w / f.h).toFixed(4)); // the photo's own shape; the grid keeps it
     btn.setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
 
     const img = document.createElement('img');
@@ -48,10 +38,9 @@ function buildGallery() {
     img.alt = '';
     img.decoding = 'async';
     if (i > 5) img.loading = 'lazy';
-    if (f.at) img.style.objectPosition = f.at; // where the square crop should centre
     img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
-    img.sizes = '(max-width: 640px) 46vw, (max-width: 1700px) 30vw, 22vw';
+    img.sizes = `${Math.round(Math.min(100, 30 * f.w / f.h))}vw`; // about how wide it shows in its row
     const wide = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h); // width when the long edge is `edge`
     img.srcset = `images/thumb/${pad(id)}.jpg ${Math.round((400 * f.w) / f.h)}w, images/mid/${pad(id)}.jpg ${wide(1280)}w, images/full/${pad(id)}.jpg ${wide(2048)}w`;
     img.src = `images/full/${pad(id)}.jpg`;
@@ -70,112 +59,6 @@ function buildGallery() {
     btn.addEventListener('click', () => openCloseup(id));
     tiles.push(btn);
   });
-}
-
-// ---- Home: one full-screen photo at a time, slowly changing ---------------
-
-// Wide screens show the landscape frames, upright phones the portrait ones, so nothing is badly cropped.
-function slideList() {
-  const tall = matchMedia('(orientation: portrait)').matches;
-  const ids = FRAMES.map((f, i) => ({ id: i + 1, r: f.w / f.h }))
-    .filter((x) => shown(FRAMES[x.id - 1]) && (tall ? x.r < 0.85 : x.r > 1.25 && x.r < 2.2))
-    .map((x) => x.id);
-  const at = Math.floor(Math.random() * ids.length); // a different opening photo each visit
-  return ids.slice(at).concat(ids.slice(0, at));
-}
-
-let heroStart = () => {};
-let heroFirst = () => 1; // the frame home is showing
-
-let filming = () => false; // is the home footage showing
-let restartFootage = () => {}; // play the home footage from its first frame
-
-function buildHero() {
-  const layers = [...document.querySelectorAll('.slide')];
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ids = slideList();
-  let n = 0;
-  let top = 0; // which of the two stacked images is showing
-
-  const label = (id) => {
-    if (!filming()) $('#hero').setAttribute('aria-label', `Open frame ${id}: ${FRAMES[id - 1].alt}`);
-    $('#hero-code').textContent = `${id}A`;
-    state.sel = id;
-    mark(id);
-  };
-  // The new photo fades in on top of the old one, so the screen never dips to black between them.
-  const show = (id) => {
-    const next = layers[1 - top];
-    const prev = layers[top];
-    next.onload = next.onerror = () => {
-      next.style.zIndex = 1;
-      prev.style.zIndex = 0;
-      next.classList.add('on');
-      top = 1 - top;
-      setTimeout(() => { if (layers[top] === next) prev.classList.remove('on'); }, 2200);
-      label(id);
-    };
-    next.src = `images/full/${pad(id)}.jpg`;
-  };
-  const advance = () => {
-    // Hold still while anything else is on screen or the tab is hidden.
-    if (state.open || state.wall || state.mode !== 'home' || document.hidden || root.classList.contains('loading') || filming()) return;
-    n = (n + 1) % ids.length;
-    show(ids[n]);
-  };
-
-  layers[0].src = `images/full/${pad(ids[0])}.jpg`;
-  heroStart = () => label(ids[0]); // once the strips and tiles exist
-  heroFirst = () => ids[n];
-  if (!still && ids.length > 1) setInterval(advance, SLIDE_MS);
-
-  // Footage on home. The photo underneath shows until the clip can play.
-  const upright = matchMedia('(orientation: portrait)');
-  let clip = null;
-  const footage = () => {
-    const src = upright.matches ? HOME_VIDEO : HOME_VIDEO_WIDE;
-    const want = Boolean(src) && !still;
-    if (want && !clip) {
-      clip = document.createElement('video');
-      Object.assign(clip, { muted: true, loop: true, playsInline: true, preload: 'auto' });
-      clip.setAttribute('muted', '');
-      clip.setAttribute('playsinline', '');
-      clip.className = 'slide clip';
-      clip.addEventListener('playing', () => clip.classList.add('on'));
-      $('#hero').append(clip);
-    }
-    if (want && clip.getAttribute('src') !== src) { clip.classList.remove('on'); clip.src = src; }
-    if (clip) {
-      clip.hidden = !want;
-      if (want) clip.play().catch(() => {}); else clip.pause();
-    }
-    root.classList.toggle('footage', want);
-    if (want) $('#hero').setAttribute('aria-label', 'Behind the scenes. Open the frames');
-  };
-  filming = () => Boolean(clip) && !clip.hidden;
-  restartFootage = (at = 0) => { if (filming()) { clip.currentTime = at; clip.play().catch(() => {}); } };
-  footage();
-  upright.addEventListener('change', () => { ids = slideList(); n = 0; show(ids[0]); footage(); });
-
-  // Home says nothing. The name is the way in: it goes straight to the frames, where the header is.
-  $('#hero-name').addEventListener('click', () => setWall(true, true));
-
-  // With footage playing there is no single photo to open, so a tap goes to the frames.
-  $('#hero').addEventListener('click', () => (filming() ? setWall(true, true) : openCloseup(ids[n])));
-  $('#hero-count').textContent = FRAMES.filter(shown).length;
-  $('#hero-more').addEventListener('click', () => setWall(true, true));
-}
-
-// ---- Frames: the polaroid wall, its own screen ----------------------------
-
-function setWall(on, toTop) {
-  state.wall = on;
-  $('#frames').hidden = !on;
-  root.classList.toggle('intro', !on); // the header is clear over home, solid over the wall
-  $('#nav-frames').classList.toggle('on', on);
-  if (on && toTop) $('#frames').scrollTop = 0;
-  syncLock();
-  syncHash();
 }
 
 // Show only the frames that pass the filter.
@@ -210,13 +93,11 @@ function buildStrip(row, buttons, pick) {
     img.width = Math.round((400 * f.w) / f.h);
     img.height = 400;
 
-    const ring = document.createElement('span');
-    ring.className = 'ring';
     const code = document.createElement('span');
     code.className = 'code';
     code.textContent = `${id}A`;
 
-    btn.append(img, ring, code);
+    btn.append(img, code);
     btn.addEventListener('click', () => pick(id));
     row.append(btn);
     buttons.push(btn);
@@ -225,22 +106,26 @@ function buildStrip(row, buttons, pick) {
 
 // ---- Closeup -----------------------------------------------------------
 
-const syncLock = () => root.classList.toggle('lock', state.open || state.wall || state.mode !== 'home');
+const syncLock = () => root.classList.toggle('lock', state.open || state.mode !== 'home');
 
 // Keep the address in step, so a panel or a single frame can be linked to.
 function syncHash() {
-  const hash = state.mode !== 'home' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : state.wall ? '#frames' : '';
+  const hash = state.mode !== 'home' ? `#${state.mode}` : state.open ? `#frame-${state.sel}` : '';
   try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
 }
 
-// Open whatever the address names: a panel, a frame, the wall, or home.
+// Open whatever the address names: a panel or a frame. Anything else is the wall.
 function readHash() {
-  const hash = location.hash.slice(1);
-  const frame = /^frame-(\d+)$/.exec(hash);
-  if (frame && FRAMES[frame[1] - 1]) { setMode('home'); openCloseup(Number(frame[1])); return; }
-  if (hash === 'frames') { setMode('home'); setWall(true); return; }
-  if (!hash) setWall(false);
-  setMode(hash);
+  const id = linkedFrame();
+  if (id) { setMode('home'); openCloseup(id); return; }
+  closeCloseup();
+  setMode(location.hash.slice(1));
+}
+
+// The frame a link names (#frame-7), if it is one on the site.
+function linkedFrame() {
+  const m = /^#frame-(\d+)$/.exec(location.hash);
+  return m && FRAMES[m[1] - 1] && shown(FRAMES[m[1] - 1]) ? Number(m[1]) : null;
 }
 
 let opener; // what had focus when the closeup opened
@@ -297,7 +182,7 @@ function select(id, jump) {
   preload(id);
 }
 
-// The grease-pencil circle: one frame is marked everywhere it appears, on both strips and on the wall.
+// The frame you are on (or last opened) is marked on the strip and on the wall.
 function mark(id) {
   [frameButtons, tiles].forEach((list) => list.forEach((b, i) => b.classList.toggle('picked', i + 1 === id)));
 }
@@ -352,7 +237,7 @@ function wireViewer() {
   $('#viewer-close').addEventListener('click', closeCloseup);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (state.mode !== 'home') setMode('home'); else if (state.open) closeCloseup(); else setWall(false); }
+    if (e.key === 'Escape') { if (state.mode !== 'home') setMode('home'); else if (state.open) closeCloseup(); }
     if (!state.open || state.mode !== 'home' || e.target.closest('input, select, textarea')) return;
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
@@ -441,14 +326,14 @@ function wireModes() {
   print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
   $('#flip').addEventListener('click', flip);
 
-  // Frames in the menu opens the wall. The name in the header goes home.
-  $('#nav-frames').addEventListener('click', (e) => { e.preventDefault(); closeCloseup(); setMode('home'); setWall(true); });
+  // Frames in the menu goes to the top of the wall. The name in the header does too, and shows every frame again.
+  $('#nav-frames').addEventListener('click', (e) => { e.preventDefault(); closeCloseup(); setMode('home'); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#home').addEventListener('click', (e) => {
     e.preventDefault();
     closeCloseup();
     setMode('home');
     setFilter('All');
-    setWall(false);
+    scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   window.addEventListener('hashchange', readHash);
@@ -538,11 +423,9 @@ function wireBooking() {
   });
 }
 
-buildHero();
 buildGallery();
 buildSheet();
 buildStrip(row, frameButtons, select);
-heroStart();
 
 // Show how many frames each filter holds.
 document.querySelectorAll('.chip').forEach((c) => {
@@ -665,33 +548,46 @@ function setSound(on) {
 }
 
 // ---- Start screen and film leader ---------------------------------------
-// Tap to roll: a strip of film runs up the screen, fast and blurred, slows, and stops on one photo.
-// That photo then grows to fill the screen and becomes home.
+// Tap to roll: a strip of film runs up the screen, slows, and stops on one photo.
+// That photo then flies into the closeup, which opens around it; closing the closeup shows the wall.
 
 let rolling = false;
 let takes = 0; // how many times the leader has run this visit
-const nextTake = () => LEADER_TAKES[takes % LEADER_TAKES.length];
+const takeStop = () => LEADER_STOPS[takes++ % LEADER_STOPS.length];
 const ROLL_MS = 4600; // how long the film travels
 const leaderSrc = (id) => `images/mid/${pad(id)}.jpg`;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const px = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
 
-// The frames on the strip, in order, ending on the photo home is showing.
-function leaderRun() {
-  const last = filming() ? nextTake().stop : heroFirst();
+// The frames on the strip, in order, ending on the one it stops on.
+function leaderRun(last) {
   return LEADER.filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]) && id !== last).concat(last);
 }
 
-function rollLeader() {
+// Where a frame sits in the open closeup: fitted inside the photo area, centred.
+function landing(id) {
+  const box = viewer.getBoundingClientRect();
+  const f = FRAMES[id - 1];
+  const s = Math.min(box.width / f.w, box.height / f.h);
+  const w = f.w * s;
+  const h = f.h * s;
+  return { left: box.left + (box.width - w) / 2, top: box.top + (box.height - h) / 2, width: w, height: h };
+}
+
+// Wait until the closeup's own photo has loaded (or give up after three seconds), then go on.
+const whenShown = (fn, tries = 60) => (viewerImg.classList.contains('swap') && tries ? setTimeout(() => whenShown(fn, tries - 1), 50) : fn());
+
+function rollLeader(last) {
   if (rolling) return;
   rolling = true;
   const el = $('#loader');
   const film = $('#film');
   const big = $('#leader-img');
-  const run = leaderRun();
-  const take = nextTake();
-  takes++;
-  new Image().src = `images/full/${pad(run[run.length - 1])}.jpg`; // the frame it stops on, sharp by the time it grows
+  const run = leaderRun(last);
+  const still = `images/full/${pad(last)}.jpg`;
+  new Image().src = still; // sharp by the time the film stops
 
-  film.style.transform = film.style.filter = '';
+  film.style.transform = '';
   const stop = run.length - 1; // the frame it stops on
   const tail = run.slice(0, 2); // the film carries on below it
   film.replaceChildren(...run.concat(tail).map((id) => {
@@ -705,8 +601,14 @@ function rollLeader() {
     return cell;
   }));
   big.hidden = true;
+  big.style.cssText = '';
   root.classList.add('loading');
-  el.classList.remove('done', 'wait', 'settle', 'burn');
+  el.classList.remove('wait', 'settle');
+
+  // Behind the leader: back to the top of the wall with nothing open, so the closeup opens cleanly.
+  closeCloseup();
+  setMode('home');
+  scrollTo(0, 0);
 
   const cells = [...film.children];
   const pitch = cells[1].offsetTop - cells[0].offsetTop; // one frame plus the gap
@@ -722,42 +624,37 @@ function rollLeader() {
     if (t0 === undefined) t0 = now;
     const t = skip ? 1 : Math.min(1, (now - t0) / ROLL_MS);
     const y = dist * ease(t);
-    const speed = (4 * Math.pow(1 - t, 3) * dist) / ROLL_MS; // px per ms
     film.style.transform = `translate3d(0, ${-y}px, 0)`;
-    film.style.filter = speed > 0.7 ? `blur(${Math.min(4, speed * 0.9).toFixed(1)}px)` : 'none'; // motion blur while it is moving fast
     const passed = Math.round(y / pitch);
     if (passed !== at) { at = passed; if (t < 1 && !cut) tick(); } // one tick per frame through the gate
     if (t < 1) requestAnimationFrame(step); else settle();
   };
 
-  // The film has stopped: the frame in the gate grows to fill the screen, then the leader dissolves.
+  // The film has stopped: the closeup opens underneath, the frame in the gate flies to its place there, and the dark lifts.
   const settle = () => {
     el.onclick = null;
     hush();
     if (!cut) tick(true); else if (skip) cut(); // the recording ends on its own click
 
     const r = cells[stop].getBoundingClientRect();
-    big.src = `images/full/${pad(run[stop])}.jpg`;
-    big.style.objectPosition = FRAMES[run[stop] - 1].at || '';
-    Object.assign(big.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    big.src = still;
+    big.style.objectPosition = FRAMES[last - 1].at || '';
+    Object.assign(big.style, px(r));
     big.hidden = false;
+    root.classList.add('landing');
+    openCloseup(last);
+    opener = tiles[last - 1]; // closing it puts keyboard focus on that photo in the wall
     setTimeout(() => {
       el.classList.add('settle');
-      Object.assign(big.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
+      Object.assign(big.style, px(landing(last)));
     }, 350);
-    // With footage on home, the still burns through like a projector lamp catching, and the footage starts underneath from this take's shot.
-    const burns = filming();
-    if (burns) {
-      setTimeout(() => { restartFootage(take.at); el.classList.add('burn'); }, 1450);
-    } else {
-      setTimeout(() => el.classList.add('done'), 1300);
-    }
-    setTimeout(() => {
-      root.classList.remove('loading');
-      el.classList.remove('burn');
+    setTimeout(() => whenShown(() => {
+      root.classList.remove('loading', 'landing');
+      el.classList.remove('settle');
       film.replaceChildren();
+      big.hidden = true;
       rolling = false;
-    }, burns ? 2750 : 1900);
+    }), 1350);
     try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
   };
 
@@ -765,23 +662,55 @@ function rollLeader() {
   requestAnimationFrame(step);
 }
 
-// The start screen: fetch the strip's frames while it waits, so they are sharp from the first one.
-function startScreen() {
-  leaderRun().forEach((id) => { new Image().src = leaderSrc(id); });
-  loadReel();
-  const go = (withSound) => { setSound(withSound); rollLeader(); };
-  $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
-  $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); });
-  $('#roll-go').focus({ preventScroll: true });
+// Start screen, with a mouse: moving it leaves a trail of photos that pop up under the pointer and fade.
+const TRAIL_GAP = 80; // how far the pointer travels before the next photo drops
+function imageTrail(box) {
+  if (reduced() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
+  const ids = LEADER.filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]));
+  const layer = document.createElement('div');
+  layer.className = 'trail';
+  layer.setAttribute('aria-hidden', 'true');
+  box.prepend(layer);
+  let k = 0;
+  let last = null;
+  const drop = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < TRAIL_GAP) return;
+    last = { x: e.clientX, y: e.clientY };
+    const f = FRAMES[ids[k] - 1];
+    const img = new Image();
+    img.className = 'ph';
+    img.alt = '';
+    img.src = leaderSrc(ids[k]);
+    img.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${f.w >= f.h ? 240 : 160}px;aspect-ratio:${f.w} / ${f.h}`;
+    img.addEventListener('animationend', () => img.remove());
+    layer.append(img);
+    k = (k + 1) % ids.length;
+  };
+  box.addEventListener('pointermove', drop);
+  return () => { box.removeEventListener('pointermove', drop); layer.remove(); };
 }
 
-// "Roll" on home plays the leader again, with sound.
+// The start screen: fetch the strip's frames while it waits, so they are sharp from the first one.
+// A link to one frame (#frame-7) rolls to that frame.
+function startScreen() {
+  const first = linkedFrame() || takeStop();
+  leaderRun(first).forEach((id) => { new Image().src = leaderSrc(id); });
+  loadReel();
+  const stopTrail = imageTrail($('#start'));
+  const go = (withSound) => { stopTrail(); setSound(withSound); rollLeader(first); };
+  $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
+  $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); });
+}
+
+// "Roll" in the footer plays the leader again, with sound, and stops on the next frame in LEADER_STOPS.
 $('#reroll').addEventListener('mouseenter', loadReel, { once: true });
 $('#reroll').addEventListener('click', () => {
+  const id = takeStop();
+  if (reduced()) { openCloseup(id); return; }
   loadReel();
   setSound(true);
-  scrollTo(0, 0); // the button sits in the footer; the roll ends on the top of home
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) rollLeader();
+  rollLeader(id);
 });
 
 if (root.classList.contains('loading')) startScreen();
