@@ -561,9 +561,10 @@ input.field:focus-visible { outline: 0; }
   /* Book now fills its block; open, the header's still reads Close × */
   .top { gap: 8px; }
   .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
-  .viewer-photo { margin: calc(var(--top) + 8px) 0 0; } /* edge to edge, 8px under the header's height, as the frames are on home */
-  /* The photo sits in the middle of its space; the arrows sit at the foot, above the film. */
-  .viewer-bar { min-height: 48px; padding: 0 0 0 var(--pad); } /* the arrows, on the right; the frame's number is on the film below */
+  .viewer-photo { margin: calc(var(--top) + 8px) 0 8px; } /* edge to edge, 8px under the header's height and 8px above the film, as the frames are on home */
+  /* No arrows: a swipe on the photo or a tap on the film changes frame, and the photo gets their row. The frame's number is on the film. */
+  .viewer-bar { padding: 0; }
+  .viewer-ctrl { display: none; }
   .start .start-roll { width: calc(100% - 48px); }
   .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
   .ask { padding: 14px 16px 2px; }
