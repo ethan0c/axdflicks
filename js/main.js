@@ -35,6 +35,9 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 // sel: the frame last opened. mode: 'about', 'book' or 'home' for neither. open: a closeup is showing.
 const state = { sel: 3, mode: 'home', open: false };
 const root = document.documentElement;
+// Focus rings show only after Tab: arrow keys, Escape and clicks never leave a red square behind (see :focus-visible in style.css).
+addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('tabbing'); });
+addEventListener('pointerdown', () => root.classList.remove('tabbing'));
 const gallery = $('#gallery');
 const closeup = $('#viewer');
 const viewer = $('.viewer-photo');

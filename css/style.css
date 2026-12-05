@@ -85,7 +85,10 @@ button, input { text-transform: inherit; letter-spacing: inherit; font-weight: i
 .text, .said, input.field { font-weight: var(--w-text); }
 a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* taps answer at once: no wait to see if it is a double-tap zoom */
 .x { color: var(--a); }
-:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+/* Focus rings only for people moving round with Tab (main.js adds .tabbing on Tab, takes it off at the next click or tap).
+   The site moves focus itself (to the × when a photo opens, to the About card), and browsers would ring it at the next arrow key or Escape. */
+:focus-visible { outline: 0; }
+.tabbing :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
 /* Header, pinned flat to the top like the edge of a film: the name's red label flush to the left corner,
