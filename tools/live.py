@@ -24,7 +24,7 @@ DOMAIN = "axdflicks.com"
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "status"
     if arg == "on":
-        CNAME.write_text(DOMAIN + "\n")
+        CNAME.write_bytes((DOMAIN + "\n").encode("utf-8"))
     elif arg == "off":
         CNAME.unlink(missing_ok=True)
     elif arg != "status":

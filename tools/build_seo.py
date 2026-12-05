@@ -35,7 +35,7 @@ ORDER = ["Portraits", "Street", "Editorial", "Events"]
 
 
 def frames():
-    text = (ROOT / "js" / "frames.js").read_text()
+    text = (ROOT / "js" / "frames.js").read_text(encoding="utf-8")
     rows = re.findall(r"^\s*\{ cat: '([^']*)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
     return [{"id": i + 1, "cat": c, "w": int(w), "h": int(h), "alt": a} for i, (c, w, h, a) in enumerate(rows)]
 
@@ -130,11 +130,11 @@ def point_at_address():
     other = PAGES_BASE if LIVE else LIVE_BASE
     for name in ("index.html", "robots.txt"):
         f = ROOT / name
-        f.write_text(f.read_text().replace(other, BASE))
+        f.write_bytes((f.read_text(encoding="utf-8").replace(other, BASE)).encode("utf-8"))
     # 404.html can be served from any depth, so its links start at the site's root: / on the domain, /axdflicks/ on Pages.
     root = "/" + BASE.split("/", 3)[3]
     f = ROOT / "404.html"
-    f.write_text(re.sub(r'((?:href|src)=")/(?:axdflicks/)?', lambda m: m.group(1) + root, f.read_text()))
+    f.write_bytes((re.sub(r'((?:href|src)=")/(?:axdflicks/)?', lambda m: m.group(1) + root, f.read_text(encoding="utf-8"))).encode("utf-8"))
 
 
 def main():
@@ -142,18 +142,18 @@ def main():
     if not photos:
         raise SystemExit("No photos found in js/frames.js.")
     today = datetime.date.today().isoformat()
-    (ROOT / "sitemap.xml").write_text(sitemap(photos, today))
-    (ROOT / "llms.txt").write_text(llms(photos))
+    (ROOT / "sitemap.xml").write_bytes((sitemap(photos, today)).encode("utf-8"))
+    (ROOT / "llms.txt").write_bytes((llms(photos)).encode("utf-8"))
 
     page = ROOT / "index.html"
-    html = page.read_text()
+    html = page.read_text(encoding="utf-8")
     start, end = "<!-- ld+json: written by tools/build_seo.py -->", "<!-- /ld+json -->"
     block = f'{start}\n<script type="application/ld+json">\n{structured(photos)}\n</script>\n{end}'
     if start in html:
         html = re.sub(re.escape(start) + r".*?" + re.escape(end), lambda m: block, html, flags=re.S)
     else:
         html = html.replace("</head>", block + "\n</head>", 1)
-    page.write_text(html)
+    page.write_bytes((html).encode("utf-8"))
     point_at_address()
     print(f"Pointing at {BASE} ({'live on the domain' if LIVE else 'GitHub Pages; the domain is not connected yet'}).")
     print(f"sitemap.xml, llms.txt and the structured data in index.html now cover {len(photos)} photos.")

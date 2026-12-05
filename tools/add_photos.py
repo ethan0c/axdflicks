@@ -9,11 +9,14 @@
 Each photo is resized into images/full, images/mid and images/thumb, given the next frame
 number, and appended to js/frames.js. Originals are moved to images/inbox/done.
 Edit the `alt` text in js/frames.js afterwards to describe each photo, then run tools/build_seo.py again.
-macOS only (uses the built-in `sips` tool).
+
+macOS uses the built-in `sips` tool. Windows and Linux use Pillow (`pip install pillow`);
+for iPhone HEIC photos there, also `pip install pillow-heif`.
 """
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,20 +28,82 @@ FRAMES = ROOT / "js" / "frames.js"
 CATS = {"portraits": "Portraits", "editorial": "Editorial", "street": "Street", "events": "Events"}
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".webp"}
 
+# (folder, JPEG quality, how to size it). "edge" = longest side, "height" = exact height.
+# full must stay at 2048: js/main.js tells the browser the full file is 2048 wide.
+SIZES = [(FULL, 86, "edge", 2048), (MID, 72, "edge", 1280), (THUMB, 80, "height", 400)]
+
+USE_SIPS = sys.platform == "darwin" and shutil.which("sips") is not None
+
+
+# ---- macOS: sips ---------------------------------------------------------
 
 def sips(*args):
     subprocess.run(["sips", *args], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def size(path):
-    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
+def make_sizes_sips(src, name):
+    for folder, quality, mode, px in SIZES:
+        how = ["-Z", str(px)] if mode == "edge" else ["--resampleHeight", str(px)]
+        sips("-s", "format", "jpeg", "-s", "formatOptions", str(quality), *how, str(src), "--out", str(folder / name))
+    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(FULL / name)],
                          check=True, capture_output=True, text=True).stdout
     w, h = (int(x) for x in re.findall(r"pixel(?:Width|Height): (\d+)", out))
     return w, h
 
 
+# ---- Windows / Linux: Pillow ---------------------------------------------
+
+def load_pillow():
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        sys.exit("Pillow is needed to resize photos here. Install it with:  pip install pillow")
+    try:
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except ImportError:
+        pass  # HEIC files get a clear message below instead
+    return Image, ImageOps
+
+
+def make_sizes_pillow(src, name):
+    Image, ImageOps = load_pillow()
+    try:
+        img = Image.open(src)
+    except Exception:
+        if src.suffix.lower() == ".heic":
+            sys.exit(f"Can't open {src.name}: HEIC needs one more install:  pip install pillow-heif")
+        raise
+    icc = img.info.get("icc_profile")  # keep the colour profile so colours match the original
+    img = ImageOps.exif_transpose(img)  # stand phone photos upright, as sips does
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        img = img.convert("RGBA")
+        flat = Image.new("RGB", img.size, "white")
+        flat.paste(img, mask=img.split()[-1])
+        img = flat
+    elif img.mode != "RGB":
+        img = img.convert("RGB")
+
+    w0, h0 = img.size
+    result = None
+    for folder, quality, mode, px in SIZES:
+        if mode == "edge":
+            scale = px / max(w0, h0)
+        else:
+            scale = px / h0
+        size = (max(1, round(w0 * scale)), max(1, round(h0 * scale)))
+        out = img.resize(size, Image.LANCZOS)
+        out.save(folder / name, "JPEG", quality=quality, optimize=True, progressive=True, icc_profile=icc)
+        if folder == FULL:
+            result = size
+    return result
+
+
+# ---- Main ----------------------------------------------------------------
+
 def main():
-    text = FRAMES.read_text()
+    make_sizes = make_sizes_sips if USE_SIPS else make_sizes_pillow
+    text = FRAMES.read_text(encoding="utf-8")
     count = len(re.findall(r"^\s*\{ cat:", text, flags=re.M))
     new_lines = []
 
@@ -49,10 +114,7 @@ def main():
         for src in sorted(p for p in src_dir.iterdir() if p.suffix.lower() in EXTS):
             count += 1
             name = f"{count:02d}.jpg"
-            sips("-s", "format", "jpeg", "-s", "formatOptions", "86", "-Z", "2400", str(src), "--out", str(FULL / name))
-            sips("-s", "format", "jpeg", "-s", "formatOptions", "72", "-Z", "1280", str(src), "--out", str(MID / name))
-            sips("-s", "format", "jpeg", "-s", "formatOptions", "80", "--resampleHeight", "400", str(src), "--out", str(THUMB / name))
-            w, h = size(FULL / name)
+            w, h = make_sizes(src, name)
             new_lines.append(f"  {{ cat: '{cat}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
             done = INBOX / "done" / folder
             done.mkdir(parents=True, exist_ok=True)
@@ -63,10 +125,11 @@ def main():
         print("Nothing to add. Put photos in images/inbox/portraits, editorial, street or events.")
         return
     end = text.rindex("];")
-    FRAMES.write_text(text[:end] + "\n".join(new_lines) + "\n" + text[end:])
+    FRAMES.write_bytes((text[:end] + "\n".join(new_lines) + "\n" + text[end:]).encode("utf-8"))
     print(f"{len(new_lines)} photo(s) added. Total frames: {count}.")
-    subprocess.run(["python3", str(ROOT / "tools" / "build_seo.py")], check=True)  # sitemap, llms.txt, structured data
-    subprocess.run(["python3", str(ROOT / "tools" / "stamp.py")], check=True)  # so browsers fetch the new js/frames.js
+    # sys.executable = whichever Python is running this, so it works whether that's called python3, python or py
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_seo.py")], check=True)  # sitemap, llms.txt, structured data
+    subprocess.run([sys.executable, str(ROOT / "tools" / "stamp.py")], check=True)  # so browsers fetch the new js/frames.js
 
 
 if __name__ == "__main__":
