@@ -1,12 +1,12 @@
 # Connect axdflicks.com
 
-This site uses GitHub Pages from `ethan0c/axdflicks`. The repository already contains a `CNAME` file for `axdflicks.com`. The previous setup notes say the domain is registered at Namecheap and its DNS is managed in Cloudflare; check where the domain's nameservers point before editing records.
+This site uses GitHub Pages from `ethan0c/axdflicks`. The repository already contains a `CNAME` file for `axdflicks.com`. Earlier project notes list Namecheap as the registrar and Cloudflare as the DNS host. Check the domain's nameservers before editing records; if another DNS host is authoritative, make the same changes there.
 
 ## 1. Set up GitHub Pages
 
-1. In the repository, open **Settings → Pages**. Set **Build and deployment** to **Deploy from a branch**, with `main` and `/ (root)`.
-2. Under **Custom domain**, enter `axdflicks.com` and save it if it is not already shown. Set the custom domain on GitHub before changing DNS.
-3. To protect the domain, open your GitHub **profile Settings → Pages → Add a domain**. Enter `axdflicks.com`, add the TXT record GitHub provides to Cloudflare, and finish verification. Keep that TXT record in place.
+1. To protect the domain, open your GitHub **profile Settings → Pages → Add a domain**. Enter `axdflicks.com`, add the TXT record GitHub provides to the DNS host, and finish verification. Keep that TXT record in place.
+2. In the repository, open **Settings → Pages**. Set **Build and deployment** to **Deploy from a branch**, with `main` and `/ (root)`.
+3. Under **Custom domain**, enter `axdflicks.com` and save it if it is not already shown. Set the custom domain on GitHub before changing the site's DNS records.
 
 GitHub documents both [custom domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [domain verification](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages).
 
