@@ -6,16 +6,20 @@
 The strip is a piece of patterned paper pasted just inside the card's edge, zine and collage style:
 a faint red halftone screen, a bold black zigzag, a small black zigzag, and a row of red ticks along the outer edge.
 Each side gets its own tile, turned so the ticks always face out. Darkroom gets its own inks.
+It also draws --grain, the faint speckle and fibre of the card's paper.
 Change the colours or the drawing here, run it, then run tools/stamp.py.
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 24, 20  # one tile, drawn running along the top edge (ticks at the top)
+G = 180  # one tile of the card's paper grain
 
 THEMES = {
-    ":root": {"paper": "#ffffff", "ink": "#141414", "accent": "#c3271b", "dots": "#c3271b", "dots_alpha": ".28"},
-    ".safe": {"paper": "#0d0403", "ink": "#ff5a45", "accent": "#ffb4a6", "dots": "#ff5a45", "dots_alpha": ".22"},
+    ":root": {"paper": "#ffffff", "ink": "#141414", "accent": "#c3271b", "dots": "#c3271b", "dots_alpha": ".28",
+              "grain": "#3a2a1a", "grain_alpha": ".09"},
+    ".safe": {"paper": "#0d0403", "ink": "#ff5a45", "accent": "#ffb4a6", "dots": "#ff5a45", "dots_alpha": ".22",
+              "grain": "#ff8a70", "grain_alpha": ".04"},
 }
 
 # Which way each side's tile is turned, so the outer edge of the tile (where the ticks are) faces out of the card.
@@ -46,12 +50,29 @@ def tile(c, side):
     return 'url("data:image/svg+xml,' + svg.replace("#", "%23").replace("<", "%3C").replace(">", "%3E") + '")'
 
 
+def hexrgb(h):
+    return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+def grain(c):
+    """The card's paper: fine speckle and a hint of fibre, in one tile that repeats without a seam."""
+    r, g, b = hexrgb(c["grain"])
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{G}' height='{G}'>"
+           "<filter id='g' x='0' y='0' width='1' height='1'>"
+           "<feTurbulence type='fractalNoise' baseFrequency='.85 .55' numOctaves='3' seed='7' stitchTiles='stitch'/>"
+           # keep only the darker flecks of the noise, as specks of colour; the rest is clear
+           f"<feColorMatrix values='0 0 0 0 {r:.3f} 0 0 0 0 {g:.3f} 0 0 0 0 {b:.3f} -3 0 0 0 1.75'/></filter>"
+           f"<rect width='{G}' height='{G}' filter='url(#g)' opacity='{c['grain_alpha']}'/></svg>")
+    return 'url("data:image/svg+xml,' + svg.replace("#", "%23").replace("<", "%3C").replace(">", "%3E") + '")'
+
+
 def main():
     out = ["/* The About card's motif strip, one tile per side. Written by tools/motif.py: change it there, not here. */"]
     for selector, colours in THEMES.items():
         out.append(f"{selector} {{")
         for side in SIDES:
             out.append(f"  --motif-{side}: {tile(colours, side)};")
+        out.append(f"  --grain: {grain(colours)};")
         out.append("}")
     (ROOT / "css" / "motif.css").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("css/motif.css written.")

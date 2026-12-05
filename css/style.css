@@ -333,7 +333,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   justify-content: flex-end;
   gap: clamp(10px, 2.6cqh, 18px);
   padding: 0;
-  background: var(--paper); /* no border: the back of the print is a warmer paper than the white wall */
+  background: var(--grain) 0 0 / 180px 180px, var(--paper); /* no border: the back of the print is a warmer paper than the white wall, with a faint grain (css/motif.css) */
   color: var(--i);
   cursor: pointer;
   pointer-events: none;
