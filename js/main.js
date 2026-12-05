@@ -35,11 +35,11 @@ function buildGallery() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tile';
-    btn.style.setProperty('--ar', f.w / f.h); // the photo's own shape; its row keeps it
     btn.setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
     btn.innerHTML = '<span class="shot"><img class="ph" alt="" decoding="async"></span>';
 
     const img = btn.querySelector('img');
+    if (f.at) img.style.objectPosition = f.at;
     if (ORDER.indexOf(id) < 3) img.fetchPriority = 'high'; // the first row comes first
     else if (ORDER.indexOf(id) > 5) img.loading = 'lazy';
     img.addEventListener('load', () => img.classList.add('in'));
@@ -80,6 +80,9 @@ function layRows() {
   gallery.replaceChildren(...rows.map((ids) => {
     const row = document.createElement('div');
     row.className = 'row';
+    // Tall photos are cut to 4:5 on the wall, so the closeup is always the bigger, whole picture.
+    // Alone in a row on a phone, a photo is already as wide as the screen, so it keeps its own shape.
+    ids.forEach((id) => { const f = FRAMES[id - 1]; tiles[id - 1].style.setProperty('--ar', ids.length > 1 ? Math.max(f.w / f.h, 0.8) : f.w / f.h); });
     row.append(...ids.map((id) => tiles[id - 1]));
     return row;
   }));
@@ -204,7 +207,13 @@ function select(id, dir = 0, jump = false) {
 
   $('#viewer-info').textContent = `${id}A`;
   frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
-  frameButtons[id - 1].scrollIntoView({ inline: 'center', block: 'nearest', behavior: jump || calm ? 'auto' : 'smooth' });
+  // Bring the frame to the middle of the strip, which runs across the foot on phones and down the side on big screens.
+  const fr = frameButtons[id - 1];
+  strip.scrollTo({
+    left: fr.offsetLeft - (strip.clientWidth - fr.offsetWidth) / 2,
+    top: fr.offsetTop - (strip.clientHeight - fr.offsetHeight) / 2,
+    behavior: jump || calm ? 'auto' : 'smooth',
+  });
   syncHash();
   [next(id, 1), next(id, -1)].forEach((n) => { new Image().src = src('full', n); }); // so stepping feels instant
 }
@@ -227,8 +236,8 @@ function wireViewer() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (state.mode !== 'home') setMode('home'); else if (state.open) closeCloseup(); }
     if (!state.open || state.mode !== 'home' || e.target.closest('input, select, textarea')) return;
-    if (e.key === 'ArrowLeft') step(-1);
-    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
   });
 
   // Swipe on touch screens.

@@ -44,6 +44,7 @@
   --hold: #1d0605;
   --veil: rgba(20, 4, 3, .96);
   --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%23140403'/%3E%3C/svg%3E");
+  --perf-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 279 475' preserveAspectRatio='none'%3E%3Crect y='138.5' width='279' height='198' fill='%23140403'/%3E%3C/svg%3E");
 }
 .safe .ph { filter: url(#safelight); }
 
@@ -118,10 +119,12 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; background: var(--a); color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
 /* The two corners of the header are a pair: the name's red label on the left, Book now's black bar on the right, the same size,
    and on hover each fills with the other's colour, wiping in from its own outside edge like film advancing. */
-.top .wm, .nav .bar { width: var(--corner); justify-content: center; transition: background-size .25s var(--wipe); }
-.top .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); }
-.nav .bar { background: linear-gradient(var(--a), var(--a)) right / 0% 100% no-repeat var(--i); }
-.top .wm:hover, .nav .bar:hover { background-size: 100% 100%; }
+.top .wm, .nav .bar { width: var(--corner); justify-content: center; }
+.top .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); transition: background-size .25s var(--wipe); }
+/* Every block button (Book now, Tap to roll, the two Sends) has the same hover: it fills with red, wiping in from its right edge.
+   The name's label is already red, so it fills with black from the left instead. */
+.bar, .send, .start-roll { background-image: linear-gradient(var(--a), var(--a)); background-position: right; background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .25s var(--wipe), color .2s var(--wipe); }
+.nav .bar { background-color: var(--i); }
 .wm:focus-visible, .bar:focus-visible { outline-color: var(--page); outline-offset: -5px; }
 .safe .stamp { filter: invert(1); }
 
@@ -130,12 +133,11 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
 /* Roll plays the film leader again, from wherever you are; it sits with the sections so people find it */
 .nav .mid button { padding: 0; border: 0; background: none; color: var(--m); font: inherit; cursor: pointer; transition: color .1s; }
-.nav .mid button:hover { color: var(--i); }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
-.nav a:hover, .nav a.on { color: var(--i); }
+.nav a.on { color: var(--i); }
 .nav .bar { gap: 10px; padding: 0; color: var(--page); }
 .nav .bar b { font-weight: inherit; }
-.nav .bar:hover, .nav .bar.on { color: var(--page); }
+.nav .bar.on { color: var(--page); }
 .nav .bar.on span { font-size: 20px; line-height: 0; } /* open, it reads Close × */
 .bar:active, .start-roll:active { transform: translateY(1px); } /* a press you can feel */
 
@@ -174,7 +176,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* With a mouse: the photo under the pointer gets a red line round it and stays exactly where it is,
    and its frame number rides beside the pointer on a small red label. Nothing else on the wall changes. */
 .shot::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--a); opacity: 0; transition: opacity .08s; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) { .tile:hover .shot::after { opacity: 1; } }
 .tag {
   position: fixed;
   top: 0;
@@ -197,9 +198,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .tag.on { opacity: 1; clip-path: inset(0); }
 
 .dark { min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; } /* the Darkroom switch on the About card */
-.dark:hover { color: var(--a); }
 
-/* ---- Closeup: one frame, and the roll it came from ---- */
+/* ---- Closeup: one frame, as big as the screen allows, and the roll it came from ----
+   On phones and upright screens the film runs across the foot; on wide screens it runs down the right edge, so the photo gets the full height. */
 
 .closeup, .panel { position: fixed; inset: 0; }
 .closeup { z-index: 20; display: flex; flex-direction: column; background: var(--page); opacity: 0; transition: opacity .15s; }
@@ -220,7 +221,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   cursor: pointer;
   transition: transform .2s var(--ease);
 }
-.close:hover { transform: rotate(90deg); }
 .viewer-photo { position: relative; flex: 1; min-height: 0; margin: 56px var(--pad) 0; touch-action: pan-y; }
 .viewer-photo img {
   position: absolute;
@@ -250,8 +250,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   cursor: pointer;
   transition: transform .12s;
 }
-.arrow:hover { transform: translateX(3px); }
-#prev:hover { transform: translateX(-3px); }
 
 /* Film strip under the closeup: frames 3:2, a row of sprocket holes above and below, the frame number under the bottom holes.
    The holes are painted on the scrolling row (background-attachment: local), so they travel with the frames. */
@@ -283,8 +281,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .fr .gate { position: relative; display: block; width: calc(var(--fr-h) * 1.5); height: var(--fr-h); overflow: hidden; outline: 2px solid transparent; outline-offset: 0; transition: outline-color .08s; } /* every frame the same 3:2 */
 .fr .gate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fr .code { display: block; padding: 14px 0 8px; letter-spacing: .14em; opacity: 0; transition: opacity .08s; } /* only the frame you're on, or point at, shows its number */
-.fr:hover .code, .fr.picked .code, .fr.leader .code { opacity: 1; }
-.fr:hover .gate { outline-color: rgba(255, 255, 255, .5); }
+.fr.picked .code, .fr.leader .code { opacity: 1; }
 .fr.leader { color: var(--on-film); }
 .fr.leader .gate { border: 1px solid rgba(255, 255, 255, .3); } /* the blank leader at the head of the roll, with the mark on it */
 .fr.leader .gate img { inset: 18%; width: auto; height: auto; margin: auto; object-fit: contain; filter: invert(1); } /* white lines on the film */
@@ -292,6 +289,29 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* The frame you are on: a thin white frame round it, and its code in white */
 .fr.picked .gate { outline-color: #fff; }
 .fr.picked .code { color: #fff; }
+
+/* Wide screens: the photo takes the whole height, and the film runs down the right edge with the × above it and the arrows below.
+   The sprocket holes run down both sides, as on the film leader. */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .closeup { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+  .closeup::before { content: ''; grid-area: 1 / 2 / 4 / 3; background: var(--film); } /* the black column the film runs in */
+  .viewer-photo { grid-area: 1 / 1 / 4 / 2; margin: var(--pad); }
+  .close { position: static; grid-area: 1 / 2; justify-self: center; height: 56px; }
+  .strip { --fr-h: 64px; grid-area: 2 / 2; display: flex; flex-direction: column; min-height: 0; } /* 96px frames + 52px of edge: as wide as the header's corners */
+  .strip-row {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 26px;
+    overflow: hidden auto;
+    background:
+      var(--perf-v) left 7px top 0 / 9px 15px repeat-y local,
+      var(--perf-v) right 7px top 0 / 9px 15px repeat-y local;
+  }
+  .fr .code { padding: 8px 0 12px; }
+  .viewer-bar { grid-area: 3 / 2; justify-content: center; padding: 0; }
+  .arrow { color: #fff; }
+}
 
 /* ---- About: the photo nearest the middle of the screen turns over, and the story is on its back. ----
    The turn is two halves: the photo swings edge-on, then the back swings in from edge-on. Turning back runs the same in reverse. */
@@ -337,7 +357,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .roll-call dt { color: var(--m); font-size: var(--fs-s); letter-spacing: .14em; }
 .roll-call dd { margin: 0; text-align: right; }
 .roll-call a { display: inline-block; margin: -12px 0; padding: 12px 0; }
-.roll-call a:hover { color: var(--a); }
 
 /* ---- Book: the wall dims and a black strip rises at the foot of the screen ---- */
 
@@ -387,17 +406,12 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   padding: 0 calc(var(--pad) + 8px) 0 22px;
   border: 0;
   border-left: 1px solid color-mix(in srgb, var(--page) 35%, transparent);
-  background: none;
+  background-color: transparent;
   color: var(--page);
   font: inherit;
   cursor: pointer;
-  transition: background .1s;
 }
-.send:hover { background: color-mix(in srgb, var(--page) 14%, transparent); }
-.send.main { border: 0; background: var(--page); color: var(--i); }
-.send.main:hover { background: color-mix(in srgb, var(--page) 86%, var(--i)); }
-.send span { transition: transform .15s var(--ease); }
-.send:hover span { transform: translateX(4px); }
+.send.main { border: 0; background-color: var(--page); color: var(--i); }
 .send:active { transform: translateY(1px); }
 .send:focus-visible { outline-color: var(--ring); outline-offset: -5px; }
 
@@ -470,15 +484,27 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   width: min(560px, 72vw);
   height: 56px;
   padding: 0 calc(var(--pad) + 4px) 0 20px;
-  background: var(--i);
+  background-color: var(--i);
   color: var(--page);
   text-align: left;
 }
-.start-roll span { transition: transform .2s; }
-.start-roll:hover span { transform: translateX(4px); }
 .start-roll:focus-visible { outline-color: var(--page); outline-offset: -6px; }
 .start .start-mute { right: calc(var(--pad) + 4px); bottom: 12px; color: var(--m); }
-.start-mute:hover { color: var(--i); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- Hover: only where there is a mouse to hover with. On phones and tablets a tap would leave these stuck on. ---- */
+@media (hover: hover) {
+  .top .wm:hover, .bar:hover, .send:hover, .start-roll:hover { background-size: 100% 100%; color: var(--page); }
+  .nav a:hover, .nav .mid button:hover { color: var(--i); }
+  .nav .bar:hover { color: var(--page); }
+  .tile:hover .shot::after { opacity: 1; }
+  .dark:hover, .roll-call a:hover { color: var(--a); }
+  .close:hover { transform: rotate(90deg); }
+  #next:hover { transform: translateX(3px); }
+  #prev:hover { transform: translateX(-3px); }
+  .fr:hover .code { opacity: 1; }
+  .fr:hover .gate { outline-color: rgba(255, 255, 255, .5); }
+  .start-mute:hover { color: var(--i); text-decoration: underline; text-underline-offset: 4px; }
+}
 
 @media (max-width: 640px) {
   :root { --pad: 8px; }
@@ -489,8 +515,9 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   :root { --corner: 114px; }
   .nav .bar:not(.on) span { display: none; } /* Book now fills its block; open, it still reads Close × */
   .top { gap: 8px; }
-  .strip { --fr-h: 60px; }
-  .viewer-photo { margin-top: 52px; }
+  .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
+  .viewer-photo { margin: 52px 0 0; } /* edge to edge */
+  .viewer-bar { display: none; } /* swipe, or tap either half of the photo */
   .start .start-roll { width: calc(100% - 48px); }
   .drawer { grid-template-columns: 1fr; gap: 0; padding: 22px 16px 0; }
   .sends { margin: 8px -16px 0; }

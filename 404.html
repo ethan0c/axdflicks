@@ -20,19 +20,16 @@
 
   /* Header, as on the site: the name in the left corner, the sections in the middle, Book now in the right corner, both corners the same width */
   .top { position: relative; display: flex; justify-content: space-between; height: var(--top); }
-  .wm, .top .bar { width: var(--corner); justify-content: center; transition: background-size .25s cubic-bezier(.7, 0, .2, 1); }
+  .wm, .top .bar { width: var(--corner); justify-content: center; }
+  .wm, .bar { transition: background-size .25s cubic-bezier(.7, 0, .2, 1); }
   .wm { display: flex; align-items: center; background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); color: var(--page); font: 400 18px/1 'Krona One', sans-serif; letter-spacing: 0; text-transform: none; }
-  .top .bar { background: linear-gradient(var(--a), var(--a)) right / 0% 100% no-repeat var(--i); }
-  .wm:hover, .top .bar:hover { background-size: 100% 100%; }
+  .bar { background: linear-gradient(var(--a), var(--a)) right / 0% 100% no-repeat var(--i); } /* black bars fill with red from the right on hover, as on the site */
   .right { display: flex; gap: 26px; }
   .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
   .mid a, .ig, .bar { display: flex; align-items: center; }
   .mid a, .ig { color: var(--m); transition: color .1s; }
-  .mid a:hover, .ig:hover { color: var(--i); }
-  .bar { justify-content: space-between; gap: 14px; padding: 0 20px 0 22px; background: var(--i); color: var(--page); }
+  .bar { justify-content: space-between; gap: 14px; padding: 0 20px 0 22px; background-color: var(--i); color: var(--page); }
   .top .bar { gap: 10px; padding: 0; }
-  .bar span { transition: transform .15s; }
-  .bar:hover span { transform: translateX(4px); }
   .wm:focus-visible, .bar:focus-visible { outline-color: var(--page); outline-offset: -5px; }
 
   /* The roll, edge to edge: real frames either side, and a blank one with a red × where this page should have been */
@@ -61,6 +58,12 @@
     .gate { width: 120px; height: 80px; }
     .fr.lost .gate { font-size: 64px; }
     .back { width: 100%; margin-bottom: 0; }
+  }
+  @media (max-width: 480px) { .mid a:first-child { display: none; } } /* as on the site: the name already goes back to the frames */
+  @media (max-width: 350px) { :root { --corner: 100px; } }
+  @media (hover: hover) {
+    .wm:hover, .bar:hover { background-size: 100% 100%; }
+    .mid a:hover, .ig:hover { color: var(--i); }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
