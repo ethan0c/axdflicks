@@ -120,9 +120,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* Frames and About sit dead centre in the header, between the name in one corner and Book in the other */
 .nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
 /* Roll plays the film leader again, from wherever you are; it sits with the sections so people find it */
-/* Roll gets a small red play mark and full black, so it reads as something to press and not a section */
+/* Roll gets a small red play mark, so it reads as something to press. It stays grey like the sections: black means the one you're in. */
 .play { display: inline-block; margin-right: 6px; color: var(--a); font-size: 9px; vertical-align: 1px; transition: transform .15s var(--ease); }
-.nav .mid #reroll { color: var(--i); }
 .nav .mid button { padding: 0; border: 0; background: none; color: var(--m); font: inherit; cursor: pointer; transition: color .1s; }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a.on { color: var(--i); }
