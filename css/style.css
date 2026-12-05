@@ -340,10 +340,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   transform: perspective(1400px) rotateY(-90deg);
   transition: transform .2s cubic-bezier(.6, 0, .8, .4);
 }
-/* A strip of patterned paper pasted just inside the card's straight edge, over the photo and the paper alike, collage style:
+/* A strip of patterned paper pasted along the card's straight edge, collage style:
    white paper with a faint red halftone, a bold black zigzag, a small zigzag, and red ticks along the outer edge (tools/motif.py).
-   ::after runs it along the top and bottom, ::before down the sides, stopping at the top and bottom strips. */
-.back { --band: 20px; --band-in: 6px; }
+   ::before runs down the sides, full height; ::after along the top and bottom, taped over the ends of the sides. */
+.back { --band: 20px; --band-in: 0px; } /* flush with the card's edge */
 .back::before, .back::after {
   content: '';
   position: absolute;
@@ -354,19 +354,17 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   inset: var(--band-in);
   z-index: 2;
   background: var(--motif-l) top left / var(--band) 24px repeat-y, var(--motif-r) top right / var(--band) 24px repeat-y;
-  transform: rotate(.2deg); /* pasted by hand: never quite square */
 }
-.back::after { /* then the top and bottom strips, stuck down over the ends of the sides like tape, a little longer and casting a soft shadow */
-  inset: var(--band-in) calc(var(--band-in) - 3px);
+.back::after { /* then the top and bottom strips, stuck down over the ends of the sides like tape, casting a soft shadow */
+  inset: var(--band-in);
   z-index: 3;
   background: var(--motif-t) top left / 24px var(--band) repeat-x, var(--motif-b) bottom left / 24px var(--band) repeat-x; /* css/motif.css, from tools/motif.py */
   filter: drop-shadow(0 1px 1.2px rgb(0 0 0 / .35));
-  transform: rotate(-.25deg);
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
-.back .us { position: relative; flex: 1 1 0; min-height: 0; clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 7px), 96.8% calc(100% - 7px), 94.4% calc(100% - 1px), 92.5% calc(100% - 4px), 90.0% calc(100% - 1px), 87.0% calc(100% - 2px), 84.6% calc(100% - 3px), 82.8% 100%, 80.2% calc(100% - 9px), 76.8% calc(100% - 1px), 74.1% calc(100% - 1px), 72.4% calc(100% - 4px), 70.7% 100%, 68.8% calc(100% - 5px), 66.1% calc(100% - 7px), 63.9% calc(100% - 1px), 60.8% calc(100% - 4px), 58.8% calc(100% - 6px), 56.3% calc(100% - 2px), 53.8% calc(100% - 6px), 51.5% calc(100% - 4px), 48.1% calc(100% - 2px), 45.2% calc(100% - 8px), 42.3% calc(100% - 4px), 40.2% calc(100% - 2px), 37.6% calc(100% - 2px), 35.2% calc(100% - 6px), 32.9% 100%, 29.8% 100%, 27.8% 100%, 25.4% calc(100% - 9px), 23.0% calc(100% - 1px), 20.3% calc(100% - 6px), 18.1% calc(100% - 6px), 15.9% calc(100% - 9px), 12.9% calc(100% - 2px), 11.1% calc(100% - 2px), 9.5% calc(100% - 7px), 6.4% calc(100% - 3px), 3.6% calc(100% - 5px), 1.2% calc(100% - 5px), 0 calc(100% - 5px)); } /* the bottom edge torn, like a print stuck on the card */ /* Ade and David, edge to edge, as big as the words leave room for */
-.back .us img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; } /* keeps all three in when the card crops the photo */
+.back .us { position: relative; flex: 1 1 0; min-height: 0; margin-top: calc(var(--band-in) + var(--band)); /* starts under the top strip, so the stars over the mask stay in view */ clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 7px), 96.8% calc(100% - 7px), 94.4% calc(100% - 1px), 92.5% calc(100% - 4px), 90.0% calc(100% - 1px), 87.0% calc(100% - 2px), 84.6% calc(100% - 3px), 82.8% 100%, 80.2% calc(100% - 9px), 76.8% calc(100% - 1px), 74.1% calc(100% - 1px), 72.4% calc(100% - 4px), 70.7% 100%, 68.8% calc(100% - 5px), 66.1% calc(100% - 7px), 63.9% calc(100% - 1px), 60.8% calc(100% - 4px), 58.8% calc(100% - 6px), 56.3% calc(100% - 2px), 53.8% calc(100% - 6px), 51.5% calc(100% - 4px), 48.1% calc(100% - 2px), 45.2% calc(100% - 8px), 42.3% calc(100% - 4px), 40.2% calc(100% - 2px), 37.6% calc(100% - 2px), 35.2% calc(100% - 6px), 32.9% 100%, 29.8% 100%, 27.8% 100%, 25.4% calc(100% - 9px), 23.0% calc(100% - 1px), 20.3% calc(100% - 6px), 18.1% calc(100% - 6px), 15.9% calc(100% - 9px), 12.9% calc(100% - 2px), 11.1% calc(100% - 2px), 9.5% calc(100% - 7px), 6.4% calc(100% - 3px), 3.6% calc(100% - 5px), 1.2% calc(100% - 5px), 0 calc(100% - 5px)); } /* the bottom edge torn, like a print stuck on the card */ /* Ade and David, edge to edge, as big as the words leave room for */
+.back .us img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 30%; } /* keeps all three in when the card crops the photo, and crops more from the feet than from the stars */
 .back > :not(.us) { margin-inline: max(calc(var(--band-in) + var(--band) + 12px), clamp(16px, 6cqw, 32px)); } /* clear of the motif strip */
 .back .text { font-size: clamp(14px, 3.6cqw, 17px); opacity: 1; }
 .back .roll-call { margin-bottom: calc(var(--band-in) + var(--band) + clamp(4px, 2cqw, 12px)); }
