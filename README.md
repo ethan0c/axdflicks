@@ -25,7 +25,7 @@ The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `in
 | Change | File |
 | --- | --- |
 | Photo descriptions, categories, or crop position (`at`) | `js/frames.js` |
-| Gallery order, film leader, or booking destinations | `js/main.js` (`LEADER`, `ROLL_MS`, `EMAIL`, `INSTAGRAM`, `TEXT_TO`) |
+| Gallery order (strongest first; the first 24 are the film leader), or booking destinations | `js/main.js` (`WALL`, `ROLL_MS`, `EMAIL`, `INSTAGRAM`, `TEXT_TO`) |
 | About and booking text | `index.html` |
 | Colors, typography, or layout | `css/style.css` |
 | About card's zigzag motif strip (pattern and colours) | `tools/motif.py` (then run it, and `tools/stamp.py`) |

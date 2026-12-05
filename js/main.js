@@ -4,8 +4,13 @@
 const EMAIL = 'AxDflicks@gmail.com';
 const INSTAGRAM = 'axdflicks';
 const TEXT_TO = ['+17062545344', '+14705562569']; // "Text us" starts a group text to both of these
-// The frames that come first on the wall and run past on the film leader: the strongest and most varied, in this order.
-const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
+// The order of the wall and the film strip, by photo number (its line in js/frames.js): strongest first, varied so no two
+// neighbours are alike (colour against black and white, close against wide, one kind of shoot against another).
+// A photo missing from this list goes on the end, as new photos from tools/add_photos.py do until they are placed here.
+const WALL = [7, 1, 24, 17, 2, 19, 4, 33, 10, 3, 31, 22, 6, 39, 15, 23, 12, 16, 36, 5, 28, 30, 25, 42,
+  11, 21, 27, 38, 26, 32, 14, 8, 13, 37, 9, 40, 18, 35, 29, 20, 34, 41];
+// The first 24 run past on the film leader and turn over on the start screen, and the film only ever stops on one of them.
+const LEADER = WALL.slice(0, 24);
 const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its last click lands as the film stops.
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -29,8 +34,8 @@ const frameButtons = []; // the frames on the film strip under a closeup, by fra
 
 // ---- The wall ------------------------------------------------------------
 
-// The order on the wall, the same every visit: the leader's frames first, then the rest.
-const ORDER = [...new Set([...LEADER, ...FRAMES.map((f, i) => i + 1)])];
+// The order on the wall and the strip, the same every visit.
+const ORDER = [...new Set([...WALL, ...FRAMES.map((f, i) => i + 1)])].filter((id) => FRAMES[id - 1]);
 
 function buildGallery() {
   FRAMES.forEach((f, i) => {
@@ -129,8 +134,8 @@ function buildStrip() {
   leader.addEventListener('click', () => setMode('about'));
   strip.append(leader);
 
-  FRAMES.forEach((f, i) => {
-    const id = i + 1;
+  ORDER.forEach((id) => { // in the wall's order
+    const f = FRAMES[id - 1];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fr';
@@ -139,7 +144,7 @@ function buildStrip() {
     if (f.at) btn.querySelector('img').style.objectPosition = f.at;
     btn.addEventListener('click', () => select(id));
     strip.append(btn);
-    frameButtons.push(btn);
+    frameButtons[id - 1] = btn;
   });
 }
 
@@ -166,14 +171,13 @@ function syncHash() {
   try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* file:// */ }
 }
 
-// The frame a link names (#ST12), if there is one. Older links still work: #frame-7 (by place on the roll) and the one-letter codes (#S12),
+// The frame a link names (#ST12), if there is one. Links from before the codes (#frame-7, by photo number) still work,
 // and the address is rewritten to the code as the frame opens.
 function linkedFrame() {
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   // as people type them: sto5 or ST5 for ST05 (no code has an O in its number)
   const typed = /^([A-Z]+?)([\dO]+)$/.exec(h);
-  const ONE = { P: 'PT', S: 'ST', E: 'EV' }; // the codes' first, one-letter prefixes
-  const k = typed ? (ONE[typed[1]] || typed[1]) + String(Number(typed[2].replace(/O/g, '0'))).padStart(2, '0') : h;
+  const k = typed ? typed[1] + String(Number(typed[2].replace(/O/g, '0'))).padStart(2, '0') : h;
   const i = FRAMES.findIndex((f) => f.code === k);
   if (i >= 0) return i + 1;
   const old = /^FRAME-(\d+)$/.exec(h);
@@ -264,7 +268,7 @@ function select(id, dir = 0, jump = false) {
 }
 
 // The frame after (dir 1) or before (dir -1) this one; the roll runs round.
-const next = (id, dir) => ((id - 1 + dir + FRAMES.length) % FRAMES.length) + 1;
+const next = (id, dir) => ORDER[(ORDER.indexOf(id) + dir + ORDER.length) % ORDER.length];
 const step = (dir) => { stopHints(); select(next(state.sel, dir), dir); };
 
 function wireViewer() {
@@ -510,7 +514,7 @@ document.addEventListener('click', (e) => {
 const reel = new Audio(); // the recorded projector; fetched by loadReel while the start screen waits
 const loadReel = () => { if (!reel.src) { reel.preload = 'auto'; reel.src = 'audio/reel.mp3'; } };
 let rolling = false;
-const takeStop = () => 1 + Math.floor(Math.random() * FRAMES.length); // where the film stops: any frame, at random
+const takeStop = () => LEADER[Math.floor(Math.random() * LEADER.length)]; // where the film stops: one of the strongest, at random
 // The frames on the strip, in order, ending on the one it stops on.
 const leaderRun = (last) => LEADER.filter((id) => id !== last).concat(last);
 const place = (el, r) => Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });

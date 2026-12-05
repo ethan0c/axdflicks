@@ -65,7 +65,8 @@ def sitemap(photos, today):
 def llms(photos):
     counts = Counter(p["cat"] for p in photos)
     kinds = ", ".join(f"{c} ({counts[c]} frames)" for c in ORDER if counts[c])
-    lines = "\n".join(f"- [Frame {p['code']}]({BASE}#{p['code']}): {p['alt']} ({p['cat']})" for p in photos)
+    rank = lambda p: (ORDER.index(p["cat"]) if p["cat"] in ORDER else 9, int(re.sub(r"\D", "", p["code"])))
+    lines = "\n".join(f"- [Frame {p['code']}]({BASE}#{p['code']}): {p['alt']} ({p['cat']})" for p in sorted(photos, key=rank))
     return f"""# {NAME}
 
 > {SUMMARY}
@@ -95,7 +96,7 @@ The website is one page: every photo on a single white wall. About and Book open
 
 ## Optional
 
-Every frame, in order:
+Every frame, by kind:
 
 {lines}
 """
