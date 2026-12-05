@@ -8,6 +8,9 @@
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
   --paper: #ede6da;  /* the back of a print: warm photo paper, for the About card */
+  /* One tooth of the About card's zigzag ribbon, across (-h) and down (-v). Used as masks, so the colour comes from the theme. */
+  --zz-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M0 7L6 2l6 5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
+  --zz-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M7 0L2 6l5 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
@@ -339,6 +342,24 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   pointer-events: none;
   transform: perspective(1400px) rotateY(-90deg);
   transition: transform .2s cubic-bezier(.6, 0, .8, .4);
+}
+/* A zigzag ribbon just inside the card's straight edge, laid over the photo and the paper alike, like a strip of patterned tape
+   pasted on in a collage. One red, so it belongs to the site. The zigzag is a small drawn tile (sharp at any size),
+   used as a mask over a red fill, so its colour follows the theme: ::after runs it along the top and bottom, ::before down the sides. */
+.back::before, .back::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  background: var(--a);
+  pointer-events: none;
+  -webkit-mask: var(--zz-h) top left / 12px 9px repeat-x, var(--zz-h) bottom left / 12px 9px repeat-x;
+  mask: var(--zz-h) top left / 12px 9px repeat-x, var(--zz-h) bottom left / 12px 9px repeat-x;
+}
+.back::before {
+  inset: 20px 8px; /* the sides stop short of the top and bottom ribbons, so the corners stay clean */
+  -webkit-mask: var(--zz-v) top left / 9px 12px repeat-y, var(--zz-v) top right / 9px 12px repeat-y;
+  mask: var(--zz-v) top left / 9px 12px repeat-y, var(--zz-v) top right / 9px 12px repeat-y;
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }

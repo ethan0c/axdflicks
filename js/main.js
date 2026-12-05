@@ -292,20 +292,6 @@ function nearestTile() {
     .reduce((best, t) => (!best || far(t) < far(best) ? t : best), null);
 }
 
-// The back of the print has pinked edges, like an old photo cut with pinking shears: small even teeth all the way round.
-// Worked out for the card's real size each time it turns over, so every tooth is whole and the corners meet cleanly.
-function pinkEdges(el, tooth = 12, depth = 4) {
-  const w = el.offsetWidth, h = el.offsetHeight;
-  const along = (len) => { const n = Math.max(2, Math.round(len / tooth)); return Array.from({ length: n + 1 }, (_, i) => (i * len) / n); };
-  const pts = [];
-  const xs = along(w), ys = along(h);
-  xs.forEach((x, i) => { if (i) pts.push([(xs[i - 1] + x) / 2, 0]); pts.push([x, depth]); });                 // top, left to right
-  ys.forEach((y, i) => { if (i) pts.push([w, (ys[i - 1] + y) / 2]); pts.push([w - depth, y]); });             // right, top to bottom
-  xs.slice().reverse().forEach((x, i, a) => { if (i) pts.push([(a[i - 1] + x) / 2, h]); pts.push([x, h - depth]); }); // bottom, right to left
-  ys.slice().reverse().forEach((y, i, a) => { if (i) pts.push([0, (a[i - 1] + y) / 2]); pts.push([depth, y]); });     // left, bottom to top
-  el.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(', ')})`;
-}
-
 function turnOver() {
   turned = nearestTile();
   if (!turned) return;
@@ -314,7 +300,6 @@ function turnOver() {
   about.style.left = `${turned.offsetLeft}px`;
   about.style.width = `${turned.offsetWidth}px`;
   about.hidden = false;
-  pinkEdges(about);
   void about.offsetWidth; // let the closed state paint so the turn animates
   turned.classList.add('flipped');
   about.classList.add('on');
