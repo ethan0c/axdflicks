@@ -28,6 +28,7 @@ The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `in
 | Gallery order, film leader, or booking destinations | `js/main.js` (`LEADER`, `ROLL_MS`, `EMAIL`, `INSTAGRAM`, `TEXT_TO`) |
 | About and booking text | `index.html` |
 | Colors, typography, or layout | `css/style.css` |
+| About card's zigzag motif strip (pattern and colours) | `tools/motif.py` (then run it, and `tools/stamp.py`) |
 | Studio summary used in generated SEO files | `tools/build_seo.py` (then rerun it) |
 | About photo, share image, or projector audio | `images/us.jpg`, `images/og.jpg`, `audio/reel.mp3` |
 

@@ -8,9 +8,6 @@
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
   --paper: #ede6da;  /* the back of a print: warm photo paper, for the About card */
-  /* The About card's motif strip: patterned paper with a hand-inked zigzag, ticks and a small zigzag, across (-h) and down (-v) */
-  --motif-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cdefs%3E%3Cfilter id='r' x='-5%' y='-5%' width='110%' height='110%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='24' height='20' fill='%23ede6da'/%3E%3Cg fill='none' stroke='%23141414' stroke-linejoin='miter' stroke-miterlimit='10' filter='url(%23r)'%3E%3Cpath d='M2 1v3.5M6 1v3.5M10 1v3.5M14 1v3.5M18 1v3.5M22 1v3.5' stroke-width='1.6'/%3E%3Cpath d='M0 14.5L6 7.5l6 7 6-7 6 7' stroke-width='3.2'/%3E%3Cpath d='M0 18.6l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
-  --motif-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cdefs%3E%3Cfilter id='r' x='-5%' y='-5%' width='110%' height='110%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(20 0) rotate(90)'%3E%3Crect width='24' height='20' fill='%23ede6da'/%3E%3Cg fill='none' stroke='%23141414' stroke-linejoin='miter' stroke-miterlimit='10' filter='url(%23r)'%3E%3Cpath d='M2 1v3.5M6 1v3.5M10 1v3.5M14 1v3.5M18 1v3.5M22 1v3.5' stroke-width='1.6'/%3E%3Cpath d='M0 14.5L6 7.5l6 7 6-7 6 7' stroke-width='3.2'/%3E%3Cpath d='M0 18.6l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6' stroke-width='1.1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
@@ -48,8 +45,6 @@
   --a: #ffb4a6;      /* the bulb itself: the name's label, the hover line */
   --hold: #1a0705;   /* blank paper */
   --paper: #2a0d09;  /* the back of a print, under the safelight */
-  --motif-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cdefs%3E%3Cfilter id='r' x='-5%' y='-5%' width='110%' height='110%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='24' height='20' fill='%232a0d09'/%3E%3Cg fill='none' stroke='%23ff5a45' stroke-linejoin='miter' stroke-miterlimit='10' filter='url(%23r)'%3E%3Cpath d='M2 1v3.5M6 1v3.5M10 1v3.5M14 1v3.5M18 1v3.5M22 1v3.5' stroke-width='1.6'/%3E%3Cpath d='M0 14.5L6 7.5l6 7 6-7 6 7' stroke-width='3.2'/%3E%3Cpath d='M0 18.6l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
-  --motif-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cdefs%3E%3Cfilter id='r' x='-5%' y='-5%' width='110%' height='110%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(20 0) rotate(90)'%3E%3Crect width='24' height='20' fill='%232a0d09'/%3E%3Cg fill='none' stroke='%23ff5a45' stroke-linejoin='miter' stroke-miterlimit='10' filter='url(%23r)'%3E%3Cpath d='M2 1v3.5M6 1v3.5M10 1v3.5M14 1v3.5M18 1v3.5M22 1v3.5' stroke-width='1.6'/%3E%3Cpath d='M0 14.5L6 7.5l6 7 6-7 6 7' stroke-width='3.2'/%3E%3Cpath d='M0 18.6l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6' stroke-width='1.1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   --veil: rgba(13, 4, 3, .96);
   --safelight: rgb(255, 38, 22); /* laid over a black-and-white print, it turns the whites red and leaves the blacks black */
   --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%230d0403'/%3E%3C/svg%3E");
@@ -346,7 +341,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   transition: transform .2s cubic-bezier(.6, 0, .8, .4);
 }
 /* A strip of patterned paper pasted just inside the card's straight edge, over the photo and the paper alike, collage style:
-   a hand-inked zigzag with a row of ticks and a small zigzag, like a printed motif cut from a zine.
+   white paper with a faint red halftone, a bold black zigzag, a small zigzag, and red ticks along the outer edge (tools/motif.py).
    ::after runs it along the top and bottom, ::before down the sides, stopping at the top and bottom strips. */
 .back { --band: 20px; --band-in: 6px; }
 .back::before, .back::after {
@@ -357,14 +352,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .back::after {
   inset: var(--band-in);
-  background: var(--motif-h) top left / 24px var(--band) repeat-x, var(--motif-h) bottom left / 24px var(--band) repeat-x;
-  background-clip: border-box;
+  background: var(--motif-t) top left / 24px var(--band) repeat-x, var(--motif-b) bottom left / 24px var(--band) repeat-x; /* css/motif.css, from tools/motif.py */
   -webkit-mask: linear-gradient(#000 0 0) top / 100% var(--band) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--band) no-repeat;
   mask: linear-gradient(#000 0 0) top / 100% var(--band) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--band) no-repeat;
 }
 .back::before {
   inset: calc(var(--band-in) + var(--band)) var(--band-in);
-  background: var(--motif-v) top left / var(--band) 24px repeat-y, var(--motif-v) top right / var(--band) 24px repeat-y;
+  background: var(--motif-l) top left / var(--band) 24px repeat-y, var(--motif-r) top right / var(--band) 24px repeat-y;
   -webkit-mask: linear-gradient(#000 0 0) left / var(--band) 100% no-repeat, linear-gradient(#000 0 0) right / var(--band) 100% no-repeat;
   mask: linear-gradient(#000 0 0) left / var(--band) 100% no-repeat, linear-gradient(#000 0 0) right / var(--band) 100% no-repeat;
 }

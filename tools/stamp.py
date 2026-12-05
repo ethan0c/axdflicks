@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ["css/style.css", "js/frames.js", "js/main.js"]
+FILES = ["css/style.css", "css/motif.css", "js/frames.js", "js/main.js"]
 
 
 def main():
