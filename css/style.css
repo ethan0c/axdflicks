@@ -505,6 +505,8 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
 @media (max-width: 350px) {
   :root { --corner: 100px; }
   .wm { padding: 0; }
+  .top { gap: 0; }
+  .nav, .nav .mid { gap: 14px; }
   .nav .mid { position: static; transform: none; } /* no room to centre them: they sit just left of Book */
 }
 
