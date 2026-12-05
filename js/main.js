@@ -223,7 +223,6 @@ function select(id, dir = 0, jump = false) {
   }
 
   $('#viewer-info').textContent = `${id}A`;
-  $('#viewer-cap').textContent = `${id}A`; // on phones, under the photo: the frame's number, like the edge code on film
   frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
   // Bring the frame to the middle of the strip, which runs across the foot on phones and down the side on big screens.
   const fr = frameButtons[id - 1];

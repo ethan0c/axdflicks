@@ -238,7 +238,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .viewer-photo img.enter { animation: enter .22s var(--ease) both; }
 @keyframes enter { from { opacity: .4; transform: translateX(calc(var(--dir, 0) * 16px)); } } /* the next frame comes in from the side the film is moving */
 .viewer-bar { display: flex; justify-content: flex-end; align-items: center; padding: 0 4px 0 calc(var(--pad) + 4px); }
-.viewer-cap { display: none; }
 .viewer-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* read out to screen readers; on screen the number is under the frame on the strip */
 .viewer-ctrl { display: flex; }
 .arrow {
@@ -563,9 +562,8 @@ input.field:focus-visible { outline: 0; }
   .top { gap: 8px; }
   .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
   .viewer-photo { margin: calc(var(--top) + 8px) 0 0; } /* edge to edge, 8px under the header's height, as the frames are on home */
-  /* The photo sits in the middle of its space; its label and the arrows sit at the foot, above the film. */
-  .viewer-bar { justify-content: space-between; min-height: 48px; padding: 0 0 0 var(--pad); }
-  .viewer-cap { display: block; margin: 0; color: var(--i); font-size: var(--fs-s); letter-spacing: .1em; }
+  /* The photo sits in the middle of its space; the arrows sit at the foot, above the film. */
+  .viewer-bar { min-height: 48px; padding: 0 0 0 var(--pad); } /* the arrows, on the right; the frame's number is on the film below */
   .start .start-roll { width: calc(100% - 48px); }
   .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
   .ask { padding: 14px 16px 2px; }
