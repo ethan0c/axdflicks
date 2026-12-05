@@ -141,7 +141,22 @@ function buildStrip() {
   });
 }
 
-const syncLock = () => root.classList.toggle('lock', state.open || state.mode === 'book');
+// While a closeup or Book is up, the wall behind it stays put. overflow: hidden alone doesn't hold it on iPhones,
+// so the page is pinned where it is and put back on the same spot after.
+let lockedAt = null;
+function syncLock() {
+  const lock = state.open || state.mode === 'book';
+  if (lock === (lockedAt !== null)) return;
+  root.classList.toggle('lock', lock);
+  if (lock) {
+    lockedAt = scrollY;
+    Object.assign(document.body.style, { position: 'fixed', top: `${-lockedAt}px`, left: '0', right: '0' });
+  } else {
+    Object.assign(document.body.style, { position: '', top: '', left: '', right: '' });
+    scrollTo(0, lockedAt);
+    lockedAt = null;
+  }
+}
 
 // Keep the address in step, so About, Book or a single frame can be linked to.
 function syncHash() {
@@ -208,6 +223,7 @@ function select(id, dir = 0, jump = false) {
   }
 
   $('#viewer-info').textContent = `${id}A`;
+  $('#viewer-cap').innerHTML = `<b>${id}A</b> ${f.cat}`; // on phones, under the photo
   frameButtons.forEach((b, i) => b.classList.toggle('picked', i + 1 === id));
   // Bring the frame to the middle of the strip, which runs across the foot on phones and down the side on big screens.
   const fr = frameButtons[id - 1];
@@ -458,7 +474,8 @@ function landing(id) {
   const scale = Math.min(box.width / f.w, box.height / f.h);
   const width = f.w * scale;
   const height = f.h * scale;
-  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+  const down = parseFloat(getComputedStyle(viewerImg).objectPosition.split(' ')[1]) / 100; // centred, or at the foot on phones
+  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) * (Number.isNaN(down) ? 0.5 : down), width, height };
 }
 
 function rollLeader(last, withSound) {
