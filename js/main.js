@@ -4,13 +4,24 @@
 const EMAIL = 'AxDflicks@gmail.com';
 const INSTAGRAM = 'axdflicks';
 const TEXT_TO = ['+17062545344', '+14705562569']; // "Text us" starts a group text to both of these
-// The order of the wall and the film strip, by photo number (its line in js/frames.js): strongest first, and graded by colour,
-// so no row on the wall has two photos of the same cast: blue, red, warm (orange, brown, gold), black and white or near-black.
-// The first row is blue, red, black and white. Photos missing from this list go on the end, as new ones from tools/add_photos.py do.
+// The photos by strength, best first, by photo number (its line in js/frames.js). To place a new photo, put its number where it
+// ranks; a photo missing from this list goes on the end. The site does the colour: see grade().
 const WALL = [7, 42, 1, 24, 19, 2, 17, 4, 10, 3, 33, 31, 22, 6, 39, 23, 15, 12, 16, 36, 5, 28, 30, 25,
   11, 27, 26, 21, 38, 14, 32, 37, 8, 40, 13, 9, 35, 18, 29, 20, 34, 41];
-// The first 24 run past on the film leader and turn over on the start screen, and the film only ever stops on one of them.
-const LEADER = WALL.slice(0, 24);
+
+// The wall graded by colour: down the ranking, each photo is the strongest of the next few whose tone differs from the two before it,
+// so any row on the wall, three across or two, never has two photos of the same tone (blue, red, warm, black and white).
+// A photo is never moved more than a few places from its rank; when none of the next few will do, the strongest goes anyway.
+function grade(ranked) {
+  const out = [];
+  const rest = [...ranked];
+  while (rest.length) {
+    const near = new Set(out.slice(-2).map((id) => FRAMES[id - 1].tone));
+    const k = rest.slice(0, 7).findIndex((id) => !near.has(FRAMES[id - 1].tone));
+    out.push(...rest.splice(Math.max(k, 0), 1));
+  }
+  return out;
+}
 const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its last click lands as the film stops.
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -35,7 +46,9 @@ const frameButtons = []; // the frames on the film strip under a closeup, by fra
 // ---- The wall ------------------------------------------------------------
 
 // The order on the wall and the strip, the same every visit.
-const ORDER = [...new Set([...WALL, ...FRAMES.map((f, i) => i + 1)])].filter((id) => FRAMES[id - 1]);
+const ORDER = grade([...new Set([...WALL, ...FRAMES.map((f, i) => i + 1)])].filter((id) => FRAMES[id - 1]));
+// The first 24 run past on the film leader and turn over on the start screen, and the film only ever stops on one of them.
+const LEADER = ORDER.slice(0, 24);
 
 function buildGallery() {
   FRAMES.forEach((f, i) => {

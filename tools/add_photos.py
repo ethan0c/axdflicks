@@ -7,12 +7,15 @@
 3. Refresh the site.
 
 Each photo is resized into images/full, images/mid and images/thumb, given the next frame
-number, and appended to js/frames.js. Originals are moved to images/inbox/done.
-Edit the `alt` text in js/frames.js afterwards to describe each photo, then run tools/build_seo.py again.
+number and code, and appended to js/frames.js. Originals are moved to images/inbox/done.
+Its tone (blue, red, warm or mono, for the wall's colour grading) is a guess from its colours: check it.
+Then edit the `alt` text in js/frames.js to describe each photo, put its number where it ranks in WALL in js/main.js,
+and run tools/build_seo.py again.
 
 macOS uses the built-in `sips` tool. Windows and Linux use Pillow (`pip install pillow`);
 for iPhone HEIC photos there, also `pip install pillow-heif`.
 """
+import colorsys
 import re
 import shutil
 import subprocess
@@ -100,6 +103,35 @@ def make_sizes_pillow(src, name):
     return result
 
 
+# ---- Tone ----------------------------------------------------------------
+
+def guess_tone(path):
+    """blue, red, warm or mono: which colour the photo reads as on the wall. Right about five times in six; check it."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("  (Pillow is not installed, so the tone can't be read: set it by hand in js/frames.js)")
+        return "mono"
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((96, 96))
+    pixels = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
+    weight = {"blue": 0.0, "red": 0.0, "warm": 0.0}
+    for r, g, b in pixels:
+        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        if s < .25 or v < .15:
+            continue  # greys and near-black say nothing about colour
+        deg = h * 360
+        if deg >= 335 or deg < 20 or deg >= 285:
+            weight["red"] += s * v  # red, pink, magenta
+        elif deg < 55:
+            weight["warm"] += s * v  # orange, brown, gold
+        else:
+            weight["blue"] += s * v  # green, cyan, blue: the cool side
+    if sum(weight.values()) / len(pixels) < .025:
+        return "mono"  # black and white, or too dark to read as a colour
+    return max(weight, key=weight.get)
+
+
 # ---- Main ----------------------------------------------------------------
 
 def main():
@@ -123,11 +155,12 @@ def main():
             prefix = PREFIX[cat]
             taken[prefix] = taken.get(prefix, 0) + 1
             code = f"{prefix}{taken[prefix]:02d}"
-            new_lines.append(f"  {{ code: '{code}', cat: '{cat}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
+            tone = guess_tone(MID / name)
+            new_lines.append(f"  {{ code: '{code}', cat: '{cat}', tone: '{tone}', w: {w}, h: {h}, alt: '{cat} photo by AxDflicks' }},")
             done = INBOX / "done" / folder
             done.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(done / src.name))
-            print(f"added {src.name} as {code}")
+            print(f"added {src.name} as {code}, tone {tone} (photo {count}: put it in WALL in js/main.js where it ranks)")
 
     if not new_lines:
         print("Nothing to add. Put photos in images/inbox/portraits, editorial, street or events.")

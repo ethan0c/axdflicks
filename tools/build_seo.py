@@ -36,9 +36,10 @@ ORDER = ["Portraits", "Street", "Editorial", "Events"]
 
 def frames():
     text = (ROOT / "js" / "frames.js").read_text(encoding="utf-8")
-    rows = re.findall(r"^\s*\{ code: '([^']*)', cat: '([^']*)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
+    rows = re.findall(r"^\s*\{ code: '([^']*)', cat: '([^']*)', tone: '(?:blue|red|warm|mono)', w: (\d+), h: (\d+),(?: at: '[^']*',)? alt: '([^']*)' \},?", text, flags=re.M)
     if len(rows) != len(re.findall(r"^\s*\{", text, flags=re.M)):
-        raise SystemExit("A line in js/frames.js is not in the usual shape: { code: 'ST12', cat: 'Street', w: 1600, h: 1066, alt: '...' },")
+        raise SystemExit("A line in js/frames.js is not in the usual shape: { code: 'ST12', cat: 'Street', tone: 'blue', w: 1600, h: 1066, alt: '...' },\n"
+                         "tone is one of blue, red, warm, mono.")
     codes = [k for k, *_ in rows]
     if len(set(codes)) != len(codes):
         raise SystemExit("Two photos in js/frames.js have the same code: " + ", ".join(sorted({k for k in codes if codes.count(k) > 1})))

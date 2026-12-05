@@ -17,6 +17,7 @@ Then open `http://localhost:8000`.
 1. Put photos in a category folder under `images/inbox/`: `portraits`, `editorial`, `street`, or `events`.
 2. Run `python3 tools/add_photos.py`. The script makes full (2048 px), medium (1280 px), and thumbnail (400 px tall) versions, adds them to `js/frames.js`, and moves the originals to `images/inbox/done`. On macOS it uses the built-in `sips`. On Windows or Linux it uses Pillow (`pip install pillow`, plus `pip install pillow-heif` for iPhone HEIC photos).
 3. Replace each new photo's generic `alt` text in `js/frames.js` with a description, then run `python3 tools/build_seo.py`.
+4. Check each new photo's `tone` in `js/frames.js` (blue, red, warm or mono: the script guesses from its colours and gets about five in six right), and put its photo number where it ranks in `WALL` in `js/main.js`. The site arranges the wall from those two: strongest first, and no row with two photos of the same tone.
 
 The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `index.html` from the photo list. It runs automatically when photos are added; rerun it after editing descriptions.
 
@@ -32,7 +33,7 @@ The SEO script updates `sitemap.xml`, `llms.txt`, and the structured data in `in
 | Studio summary used in generated SEO files | `tools/build_seo.py` (then rerun it) |
 | About photo, share image, or projector audio | `images/us.jpg`, `images/og.jpg`, `audio/reel.mp3` |
 
-Direct links to `#about`, `#book`, and a frame by its code, `#ST12`, open those views (old `#frame-3` and `#S12` links still open the same photo). A code is PT, ED, ST or EV for the category and a number; `tools/add_photos.py` gives new photos the next one. Never change or reuse a code once it is out in the world. `404.html` is the custom not found page; preview it directly when using the local Python server.
+Direct links to `#about`, `#book`, and a frame by its code, `#ST12`, open those views (old `#frame-3` links still open the same photo). A code is PT, ED, ST or EV for the category and a number; `tools/add_photos.py` gives new photos the next one. Never change or reuse a code once it is out in the world. `404.html` is the custom not found page; preview it directly when using the local Python server.
 
 ## Publish
 
