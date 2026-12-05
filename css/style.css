@@ -59,7 +59,7 @@
 @media (prefers-reduced-motion: reduce) { .safe .tile img.in { animation: none; } }
 
 * { box-sizing: border-box; }
-html { scrollbar-gutter: stable; } /* locking the page for Book doesn't shift the wall sideways */
+html { scrollbar-gutter: stable; touch-action: manipulation; } /* no double-tap zoom anywhere (pinch still zooms): quick taps were zooming the page, which looks like the header jumping */ /* locking the page for Book doesn't shift the wall sideways */
 html.lock { overflow: hidden; }
 body {
   margin: 0;
@@ -350,7 +350,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
 .roll-call { margin: 0; }
-.roll-call div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; } /* no rules between rows: the grey label and the value on either side are enough */
+.roll-call div { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; }
+/* The whole row is the switch or the link, so a tap that misses the word by a little still lands, instead of turning the card back */
+.roll-call a::after, .dark::after { content: ''; position: absolute; inset: 0; } /* no rules between rows: the grey label and the value on either side are enough */
 .roll-call dt { color: var(--m); font-size: var(--fs-s); letter-spacing: .14em; }
 .roll-call dd { margin: 0; text-align: right; }
 .roll-call a { margin: -12px 0; padding: 12px 0; } /* a bigger target to tap */
