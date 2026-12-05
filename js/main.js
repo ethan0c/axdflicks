@@ -642,7 +642,12 @@ function flipGrid(box) {
     const id = deck.pop();
     const img = card.querySelector('img');
     img.style.objectPosition = FRAMES[id - 1].at || '';
-    img.src = src('thumb', id);
+    // The smallest file that is still sharp at this card's size on this screen. The card crops to a square, so the photo's short edge
+    // is what counts: thumbs are at least 400px on the long edge, mids 1280px.
+    const f = FRAMES[id - 1];
+    const ratio = Math.min(f.w, f.h) / Math.max(f.w, f.h);
+    const need = card.side * (window.devicePixelRatio || 1);
+    img.src = src(need <= 400 * ratio ? 'thumb' : need <= 1280 * ratio ? 'mid' : 'full', id);
     img.decode().then(() => card.classList.add('on'), () => {}).then(() => setTimeout(() => {
       card.classList.remove('on');
       card.busy = false;
@@ -672,7 +677,7 @@ function flipGrid(box) {
         const card = document.createElement('div');
         card.className = `flip${Math.random() < 0.35 ? ' tip' : ''}`; // most turn sideways, some tip over top to bottom
         card.style.gridArea = `${r + 1} / ${c + 1} / span ${h} / span ${w}`;
-        Object.assign(card, { row: r, col: c, w, h }); // where it sits, for finding the card under a finger
+        Object.assign(card, { row: r, col: c, w, h, side: Math.max(w, h) * cell - 6 }); // where it sits and how big its photo is, inside the 3px edge
         card.innerHTML = '<span class="card"><span class="face"></span><span class="face pic"><img class="ph" alt=""></span></span>';
         // Photos only where they can be seen: never under the name's label, Tap to roll or No sound.
         const x = c * cell, y = r * cell;
