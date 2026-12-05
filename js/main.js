@@ -592,6 +592,7 @@ function rollLeader(last, withSound) {
 }
 
 // Start screen, with a mouse: moving it leaves a trail of photos that pop up under the pointer and fade.
+const FIRST = LEADER[0]; // the first photo on the touch screen grid: index.html preloads its thumbnail
 const TRAIL_GAP = 80; // how far the pointer travels before the next photo drops
 function imageTrail(box) {
   if (calm || !mouse) return () => {};
@@ -635,11 +636,12 @@ function flipGrid(box) {
   const QUIET_MS = 4000; // while someone draws, and this long after, only their finger lights photos
 
   // Turn a card over to a photo, hold it, and turn it back.
-  const flash = (card, hold) => {
+  const flash = (card, hold, pick) => {
     if (card.busy) return;
     card.busy = true;
     if (!deck.length) deck = FRAMES.map((f, i) => i + 1).sort(() => Math.random() - 0.5);
-    const id = deck.pop();
+    const id = pick || deck.pop();
+    if (pick) deck = deck.filter((d) => d !== pick);
     const img = card.querySelector('img');
     img.style.objectPosition = FRAMES[id - 1].at || '';
     // The smallest file that is still sharp at this card's size on this screen. The card crops to a square, so the photo's short edge
@@ -701,9 +703,18 @@ function flipGrid(box) {
       }
       timer = setTimeout(tick, 220 + Math.random() * 700); // and they turn at an uneven pace
     };
-    tick();
+    if (!opened) {
+      // The first photo turns over the moment the screen appears: the strongest frame, which index.html has already started
+      // fetching, in a small card near the middle.
+      opened = true;
+      const mid = (c) => Math.hypot((c.col + 0.5) * cell - innerWidth / 2, (c.row + 0.5) * cell - innerHeight * 0.42);
+      const first = usable.filter((c) => c.w === 1 && c.h === 1).sort((a, b) => mid(a) - mid(b))[0];
+      if (first) flash(first, 2400, FIRST);
+      timer = setTimeout(tick, 900); // the random ones join a moment later
+    } else tick();
   };
 
+  let opened = false;
   build();
   let wide = innerWidth;
   const resize = () => { if (innerWidth !== wide) { wide = innerWidth; build(); } }; // turned sideways: lay the grid again
