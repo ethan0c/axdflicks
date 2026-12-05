@@ -51,7 +51,7 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | To change | Edit |
 |---|---|
 | A photo's type or description | `js/frames.js` |
-| The photo of Ade and David on the About card | `images/us.jpg`: a photo of the two of them together (any shape; it is cropped to fit, so keep them near the middle). Until it exists, a behind-the-scenes still stands in |
+| The photo of Ade and David on the About card | Replace `images/us.jpg` (any shape; the card crops it to fit, and `object-position` on `.back .us img` in `css/style.css` keeps their faces in). If the file goes missing, a behind-the-scenes still stands in |
 | The order of the photos on the wall | `LEADER` at the top of `js/main.js` lists the frames that come first, in order; the rest follow in the order of `js/frames.js` |
 | The About text, the booking wording on screen | `index.html` |
 | Where bookings go, or the pre-written message | `EMAIL`, `INSTAGRAM`, `TEXT_TO` (the two numbers for Text us) and `wireBooking` in `js/main.js` |

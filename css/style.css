@@ -333,7 +333,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
 .back .us { position: relative; flex: 1 1 0; min-height: 0; } /* Ade and David, edge to edge, as big as the words leave room for */
-.back .us img { width: 100%; height: 100%; object-fit: cover; }
+.back .us img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } /* keeps their faces in when the card crops the photo */
 .back > :not(.us) { margin-inline: clamp(16px, 6cqw, 32px); }
 .back .text { font-size: clamp(14px, 3.6cqw, 17px); opacity: 1; }
 .back .roll-call { margin-bottom: clamp(12px, 4cqw, 24px); }
