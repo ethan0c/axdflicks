@@ -105,11 +105,11 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 
 /* The logo: the name axdflicks, lowercase, in Krona One, white on a red label that sits flush to an edge or corner.
    The hand mark (images/mark.png) sits at the head of the film strip, in white. */
-.wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; background: var(--a); color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
+.wm { display: inline-flex; align-items: center; margin: 0; padding: 0 22px; color: var(--page); font: 400 var(--logo)/1 var(--label); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
 /* The two corners of the header are a pair: the name's red label on the left, Book now's black bar on the right, the same size,
    and on hover each fills with the other's colour, wiping in from its own outside edge like film advancing. */
 .top .wm, .nav .bar { width: var(--corner); justify-content: center; }
-.top .wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); transition: background-size .25s var(--wipe); }
+.wm { background: linear-gradient(var(--i), var(--i)) left / 0% 100% no-repeat var(--a); transition: background-size .25s var(--wipe); } /* in the header and on the start screen */
 /* Every block button (Book now, Tap to roll, the two Sends) has the same hover: it fills with red, wiping in from its right edge.
    The name's label is already red, so it fills with black from the left instead. */
 .bar, .send, .start-roll { background-image: linear-gradient(var(--a), var(--a)); background-position: right; background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .25s var(--wipe), color .2s var(--wipe); }
@@ -467,7 +467,7 @@ input.field:focus-visible { outline: 0; }
   65% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
 }
-.start button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.start button { min-height: 44px; padding: 0; border: 0; background-color: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .start .start-roll {
   right: 0;
   bottom: 64px;
@@ -486,7 +486,7 @@ input.field:focus-visible { outline: 0; }
 
 /* ---- Hover: only where there is a mouse to hover with. On phones and tablets a tap would leave these stuck on. ---- */
 @media (hover: hover) {
-  .top .wm:hover, .bar:hover, .send:hover, .start-roll:hover { background-size: 100% 100%; color: var(--page); }
+  .wm:hover, .bar:hover, .send:hover, .start-roll:hover { background-size: 100% 100%; color: var(--page); }
   .nav a:hover, .nav .mid button:hover { color: var(--i); }
   .nav .bar:hover { color: var(--page); }
   .tile:hover .shot::after { opacity: 1; }
