@@ -370,6 +370,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .back .roll-call { margin-bottom: calc(var(--band-in) + var(--band) + clamp(4px, 2cqw, 12px)); }
 .back .roll-call div { padding: 8px 0; }
 @container (max-height: 300px) { .back .us { display: none; } } /* too short for a photo and the words */
+/* On wider screens the card turns over two photos side by side (js/main.js), so it is wider than tall:
+   Ade and David down the left, torn along their right edge, and the words down the right. */
+.back.wide { display: grid; grid-template: 'us .' minmax(0, 1fr) 'us text' auto 'us list' auto / minmax(0, 1.15fr) minmax(0, 1fr); align-content: stretch; }
+.back.wide .us { grid-area: us; margin: calc(var(--band-in) + var(--band)) 0; clip-path: polygon(0 0, calc(100% - 5px) 0, calc(100% - 5px) 1.2%, calc(100% - 5px) 3.6%, calc(100% - 3px) 6.4%, calc(100% - 7px) 9.5%, calc(100% - 2px) 11.1%, calc(100% - 2px) 12.9%, calc(100% - 9px) 15.9%, calc(100% - 6px) 18.1%, calc(100% - 6px) 20.3%, calc(100% - 1px) 23.0%, calc(100% - 9px) 25.4%, 100% 27.8%, 100% 29.8%, 100% 32.9%, calc(100% - 6px) 35.2%, calc(100% - 2px) 37.6%, calc(100% - 2px) 40.2%, calc(100% - 4px) 42.3%, calc(100% - 8px) 45.2%, calc(100% - 2px) 48.1%, calc(100% - 4px) 51.5%, calc(100% - 6px) 53.8%, calc(100% - 2px) 56.3%, calc(100% - 6px) 58.8%, calc(100% - 4px) 60.8%, calc(100% - 1px) 63.9%, calc(100% - 7px) 66.1%, calc(100% - 5px) 68.8%, 100% 70.7%, calc(100% - 4px) 72.4%, calc(100% - 1px) 74.1%, calc(100% - 1px) 76.8%, calc(100% - 9px) 80.2%, 100% 82.8%, calc(100% - 3px) 84.6%, calc(100% - 2px) 87.0%, calc(100% - 1px) 90.0%, calc(100% - 4px) 92.5%, calc(100% - 1px) 94.4%, calc(100% - 7px) 96.8%, calc(100% - 7px) 100.0%, 0 100%); }
+.back.wide .text { grid-area: text; margin-bottom: clamp(10px, 2.6cqh, 18px); font-size: clamp(14px, 2cqw, 17px); }
+.back.wide .roll-call { grid-area: list; }
+.back.wide > :not(.us) { margin-inline: 28px calc(var(--band-in) + var(--band) + 16px); }
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
 .roll-call { margin: 0; }

@@ -323,40 +323,58 @@ function wireViewer() {
 
 const about = $('#about'); // the back of the photo
 const book = $('#book');
-let turned = null; // the photo that is turned over
+let turned = []; // the photos that are turned over: one on phones, two side by side on wider screens
 let bookRef = null; // the frame Book was opened from, if it was opened from a closeup
 let bookTimer;
 
-// The photo nearest the middle of the screen that is big enough to hold the words.
-function nearestTile() {
+// The photos to turn over: nearest the middle of the screen and big enough to hold the words.
+// On phones that is one photo; wider, two neighbours in a row, so the card has room for the photo and the words side by side.
+// Not a whole row of two big photos, though: the card would stretch the width of the screen.
+function nearestTiles() {
   const middle = innerHeight / 2;
-  const far = (t) => { const r = t.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - middle) + Math.abs(r.left + r.width / 2 - innerWidth / 2) / 2; };
-  return tiles
-    .filter((t) => t.offsetWidth >= 300 && t.offsetHeight >= 330)
-    .reduce((best, t) => (!best || far(t) < far(best) ? t : best), null);
+  const far = (set) => {
+    const a = set[0].getBoundingClientRect(), b = set[set.length - 1].getBoundingClientRect();
+    return Math.abs(a.top + a.height / 2 - middle) + Math.abs((a.left + b.right) / 2 - innerWidth / 2) / 2;
+  };
+  const wide = !matchMedia('(max-width: 640px)').matches;
+  const sets = [];
+  [...document.querySelectorAll('#gallery .row')].forEach((row) => {
+    const inRow = [...row.children].filter((t) => t.classList.contains('tile'));
+    if (wide) for (let i = 0; i + 1 < inRow.length; i++) sets.push([inRow[i], inRow[i + 1]]);
+    inRow.forEach((t) => sets.push([t])); // one alone, where no two neighbours make a good shape
+  });
+  const fits = (set) => {
+    const w = set[set.length - 1].offsetLeft + set[set.length - 1].offsetWidth - set[0].offsetLeft, h = set[0].offsetHeight;
+    return set.length > 1 ? h >= 330 && w / h >= 1.15 && w / h <= 2.4 : w >= 300 && h >= 330;
+  };
+  const ok = sets.filter(fits);
+  const pairs = ok.filter((set) => set.length > 1);
+  return (pairs.length ? pairs : ok).reduce((best, set) => (!best || far(set) < far(best) ? set : best), null) || [];
 }
 
 function turnOver() {
-  turned = nearestTile();
-  if (!turned) return;
-  // Lay the back exactly over the photo, in the photo's own row.
-  turned.parentNode.append(about);
-  about.style.left = `${turned.offsetLeft}px`;
-  about.style.width = `${turned.offsetWidth}px`;
+  turned = nearestTiles();
+  if (!turned.length) return;
+  // Lay the back exactly over the photos, in their own row.
+  const first = turned[0], last = turned[turned.length - 1];
+  first.parentNode.append(about);
+  about.style.left = `${first.offsetLeft}px`;
+  about.style.width = `${last.offsetLeft + last.offsetWidth - first.offsetLeft}px`;
+  about.classList.toggle('wide', turned.length > 1);
   about.hidden = false;
   void about.offsetWidth; // let the closed state paint so the turn animates
-  turned.classList.add('flipped');
+  turned.forEach((t) => t.classList.add('flipped'));
   about.classList.add('on');
   about.focus({ preventScroll: true });
-  turned.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // only moves if part of it is off the screen
+  first.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // only moves if part of it is off the screen
 }
 
 function turnBack() {
-  if (!turned) return;
+  if (!turned.length) return;
   if (document.activeElement === about) about.blur();
-  turned.classList.remove('flipped');
+  turned.forEach((t) => t.classList.remove('flipped'));
   about.classList.remove('on');
-  turned = null;
+  turned = [];
 }
 
 function setMode(mode) {
