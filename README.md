@@ -15,7 +15,7 @@ Then open `http://localhost:8000`.
 ## Add photos
 
 1. Put photos in a category folder under `images/inbox/`: `portraits`, `editorial`, `street`, or `events`.
-2. Run `python3 tools/add_photos.py`. The script makes full (2048 px), medium (1280 px), and thumbnail (400 px tall) versions, adds them to `js/frames.js`, and moves the originals to `images/inbox/done`. On macOS it uses the built-in `sips`. On Windows or Linux it uses Pillow (`pip install pillow`, plus `pip install pillow-heif` for iPhone HEIC photos).
+2. Run `python3 tools/add_photos.py`. The script makes full (2048 px), medium (1280 px), and thumbnail (400 px tall) versions, each as a JPEG and a WebP copy about half the size (the site shows the WebP and falls back to the JPEG), adds them to `js/frames.js`, and moves the originals to `images/inbox/done`. On macOS it uses the built-in `sips`. On Windows or Linux it uses Pillow (`pip install pillow`, plus `pip install pillow-heif` for iPhone HEIC photos). The WebP copies use `cwebp` if it is installed (`brew install webp`), otherwise Pillow; `python3 tools/make_webp.py` makes any that are missing.
 3. Replace each new photo's generic `alt` text in `js/frames.js` with a description, then run `python3 tools/build_seo.py`.
 4. Check each new photo's `tone` in `js/frames.js` (blue, red, warm or mono: the script guesses from its colours and gets about five in six right), and put its photo number where it ranks in `WALL` in `js/main.js`. The site arranges the wall from those two: strongest first, and no row with two photos of the same tone.
 
