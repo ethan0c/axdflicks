@@ -134,23 +134,21 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Frames: the wall of photos under the header. This is the page. */
 .wall { display: block; padding-top: var(--top); }
 
-/* Gallery: a justified grid. Every photo keeps its own shape; each row grows or shrinks a little so its edges line up.
-   Each tile's width is its aspect ratio (--ar) times the row height, and every tile in a row grows by the same proportion. */
+/* Gallery: a justified grid in a fixed order. Every photo keeps its own shape, and every row runs the full width of the wall:
+   two or three photos to a row (one or two on a phone), grouped by layRows in main.js. */
 .gallery {
-  --row-h: min(42vw, 78svh); /* the height a row aims for: tall enough that a row holds three photos at most */
+  --gap: clamp(8px, 1.2vw, 18px);
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  justify-content: center;
-  gap: clamp(8px, 1.2vw, 18px);
-  padding: clamp(8px, 1.2vw, 18px) clamp(8px, 1.2vw, 18px) 0;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap) var(--gap) 0;
   min-height: 60svh;
 }
-.gallery::after { content: ''; flex: 999 1 0; } /* soaks up the last row's spare room, so it keeps the usual height instead of stretching */
+.row { display: flex; gap: var(--gap); }
+.row > :only-child { flex-grow: 1; } /* alone in its row (phones only), a photo takes the full width */
 .tile {
-  flex: var(--ar) 1 calc(var(--ar) * var(--row-h));
+  flex: var(--ar) 1 0; /* a share of the row in proportion to its shape, so every photo in the row comes out the same height */
   min-width: 0;
-  max-width: calc(var(--ar) * (100svh - var(--top) - 36px)); /* a photo alone in its row never grows taller than the screen */
   display: block;
   padding: 0;
   border: 0;
@@ -169,11 +167,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .tile img.in { opacity: 1; }
 .tile:focus-visible { outline-offset: 3px; }
 /* With a mouse: the photo under the pointer grows a touch and leans toward it (--px and --py, set in wireTag),
-   a block of the photo's own colour (--c, set in tint) slides out behind it, and the frame's number rides beside the pointer on a label of that colour.
-   Nothing else on the wall changes. */
+   and the frame's number rides beside the pointer on a small black label. Nothing else on the wall changes. */
 @media (hover: hover) and (pointer: fine) {
-  .shot { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-  .tile:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--c, var(--a)); }
   .tile:hover img { transform: scale(1.07) translate(calc(var(--px, 0) * -3%), calc(var(--py, 0) * -3%)); }
 }
 .tag {
@@ -183,8 +178,8 @@ button { -webkit-tap-highlight-color: transparent; }
   z-index: 8;
   margin: 16px 0 0 16px;
   padding: 7px 10px 6px;
-  background: var(--a);
-  color: #fff;
+  background: var(--i);
+  color: var(--page);
   font-size: var(--fs-s);
   letter-spacing: .1em;
   line-height: 1;
@@ -466,7 +461,6 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
 
 @media (max-width: 640px) {
   :root { --pad: 8px; }
-  .gallery { --row-h: 62vw; }
   :root { --logo: 15px; }
   .wm { padding: 0 14px; }
   .nav { gap: 16px; }
@@ -475,7 +469,6 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .strip { --fr-h: 60px; }
   .viewer-photo { margin-top: 52px; }
   .start .start-roll { width: calc(100% - 48px); }
-  .tile.about-tile { flex-basis: 100%; }
   .back .big { font-size: 26px; }
   .drawer { grid-template-columns: 1fr; gap: 0; padding: 22px 16px 0; }
   .sends { margin: 8px -16px 0; }

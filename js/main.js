@@ -24,37 +24,44 @@ const frameButtons = []; // the film strip under a closeup
 
 // ---- Gallery -----------------------------------------------------------
 
-// The order on the wall: the kinds of photo mixed through each other, a new mix each visit,
-// so a row never sits in one mood. Frame numbers stay as they are in js/frames.js.
-function mixed() {
-  const kinds = {};
-  FRAMES.forEach((f, i) => { (kinds[f.cat] = kinds[f.cat] || []).push(i + 1); });
-  return Object.values(kinds)
-    .flatMap((ids) => ids.sort(() => Math.random() - .5).map((id, k) => ({ id, at: (k + Math.random()) / ids.length }))) // spread each kind evenly down the wall
-    .sort((a, b) => a.at - b.at)
-    .map((x) => x.id);
-}
+// The order on the wall, the same every visit: the leader's frames first (the strongest and most varied), then the rest.
+const wallOrder = () => [...new Set(LEADER.concat(FRAMES.map((f, i) => i + 1)))].filter((id) => FRAMES[id - 1] && shown(FRAMES[id - 1]));
 
-// The photo's own colour, made vivid: it shows as a block behind the photo on hover. Black-and-white photos keep the red.
-function tint(img, tile) {
-  try {
-    const c = document.createElement('canvas');
-    c.width = c.height = 4;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0, 4, 4);
-    const d = ctx.getImageData(0, 0, 4, 4).data;
-    let r = 0, g = 0, b = 0;
-    for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    if (!max || (max - min) / max < .14) return; // no colour to speak of
-    const span = max - min;
-    const hue = 60 * (max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4);
-    tile.style.setProperty('--c', `hsl(${Math.round(hue)} 85% 55%)`);
-  } catch (e) { /* file:// won't let the pixels be read */ }
+// Lay the wall out in rows of two or three photos (one or two on a phone), every row as wide as the wall.
+// Each photo keeps its shape, so a row's height follows from the shapes in it; this picks the split whose rows come closest to one height.
+function layRows() {
+  const phone = matchMedia('(max-width: 640px)').matches;
+  const sizes = phone ? [1, 2] : [2, 3];
+  const width = gallery.clientWidth || innerWidth;
+  const target = width / Math.min(phone ? width * .9 : width * .44, innerHeight * .74); // a row's shapes should add up to about this
+  const items = [...gallery.querySelectorAll('.tile')].filter((t) => !t.hidden);
+  const ar = items.map((t) => parseFloat(getComputedStyle(t).getPropertyValue('--ar')));
+  const solo = items.map((t) => phone && t.classList.contains('about-tile')); // the About photo needs a row to itself on a phone
+  const best = [0];
+  const from = [0];
+  for (let i = 1; i <= items.length; i++) {
+    best[i] = Infinity;
+    for (const n of sizes) {
+      if (n > i || best[i - n] === Infinity) continue;
+      const row = ar.slice(i - n, i);
+      if (n > 1 && solo.slice(i - n, i).some(Boolean)) continue;
+      const off = row.reduce((a, b) => a + b, 0) - target;
+      const cost = best[i - n] + off ** 2 * (off < 0 ? 3 : 1); // a row that comes out too tall is worse than one too short
+      if (cost < best[i]) { best[i] = cost; from[i] = n; }
+    }
+  }
+  const rows = [];
+  for (let i = items.length; i > 0; i -= from[i] || i) rows.unshift(items.slice(i - (from[i] || i), i));
+  gallery.replaceChildren(...rows.map((row) => {
+    const el = document.createElement('div');
+    el.className = 'row';
+    el.append(...row);
+    return el;
+  }));
 }
 
 function buildGallery() {
-  const order = mixed();
+  const order = wallOrder();
   FRAMES.forEach((f, i) => {
     const id = i + 1;
     const btn = document.createElement('button');
@@ -68,7 +75,7 @@ function buildGallery() {
     img.alt = '';
     img.decoding = 'async';
     if (order.indexOf(id) > 2) img.loading = 'lazy';
-    img.addEventListener('load', () => { img.classList.add('in'); tint(img, btn); });
+    img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
     img.sizes = `${Math.round(Math.min(100, 48 * f.w / f.h))}vw`; // about how wide it shows in its row
     const wide = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h); // width when the long edge is `edge`
@@ -86,6 +93,9 @@ function buildGallery() {
   gallery.append(...order.map((id) => tiles[id - 1]));
   // About sits second in the wall: a photo that turns over.
   gallery.children[0].after($('#about-tpl').content.firstElementChild.cloneNode(true));
+  layRows();
+  let wide = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; layRows(); } }); // not for a phone's address bar sliding away
   revealTiles();
 }
 
@@ -102,12 +112,12 @@ function revealTiles() {
       io.unobserve(t);
     });
   }, { rootMargin: '0px 0px -40px 0px' });
-  [...gallery.children].forEach((t) => io.observe(t));
+  gallery.querySelectorAll('.tile').forEach((t) => io.observe(t));
 }
 
 // A frame marked `hide: true` stays off the wall and the strip.
 function layout() {
-  [tiles, frameButtons].forEach((list) => list.forEach((b, i) => { b.hidden = !shown(FRAMES[i]); }));
+  frameButtons.forEach((b, i) => { b.hidden = !shown(FRAMES[i]); });
 }
 
 // ---- Film strip (closeup only) -----------------------------------------
@@ -425,7 +435,7 @@ function wireBooking() {
   });
 }
 
-// With a mouse: the frame's number rides beside the pointer on a small label in the photo's own colour, and the photo leans toward the pointer.
+// With a mouse: the frame's number rides beside the pointer on a small black label, and the photo leans toward the pointer.
 function wireTag() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -450,7 +460,7 @@ function wireTag() {
       if (!over) { x = tx; y = ty; } // appear at the pointer, not fly in from where it last was
       over = tile;
       tag.classList.toggle('on', !!tile);
-      if (tile) { tag.textContent = `${tiles.indexOf(tile) + 1}A`; tag.style.background = tile.style.getPropertyValue('--c'); }
+      if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
     }
     if (tile && !calm) {
       const r = tile.getBoundingClientRect();
