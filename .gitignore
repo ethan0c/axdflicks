@@ -7,3 +7,4 @@ images/inbox/done/
 # Editors
 .vscode/
 .idea/
+__pycache__/
