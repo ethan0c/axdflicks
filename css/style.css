@@ -332,8 +332,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
-.back .us { position: relative; flex: 1 1 0; min-height: 0; } /* Ade and David, edge to edge, as big as the words leave room for */
-.back .us img { width: 100%; height: 100%; object-fit: cover; object-position: 53% 50%; } /* keeps all of them in when the card crops the photo */
+.back .us { position: relative; flex: 1 1 0; min-height: 0; clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 7px), 96.8% calc(100% - 7px), 94.4% calc(100% - 1px), 92.5% calc(100% - 4px), 90.0% calc(100% - 1px), 87.0% calc(100% - 2px), 84.6% calc(100% - 3px), 82.8% 100%, 80.2% calc(100% - 9px), 76.8% calc(100% - 1px), 74.1% calc(100% - 1px), 72.4% calc(100% - 4px), 70.7% 100%, 68.8% calc(100% - 5px), 66.1% calc(100% - 7px), 63.9% calc(100% - 1px), 60.8% calc(100% - 4px), 58.8% calc(100% - 6px), 56.3% calc(100% - 2px), 53.8% calc(100% - 6px), 51.5% calc(100% - 4px), 48.1% calc(100% - 2px), 45.2% calc(100% - 8px), 42.3% calc(100% - 4px), 40.2% calc(100% - 2px), 37.6% calc(100% - 2px), 35.2% calc(100% - 6px), 32.9% 100%, 29.8% 100%, 27.8% 100%, 25.4% calc(100% - 9px), 23.0% calc(100% - 1px), 20.3% calc(100% - 6px), 18.1% calc(100% - 6px), 15.9% calc(100% - 9px), 12.9% calc(100% - 2px), 11.1% calc(100% - 2px), 9.5% calc(100% - 7px), 6.4% calc(100% - 3px), 3.6% calc(100% - 5px), 1.2% calc(100% - 5px), 0 calc(100% - 5px)); } /* the bottom edge torn, like a print stuck on the card */ /* Ade and David, edge to edge, as big as the words leave room for */
+.back .us img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; } /* keeps all three in when the card crops the photo */
 .back > :not(.us) { margin-inline: clamp(16px, 6cqw, 32px); }
 .back .text { font-size: clamp(14px, 3.6cqw, 17px); opacity: 1; }
 .back .roll-call { margin-bottom: clamp(12px, 4cqw, 24px); }
