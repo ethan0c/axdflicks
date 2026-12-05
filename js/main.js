@@ -352,7 +352,7 @@ function wireDarkroom() {
   const show = () => {
     const on = root.classList.contains('safe');
     btn.setAttribute('aria-pressed', on);
-    btn.querySelector('.label').textContent = on ? 'Lights on' : 'Darkroom';
+    btn.querySelector('.dark-label').textContent = on ? 'Lights on' : 'Darkroom';
   };
   btn.addEventListener('click', () => {
     const on = root.classList.toggle('safe');

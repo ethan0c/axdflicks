@@ -196,7 +196,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .foot .wm { height: var(--top); } /* flush to the left edge, like the header's */
 .foot { flex-wrap: wrap; row-gap: 4px; } /* on a very narrow phone the links drop under the name instead of pushing the page sideways */
 .foot-links { display: flex; align-items: center; gap: 24px; margin-left: auto; }
-.foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .dark { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .dark:hover, .foot a:hover { color: var(--i); }
 
