@@ -7,6 +7,7 @@
   --m: rgba(20, 20, 20, .55);   /* black at 55%: secondary text */
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
+  --paper: #ede6da;  /* the back of a print: warm photo paper, for the About card */
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
@@ -43,6 +44,7 @@
   --m: rgba(255, 90, 69, .6);
   --a: #ffb4a6;      /* the bulb itself: the name's label, the hover line */
   --hold: #1a0705;   /* blank paper */
+  --paper: #2a0d09;  /* the back of a print, under the safelight */
   --veil: rgba(13, 4, 3, .96);
   --safelight: rgb(255, 38, 22); /* laid over a black-and-white print, it turns the whites red and leaves the blacks black */
   --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%230d0403'/%3E%3C/svg%3E");
@@ -331,7 +333,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   justify-content: flex-end;
   gap: clamp(10px, 2.6cqh, 18px);
   padding: 0;
-  background: color-mix(in srgb, var(--i) 5%, var(--page)); /* no border: a faint tint sets the card apart from the wall */
+  background: var(--paper); /* no border: the back of the print is a warmer paper than the white wall */
   color: var(--i);
   cursor: pointer;
   pointer-events: none;
