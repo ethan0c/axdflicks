@@ -169,6 +169,7 @@ def main():
     FRAMES.write_bytes((text[:end] + "\n".join(new_lines) + "\n" + text[end:]).encode("utf-8"))
     print(f"{len(new_lines)} photo(s) added. Total frames: {count}.")
     # sys.executable = whichever Python is running this, so it works whether that's called python3, python or py
+    subprocess.run([sys.executable, str(ROOT / "tools" / "make_webp.py")], check=True)  # the lighter copies the site shows
     subprocess.run([sys.executable, str(ROOT / "tools" / "build_seo.py")], check=True)  # sitemap, llms.txt, structured data
     subprocess.run([sys.executable, str(ROOT / "tools" / "stamp.py")], check=True)  # so browsers fetch the new js/frames.js
 

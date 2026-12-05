@@ -26,7 +26,40 @@ const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its
 
 const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
-const src = (size, id) => `images/${size}/${pad(id)}.jpg`; // size: thumb, mid or full
+// size: thumb, mid or full. WebP, half the weight of the JPEG and no visible difference (tools/make_webp.py makes them).
+const src = (size, id) => `images/${size}/${pad(id)}.webp`;
+
+// A photo whose download fails or stalls (patchy phone signal, a slow moment at the host) tries again by itself, so nobody has to refresh:
+// after 1.5, 4, 10 and 20 seconds, then again whenever the connection comes back or the page comes back into view.
+// Each try asks for a fresh copy (?r=2), so a bad copy held anywhere on the way can't come back, and asks for the JPEG:
+// a browser that can't show WebP gets it at once.
+const RETRY_MS = [1500, 4000, 10000, 20000];
+const stuck = new Set(); // photos that are out of tries, waiting for the connection
+const fresh = (url, n) => `${url.split('?')[0].replace(/\.webp$/, '.jpg')}?r=${n}`;
+function tryAgain(img, count = true) {
+  const n = count ? (img.tries = (img.tries || 0) + 1) : 0;
+  if (img.srcset) img.srcset = img.srcset.split(', ').map((part) => { const [u, w] = part.split(' '); return `${fresh(u, n)} ${w}`; }).join(', ');
+  img.src = fresh(img.src, n);
+}
+function keepTrying(img) {
+  img.addEventListener('error', () => {
+    if (/\.webp/.test(img.currentSrc || img.src)) { tryAgain(img, false); return; } // straight to the JPEG; that doesn't use up a try
+    const n = img.tries || 0;
+    if (n < RETRY_MS.length) setTimeout(() => tryAgain(img), RETRY_MS[n]);
+    else stuck.add(img);
+  });
+  img.addEventListener('load', () => stuck.delete(img));
+  return img;
+}
+const unstick = () => { stuck.forEach((img) => { stuck.delete(img); img.tries = 0; tryAgain(img); }); };
+addEventListener('online', unstick);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) unstick(); });
+// A download can also hang without ever failing. Any photo on screen that still hasn't arrived after 15 seconds starts over.
+const stalled = 'IntersectionObserver' in window && new IntersectionObserver((seen) => seen.forEach((e) => {
+  const img = e.target;
+  clearTimeout(img.watch);
+  if (e.isIntersecting && !img.complete) img.watch = setTimeout(() => { if (!img.complete) tryAgain(img); }, 15000);
+}));
 const code = (id) => FRAMES[id - 1].code; // the frame's name on the site and in links: ST12 (js/frames.js)
 const codeHTML = (c) => c.replace(/\d+$/, '<b>$&</b>'); // ST<b>12</b>: on the film the number is the heavier part
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,8 +100,9 @@ function buildGallery() {
     if (f.at) img.style.objectPosition = f.at;
     if (ORDER.indexOf(id) < 3) img.fetchPriority = 'high'; // the first row comes first
     else if (ORDER.indexOf(id) > 5) img.loading = 'lazy';
-    img.addEventListener('load', () => img.classList.add('in'));
-    img.addEventListener('error', () => img.classList.add('in'));
+    img.addEventListener('load', () => img.classList.add('in')); // not on an error: it stays the pale grey box while it tries again
+    keepTrying(img);
+    if (stalled) stalled.observe(img);
     // Phones get the middle size, big screens the full one. A portrait file is narrower than its long edge.
     const width = (edge) => Math.round(f.w >= f.h ? edge : (edge * f.w) / f.h);
     img.sizes = '(max-width: 640px) 100vw, 50vw';
@@ -90,6 +124,25 @@ function buildGallery() {
 
 // Rows of three photos, or two when three would make the row too short (one or two on a phone).
 // A row's shape is its photos' shapes added up: the bigger the number, the shorter the row comes out.
+// Every photo on the wall starts loading the moment the site opens (during the start screen), in wall order, four at a time,
+// so each is already there when you scroll to it. Left to itself, the browser waits until a photo is nearly on screen.
+// The film strip's small prints follow. Not with Data Saver on: then each loads as it comes into view.
+function warmWall() {
+  if (navigator.connection?.saveData) return;
+  const queue = [...ORDER.map((id) => tiles[id - 1].querySelector('img')), ...frameButtons.filter(Boolean).map((b) => b.querySelector('img'))]
+    .filter((img) => img.loading === 'lazy');
+  const next = () => {
+    const img = queue.shift();
+    if (!img) return;
+    const done = () => { clearTimeout(wait); img.removeEventListener('load', done); img.removeEventListener('error', done); next(); };
+    const wait = setTimeout(done, 10000); // one slow photo doesn't hold up the rest
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+    img.loading = 'eager';
+  };
+  for (let i = 0; i < 4; i++) next();
+}
+
 function layRows() {
   const phone = matchMedia('(max-width: 640px)').matches;
   const rows = [];
@@ -158,6 +211,7 @@ function buildStrip() {
     btn.setAttribute('aria-label', `Enlarge frame ${f.code}: ${f.alt}`);
     btn.innerHTML = `<span class="gate"><img class="ph" src="${src('thumb', id)}" alt="" loading="lazy"></span><span class="code">${codeHTML(f.code)}</span>`;
     if (f.at) btn.querySelector('img').style.objectPosition = f.at;
+    keepTrying(btn.querySelector('img'));
     btn.addEventListener('click', () => select(id));
     strip.append(btn);
     frameButtons[id - 1] = btn;
@@ -242,10 +296,16 @@ function select(id, dir = 0, jump = false) {
     // Opening one: fetch it first and swap the moment it is ready, so the screen never goes blank.
     const sliding = dir !== 0 && !calm && viewerImg.src !== '';
     if (sliding) slideOut(dir);
+    // If it fails: the JPEG at once, then again after a moment, and again; then the smaller copy rather than leave the screen empty.
     const fetched = new Image();
-    fetched.onload = fetched.onerror = () => {
+    const fallbacks = [[fresh(full, 1), 0], [fresh(full, 2), 1500], [fresh(full, 3), 4000], [fresh(src('mid', id), 4), 0], [fresh(src('mid', id), 5), 8000]];
+    fetched.onerror = () => {
+      const [url, wait] = fallbacks.shift() || [];
+      if (url && state.sel === id) setTimeout(() => { if (state.sel === id) fetched.src = url; }, wait);
+    };
+    fetched.onload = () => {
       if (state.sel !== id) return; // a newer pick won
-      viewerImg.src = full;
+      viewerImg.src = fetched.src;
       viewerImg.alt = f.alt;
       if (sliding) slideIn(dir);
     };
@@ -566,7 +626,7 @@ function showPicks() {
   list.replaceChildren(...[...picks].map((id) => {
     const li = document.createElement('li');
     li.innerHTML = `<button type="button" class="pick" aria-label="Take ${code(id)} out"><img alt=""><span>${codeHTML(code(id))}</span></button>`;
-    li.querySelector('img').src = src('thumb', id);
+    keepTrying(li.querySelector('img')).src = src('thumb', id);
     li.querySelector('button').addEventListener('click', () => togglePick(id));
     return li;
   }));
@@ -624,6 +684,7 @@ function wireBooking() {
 pinToScreen();
 buildGallery();
 buildStrip();
+warmWall();
 wireViewer();
 wireModes();
 wireDarkroom();
