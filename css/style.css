@@ -556,7 +556,7 @@ input.field:focus-visible { outline: 0; }
    The line to write on stays in sight above the keyboard. */
 @media (pointer: coarse) {
   .drawer { top: 0; bottom: auto; transform: translateY(-100%); }
-  .top, .panel { translate: 0 var(--vv-top, 0px); } /* iPhones slide the page up under the keyboard: main.js keeps these on the visible top */
+  .booking .top, .booking .panel { translate: 0 var(--vv-top, 0px); } /* only while Book is open: iPhones slide the page up under the keyboard, and main.js keeps these on the visible top */
   .panel.open .drawer { transform: none; }
 }
 

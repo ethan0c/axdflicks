@@ -352,7 +352,15 @@ function setMode(mode) {
 function pinToScreen() {
   const vv = window.visualViewport;
   if (!vv) return;
-  const pin = () => root.style.setProperty('--vv-top', `${state.mode === 'book' ? Math.max(0, vv.offsetTop) : 0}px`);
+  const pin = () => {
+    // Only while Book is open, and only for the keyboard: zoomed in (scale above 1), Safari's own numbers are left alone.
+    const booking = state.mode === 'book' && Math.abs(vv.scale - 1) < 0.01;
+    root.classList.toggle('booking', booking);
+    root.style.setProperty('--vv-top', `${booking ? Math.max(0, Math.round(vv.offsetTop)) : 0}px`);
+    // iPhone Safari can leave the page offset from the screen after the keyboard or a zoom, so fixed things like the header
+    // hang partway down. Not zoomed and not booking, the screen and the page must line up: a scroll to where we are re-seats them.
+    if (!booking && Math.abs(vv.scale - 1) < 0.01 && vv.offsetTop > 1) scrollTo(scrollX, scrollY);
+  };
   vv.addEventListener('resize', pin);
   vv.addEventListener('scroll', pin);
   pinToScreen.now = pin;
