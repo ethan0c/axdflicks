@@ -350,17 +350,18 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   z-index: 2;
   pointer-events: none;
 }
-.back::after {
+.back::before { /* the sides go on first, the full height of the card */
   inset: var(--band-in);
-  background: var(--motif-t) top left / 24px var(--band) repeat-x, var(--motif-b) bottom left / 24px var(--band) repeat-x; /* css/motif.css, from tools/motif.py */
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% var(--band) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--band) no-repeat;
-  mask: linear-gradient(#000 0 0) top / 100% var(--band) no-repeat, linear-gradient(#000 0 0) bottom / 100% var(--band) no-repeat;
-}
-.back::before {
-  inset: calc(var(--band-in) + var(--band)) var(--band-in);
+  z-index: 2;
   background: var(--motif-l) top left / var(--band) 24px repeat-y, var(--motif-r) top right / var(--band) 24px repeat-y;
-  -webkit-mask: linear-gradient(#000 0 0) left / var(--band) 100% no-repeat, linear-gradient(#000 0 0) right / var(--band) 100% no-repeat;
-  mask: linear-gradient(#000 0 0) left / var(--band) 100% no-repeat, linear-gradient(#000 0 0) right / var(--band) 100% no-repeat;
+  transform: rotate(.2deg); /* pasted by hand: never quite square */
+}
+.back::after { /* then the top and bottom strips, stuck down over the ends of the sides like tape, a little longer and casting a soft shadow */
+  inset: var(--band-in) calc(var(--band-in) - 3px);
+  z-index: 3;
+  background: var(--motif-t) top left / 24px var(--band) repeat-x, var(--motif-b) bottom left / 24px var(--band) repeat-x; /* css/motif.css, from tools/motif.py */
+  filter: drop-shadow(0 1px 1.2px rgb(0 0 0 / .35));
+  transform: rotate(-.25deg);
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
