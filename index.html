@@ -3,17 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[AxDflicks] — photo studio</title>
-<meta name="description" content="[AxDflicks] is a photo studio run by Ade and David. Portraits, editorial and event photography.">
+<title>AxDflicks — portrait, editorial, street and event photography</title>
+<meta name="description" content="AxDflicks is Ade and David, two college photographers shooting portraits, editorial, street and events. See every frame, then book a shoot in one message.">
+<link rel="canonical" href="https://axdflicks.com/">
+<meta name="author" content="AxDflicks">
 <meta name="theme-color" content="#ffffff">
 <meta name="copyright" content="© AxDflicks. All rights reserved.">
-<!-- Asks AI image crawlers not to train on the photos. Only polite crawlers listen. -->
-<meta name="robots" content="noai, noimageai">
-<meta property="og:site_name" content="[AxDflicks]">
-<meta property="og:title" content="[AxDflicks] — photo studio">
-<meta property="og:description" content="Portraits, editorial and events, shot by Ade and David.">
-<meta property="og:image" content="https://ethan0c.github.io/axdflicks/images/full/03.jpg">
-<meta property="og:url" content="https://ethan0c.github.io/axdflicks/">
+<!-- Search engines may show the photos large in results. AI image crawlers are asked not to train on them (only polite crawlers listen). -->
+<meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai">
+<!-- How the link looks when shared: images/og.jpg is 1200 x 630 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AxDflicks">
+<meta property="og:title" content="AxDflicks — photo studio">
+<meta property="og:description" content="Portraits, editorial, street and events, shot by Ade and David. Book a shoot in one message.">
+<meta property="og:url" content="https://axdflicks.com/">
+<meta property="og:image" content="https://axdflicks.com/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The axdflicks name on its red label over three of their photos">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AxDflicks — photo studio">
+<meta name="twitter:description" content="Portraits, editorial, street and events, shot by Ade and David.">
+<meta name="twitter:image" content="https://axdflicks.com/images/og.jpg">
+<meta name="twitter:image:alt" content="The axdflicks name on its red label over three of their photos">
+<!-- For AI assistants: a plain summary of the studio and every photo (written by tools/build_seo.py) -->
+<link rel="alternate" type="text/plain" href="llms.txt" title="AxDflicks for AI assistants">
 <link rel="icon" href="images/icon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +41,721 @@
   // Run the film leader once per visit, and never for people who prefer reduced motion or who arrive on a link to About or Book.
   try { if (!sessionStorage.getItem('axd-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/^#(about|book)$/.test(location.hash)) document.documentElement.classList.add('loading'); } catch (e) {}
 </script>
+<!-- ld+json: written by tools/build_seo.py -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://axdflicks.com/#site",
+   "url": "https://axdflicks.com/",
+   "name": "AxDflicks",
+   "publisher": {
+    "@id": "https://axdflicks.com/#studio"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://axdflicks.com/#studio",
+   "name": "AxDflicks",
+   "alternateName": "AxD Flicks",
+   "url": "https://axdflicks.com/",
+   "description": "AxDflicks is a photo studio run by Ade and David, two college students who make photos together: portraits, editorial, street and event photography. One of them spots the shot, the other brings it to life, then they switch.",
+   "email": "AxDflicks@gmail.com",
+   "logo": "https://axdflicks.com/images/icon.png",
+   "image": "https://axdflicks.com/images/og.jpg",
+   "founder": [
+    {
+     "@type": "Person",
+     "name": "Ade"
+    },
+    {
+     "@type": "Person",
+     "name": "David"
+    }
+   ],
+   "knowsAbout": [
+    "Portrait photography",
+    "Editorial photography",
+    "Street photography",
+    "Event photography"
+   ],
+   "sameAs": [
+    "https://www.instagram.com/axdflicks/"
+   ]
+  },
+  {
+   "@type": "ImageGallery",
+   "@id": "https://axdflicks.com/#frames",
+   "url": "https://axdflicks.com/",
+   "name": "AxDflicks: frames",
+   "about": {
+    "@id": "https://axdflicks.com/#studio"
+   },
+   "image": [
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/01.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/01.jpg",
+     "url": "https://axdflicks.com/#frame-1",
+     "name": "Frame 1A",
+     "description": "Black and white portrait of a man in a bowler hat and suit",
+     "width": 1066,
+     "height": 1600,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/02.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/02.jpg",
+     "url": "https://axdflicks.com/#frame-2",
+     "name": "Frame 2A",
+     "description": "Black and white low-angle photo of a woman in a suit",
+     "width": 1068,
+     "height": 1600,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/03.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/03.jpg",
+     "url": "https://axdflicks.com/#frame-3",
+     "name": "Frame 3A",
+     "description": "Black and white photo of a man in a suit and hat leaning back against a concrete wall",
+     "width": 1066,
+     "height": 1600,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/04.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/04.jpg",
+     "url": "https://axdflicks.com/#frame-4",
+     "name": "Frame 4A",
+     "description": "Fisheye portrait of a woman in a grey blazer leaning into the lens",
+     "width": 1600,
+     "height": 1068,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/05.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/05.jpg",
+     "url": "https://axdflicks.com/#frame-5",
+     "name": "Frame 5A",
+     "description": "Woman in a dark suit leaning on a rail in a concrete stairwell",
+     "width": 1066,
+     "height": 1600,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/06.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/06.jpg",
+     "url": "https://axdflicks.com/#frame-6",
+     "name": "Frame 6A",
+     "description": "Woman reaching an open hand toward the lens",
+     "width": 1068,
+     "height": 1600,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/07.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/07.jpg",
+     "url": "https://axdflicks.com/#frame-7",
+     "name": "Frame 7A",
+     "description": "Close-up of a man in a blue hood covering his face with snowy gloves",
+     "width": 1600,
+     "height": 1048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/08.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/08.jpg",
+     "url": "https://axdflicks.com/#frame-8",
+     "name": "Frame 8A",
+     "description": "Low-key portrait of a man with locs, face half in shadow",
+     "width": 1066,
+     "height": 1600,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/09.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/09.jpg",
+     "url": "https://axdflicks.com/#frame-9",
+     "name": "Frame 9A",
+     "description": "Black and white photo of a man in shadow beside a metal shutter",
+     "width": 1600,
+     "height": 1038,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/10.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/10.jpg",
+     "url": "https://axdflicks.com/#frame-10",
+     "name": "Frame 10A",
+     "description": "Person in a red jacket and white scarf walking across a campus path",
+     "width": 1280,
+     "height": 1600,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/11.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/11.jpg",
+     "url": "https://axdflicks.com/#frame-11",
+     "name": "Frame 11A",
+     "description": "Group of students walking down outdoor steps in winter coats",
+     "width": 1280,
+     "height": 1600,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/12.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/12.jpg",
+     "url": "https://axdflicks.com/#frame-12",
+     "name": "Frame 12A",
+     "description": "Two people on a stage, one in a red gown, in front of red curtains",
+     "width": 959,
+     "height": 1600,
+     "genre": "Events",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/13.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/13.jpg",
+     "url": "https://axdflicks.com/#frame-13",
+     "name": "Frame 13A",
+     "description": "Hand on a lit DJ controller in the dark",
+     "width": 1167,
+     "height": 1600,
+     "genre": "Events",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/14.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/14.jpg",
+     "url": "https://axdflicks.com/#frame-14",
+     "name": "Frame 14A",
+     "description": "Two hands raised over a hidden face against a dark background",
+     "width": 1280,
+     "height": 1600,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/15.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/15.jpg",
+     "url": "https://axdflicks.com/#frame-15",
+     "name": "Frame 15A",
+     "description": "Man in a black suit in hard sunlight with a brick building behind",
+     "width": 1230,
+     "height": 1600,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/16.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/16.jpg",
+     "url": "https://axdflicks.com/#frame-16",
+     "name": "Frame 16A",
+     "description": "Woman in a leather jacket and jeans standing in dappled sunlight",
+     "width": 1280,
+     "height": 1600,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/17.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/17.jpg",
+     "url": "https://axdflicks.com/#frame-17",
+     "name": "Frame 17A",
+     "description": "Skater in a brown vest riding a ramp with a cigarette in his mouth, kids on bikes behind",
+     "width": 1341,
+     "height": 2048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/18.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/18.jpg",
+     "url": "https://axdflicks.com/#frame-18",
+     "name": "Frame 18A",
+     "description": "Black and white profile of a person in silhouette wearing a hoop earring",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/19.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/19.jpg",
+     "url": "https://axdflicks.com/#frame-19",
+     "name": "Frame 19A",
+     "description": "Four friends in bright punk outfits and dyed hair posing on a street at dusk",
+     "width": 1365,
+     "height": 2048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/20.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/20.jpg",
+     "url": "https://axdflicks.com/#frame-20",
+     "name": "Frame 20A",
+     "description": "Man with locs looking down from the dark beside a bank of white flowers",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/21.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/21.jpg",
+     "url": "https://axdflicks.com/#frame-21",
+     "name": "Frame 21A",
+     "description": "Skater in mid-air above a ramp with a crowd watching from the street below",
+     "width": 1638,
+     "height": 2048,
+     "genre": "Events",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/22.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/22.jpg",
+     "url": "https://axdflicks.com/#frame-22",
+     "name": "Frame 22A",
+     "description": "Graduate lying on the grass smiling, with a red stole, photos and keepsakes around her",
+     "width": 2048,
+     "height": 1536,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/23.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/23.jpg",
+     "url": "https://axdflicks.com/#frame-23",
+     "name": "Frame 23A",
+     "description": "Black and white flash photo of a man in a durag pulling his jacket open",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/24.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/24.jpg",
+     "url": "https://axdflicks.com/#frame-24",
+     "name": "Frame 24A",
+     "description": "Poster of a figure standing on an orange floor against black, with the word Boring",
+     "width": 1366,
+     "height": 2048,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/25.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/25.jpg",
+     "url": "https://axdflicks.com/#frame-25",
+     "name": "Frame 25A",
+     "description": "Black and white photo of a person in a patterned keffiyeh hood, face in shadow",
+     "width": 1638,
+     "height": 2048,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/26.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/26.jpg",
+     "url": "https://axdflicks.com/#frame-26",
+     "name": "Frame 26A",
+     "description": "A cow stretching its tongue up toward a raised hand",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/27.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/27.jpg",
+     "url": "https://axdflicks.com/#frame-27",
+     "name": "Frame 27A",
+     "description": "Close-up of an orange graduation tassel and medal on a red satin stole",
+     "width": 1536,
+     "height": 2048,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/28.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/28.jpg",
+     "url": "https://axdflicks.com/#frame-28",
+     "name": "Frame 28A",
+     "description": "Woman with locs and sunglasses holding a can in a crowd at dusk",
+     "width": 1365,
+     "height": 2048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/29.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/29.jpg",
+     "url": "https://axdflicks.com/#frame-29",
+     "name": "Frame 29A",
+     "description": "Dark silhouette of a person leaning into the corner of a concrete wall",
+     "width": 1365,
+     "height": 2048,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/30.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/30.jpg",
+     "url": "https://axdflicks.com/#frame-30",
+     "name": "Frame 30A",
+     "description": "Four friends laughing beside a parked car at night, lit by flash",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/31.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/31.jpg",
+     "url": "https://axdflicks.com/#frame-31",
+     "name": "Frame 31A",
+     "description": "Magazine-cover layout of a skater leaning over the lens holding a skateboard, titled AXD",
+     "width": 1470,
+     "height": 2048,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/32.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/32.jpg",
+     "url": "https://axdflicks.com/#frame-32",
+     "name": "Frame 32A",
+     "description": "Graduate in a gown and red stole laughing under an iron arch in bright sun",
+     "width": 1149,
+     "height": 2048,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/33.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/33.jpg",
+     "url": "https://axdflicks.com/#frame-33",
+     "name": "Frame 33A",
+     "description": "Orange bearded dragon sitting on the shoulder of a man",
+     "width": 1365,
+     "height": 2048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/34.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/34.jpg",
+     "url": "https://axdflicks.com/#frame-34",
+     "name": "Frame 34A",
+     "description": "Person in near darkness pointing both hands at the lens",
+     "width": 1365,
+     "height": 2048,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/35.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/35.jpg",
+     "url": "https://axdflicks.com/#frame-35",
+     "name": "Frame 35A",
+     "description": "Three white ducks swimming across red-brown water",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/36.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/36.jpg",
+     "url": "https://axdflicks.com/#frame-36",
+     "name": "Frame 36A",
+     "description": "Man in sunglasses and a white tank top smiling, half in shadow under trees",
+     "width": 1341,
+     "height": 2048,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/37.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/37.jpg",
+     "url": "https://axdflicks.com/#frame-37",
+     "name": "Frame 37A",
+     "description": "Hands resting on a black graduation cap beside a red stole on the grass",
+     "width": 2048,
+     "height": 883,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/38.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/38.jpg",
+     "url": "https://axdflicks.com/#frame-38",
+     "name": "Frame 38A",
+     "description": "Long-exposure blur of red and green light with faces dissolving into it",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Editorial",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/39.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/39.jpg",
+     "url": "https://axdflicks.com/#frame-39",
+     "name": "Frame 39A",
+     "description": "Close flash portrait of a young man looking down into the lens at dusk",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/40.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/40.jpg",
+     "url": "https://axdflicks.com/#frame-40",
+     "name": "Frame 40A",
+     "description": "Bonfire of stacked logs burning in a farmyard",
+     "width": 2048,
+     "height": 1365,
+     "genre": "Street",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    },
+    {
+     "@type": "ImageObject",
+     "contentUrl": "https://axdflicks.com/images/full/41.jpg",
+     "thumbnailUrl": "https://axdflicks.com/images/thumb/41.jpg",
+     "url": "https://axdflicks.com/#frame-41",
+     "name": "Frame 41A",
+     "description": "Wide, dark panorama of a person in a black jacket in profile in front of a hedge",
+     "width": 2048,
+     "height": 556,
+     "genre": "Portraits",
+     "creator": {
+      "@id": "https://axdflicks.com/#studio"
+     },
+     "creditText": "AxDflicks",
+     "copyrightNotice": "© AxDflicks. All rights reserved."
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /ld+json -->
 </head>
 <body>
 

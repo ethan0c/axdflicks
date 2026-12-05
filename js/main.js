@@ -37,9 +37,10 @@ function buildGallery() {
     btn.type = 'button';
     btn.className = 'tile';
     btn.setAttribute('aria-label', `Open frame ${id}: ${f.alt}`);
-    btn.innerHTML = '<span class="shot"><img class="ph" alt="" decoding="async"></span>';
+    btn.innerHTML = '<span class="shot"><img class="ph" decoding="async"></span>';
 
     const img = btn.querySelector('img');
+    img.alt = f.alt; // what the photo shows: search engines read it (screen readers hear the button's label instead)
     if (f.at) img.style.objectPosition = f.at;
     if (ORDER.indexOf(id) < 3) img.fetchPriority = 'high'; // the first row comes first
     else if (ORDER.indexOf(id) > 5) img.loading = 'lazy';

@@ -1,0 +1,18 @@
+# axdflicks.com
+# Search engines, and AI assistants looking things up for someone, are welcome.
+# Crawlers that collect photos and text to train AI models are not: the photos are © AxDflicks.
+
+User-agent: *
+Allow: /
+
+# AI training crawlers (each still lets its company's search and assistant bots in)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://axdflicks.com/sitemap.xml

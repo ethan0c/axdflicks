@@ -8,7 +8,7 @@
 
 Each photo is resized into images/full, images/mid and images/thumb, given the next frame
 number, and appended to js/frames.js. Originals are moved to images/inbox/done.
-Edit the `alt` text in js/frames.js afterwards to describe each photo.
+Edit the `alt` text in js/frames.js afterwards to describe each photo, then run tools/build_seo.py again.
 macOS only (uses the built-in `sips` tool).
 """
 import re
@@ -65,6 +65,7 @@ def main():
     end = text.rindex("];")
     FRAMES.write_text(text[:end] + "\n".join(new_lines) + "\n" + text[end:])
     print(f"{len(new_lines)} photo(s) added. Total frames: {count}.")
+    subprocess.run(["python3", str(ROOT / "tools" / "build_seo.py")], check=True)  # sitemap, llms.txt, structured data
 
 
 if __name__ == "__main__":
