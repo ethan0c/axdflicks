@@ -54,8 +54,8 @@
 <header class="top">
   <h1><a href="./" id="home" class="wm" aria-label="AxDflicks, back to all frames">axdflicks</a></h1>
   <nav class="nav" aria-label="Sections">
-    <a href="#frames" id="nav-frames" class="on"><em aria-hidden="true">▸01</em>Frames</a>
-    <a href="#about" data-mode="about"><em aria-hidden="true">▸02</em>About</a>
+    <a href="#frames" id="nav-frames" class="on">Frames</a>
+    <a href="#about" data-mode="about">About</a>
     <a class="ig" href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener" aria-label="AxDflicks on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
     <a href="#book" data-mode="book" class="bar">Book <span aria-hidden="true">→</span></a>
   </nav>
@@ -63,16 +63,7 @@
 
 <!-- Frames: every photo, under the header. This is the page. -->
 <main class="wall" id="frames" aria-label="All frames">
-  <!-- Filters: each kind of photo is a roll of film, with its exposure count -->
-  <div class="chips" role="group" aria-label="Filter frames">
-    <button type="button" class="chip on" data-filter="All" aria-pressed="true">All rolls<sup></sup></button>
-    <button type="button" class="chip" data-filter="Portraits" aria-pressed="false"><em aria-hidden="true">Roll 01</em>Portraits<sup></sup></button>
-    <button type="button" class="chip" data-filter="Editorial" aria-pressed="false"><em aria-hidden="true">Roll 02</em>Editorial<sup></sup></button>
-    <button type="button" class="chip" data-filter="Street" aria-pressed="false"><em aria-hidden="true">Roll 03</em>Street<sup></sup></button>
-    <button type="button" class="chip" data-filter="Events" aria-pressed="false"><em aria-hidden="true">Roll 04</em>Events<sup></sup></button>
-  </div>
-
-  <!-- Gallery: a justified grid, every photo in its own shape. Click one for the closeup. -->
+  <!-- Gallery: a justified grid, every photo in its own shape. Click one for the closeup. With a mouse, its number rides beside the pointer. -->
   <div class="gallery" id="gallery" aria-label="All frames"></div>
 
   <footer class="foot">
@@ -104,26 +95,27 @@
   </div>
 </section>
 
-<!-- About: a contact sheet from one shoot, and the credits, as at the end of a film. Opens under the header. -->
+<!-- About: a contact sheet from one shoot, and a print that turns over to the story. Opens under the header. -->
 <section class="panel about" id="about" aria-labelledby="about-title" tabindex="-1" hidden>
   <div class="about-in">
     <!-- The stills behind one photo: two crossed out, and the frame that made it. Filled in by main.js. -->
     <figure class="sheet">
-      <figcaption class="label"><span>Contact sheet · one shoot</span><span id="sheet-count"></span></figcaption>
+      <figcaption class="label"><span>Contact sheet</span><span id="sheet-count"></span></figcaption>
       <div class="sheet-rolls" id="sheet"></div>
     </figure>
-    <div class="credits">
-      <p class="label">▸02 About</p>
-      <h2 class="big" id="about-title">Two photographers,<br> one frame at a time.</h2>
-      <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
-      <dl class="roll-call">
-        <div><dt>A</dt><dd>Ade</dd></div>
-        <div><dt>D</dt><dd>David</dd></div>
-        <div><dt>Rolls</dt><dd>Portraits · Editorial · Street · Events</dd></div>
-        <div><dt>On the roll</dt><dd id="exp-count"></dd></div>
-        <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
-      </dl>
-      <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
+    <!-- The print: a photo from the wall that turns over; we're on the back. A new photo each time. -->
+    <div class="print" id="print" role="button" tabindex="0" aria-label="Turn the print over">
+      <div class="face front"><img class="ph" id="print-front" src="images/mid/03.jpg" alt=""><span class="print-code" id="print-code" aria-hidden="true"></span></div>
+      <div class="face back">
+        <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
+        <h2 class="big" id="about-title">Two photographers,<br> one frame at a time.</h2>
+        <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
+        <dl class="roll-call">
+          <div><dt>A</dt><dd>Ade</dd></div>
+          <div><dt>D</dt><dd>David</dd></div>
+          <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
+        </dl>
+      </div>
     </div>
   </div>
   <div class="panel-foot">
@@ -132,11 +124,10 @@
   </div>
 </section>
 
-<!-- Book: the last frames on the roll, then an empty one with your number on it. Pick the kind of shoot, add a note, send it by Instagram or email. -->
+<!-- Book: the last frames on the roll, then an empty one with your number on it. Add a date or a note, send it by Instagram or email. -->
 <section class="panel book" id="book" aria-labelledby="book-title" tabindex="-1" hidden>
   <div class="book-head">
     <div class="book-title">
-      <p class="label">▸03 Book</p>
       <h2 class="big" id="book-title">Book a frame.</h2>
       <p class="text">The next frame on the roll is yours.</p>
     </div>
@@ -144,15 +135,6 @@
   </div>
   <div class="strip book-roll" aria-hidden="true"><div class="strip-row" id="book-row"></div></div>
   <form class="order" id="book-form">
-    <div class="order-row">
-      <span class="label" id="kind-label">Kind of shoot</span>
-      <div class="picks" role="radiogroup" aria-labelledby="kind-label">
-        <button type="button" class="pick on" role="radio" aria-checked="true">Portraits</button>
-        <button type="button" class="pick" role="radio" aria-checked="false">Editorial</button>
-        <button type="button" class="pick" role="radio" aria-checked="false">Events</button>
-        <button type="button" class="pick" role="radio" aria-checked="false">Something else</button>
-      </div>
-    </div>
     <label class="order-row">
       <span class="label">Date / note</span>
       <input class="field" type="text" name="note" autocomplete="off" placeholder="Write it here" aria-label="Date or a note, if you have one">
@@ -161,7 +143,6 @@
   <div class="panel-foot">
     <div class="order-foot">
       <p class="said" id="book-said" aria-live="polite"></p>
-      <p class="label">Order no. <b id="order-no"></b> · axdflicks photo lab</p>
     </div>
     <div class="sends">
       <button type="submit" form="book-form" class="bar go line">Send by email <span aria-hidden="true">→</span></button>

@@ -12,7 +12,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const $ = (sel) => document.querySelector(sel);
 
 // mode: which panel is open ('home' for none). open: a closeup is showing.
-const state = { sel: 3, filter: 'All', mode: 'home', open: false };
+const state = { sel: 3, mode: 'home', open: false };
 const root = document.documentElement;
 const gallery = $('#gallery');
 const closeup = $('#viewer');
@@ -49,12 +49,7 @@ function buildGallery() {
     shot.className = 'shot';
     shot.append(img);
 
-    const cap = document.createElement('span');
-    cap.className = 'cap';
-    cap.setAttribute('aria-hidden', 'true');
-    cap.innerHTML = `<span>${id}A</span>`;
-
-    btn.append(shot, cap);
+    btn.append(shot);
     gallery.append(btn);
     btn.addEventListener('click', () => openCloseup(id));
     tiles.push(btn);
@@ -78,9 +73,9 @@ function revealTiles() {
   tiles.forEach((t) => io.observe(t));
 }
 
-// Show only the frames that pass the filter.
+// A frame marked `hide: true` stays off the wall and the strip.
 function layout() {
-  tiles.forEach((t, i) => { t.hidden = !matches(FRAMES[i]); });
+  [tiles, frameButtons].forEach((list) => list.forEach((b, i) => { b.hidden = !shown(FRAMES[i]); }));
 }
 
 // ---- Film strip (closeup only) -----------------------------------------
@@ -102,10 +97,9 @@ function buildStrip(row, buttons, pick) {
     btn.className = 'fr';
     btn.setAttribute('aria-label', `Enlarge frame ${id}: ${f.alt}`);
 
-    // Every frame on a roll is the same size (36 x 24mm). A portrait was shot with the camera turned, so it sits on its side.
+    // Every frame on the roll is the same size; a portrait is cropped to fit.
     const gate = document.createElement('span');
     gate.className = 'gate';
-    if (f.h > f.w) btn.classList.add('tall');
     const img = document.createElement('img');
     img.className = 'ph';
     img.src = `images/thumb/${pad(id)}.jpg`;
@@ -114,10 +108,10 @@ function buildStrip(row, buttons, pick) {
     if (f.at) img.style.objectPosition = f.at;
     gate.append(img);
 
-    // Edge print under the frame: its number, and every third frame the film stock, as on real film.
+    // Its number, under the frame.
     const code = document.createElement('span');
     code.className = 'code';
-    code.innerHTML = `<span>${id}A</span>${i % 3 === 1 ? '<span class="stock">AXDFLICKS 400</span>' : ''}`;
+    code.textContent = `${id}A`;
 
     btn.append(gate, code);
     btn.addEventListener('click', () => pick(id));
@@ -176,7 +170,6 @@ function closeCloseup() {
 
 // A frame marked `hide: true` in js/frames.js stays off the site everywhere.
 const shown = (f) => !f.hide;
-const matches = (f) => shown(f) && (state.filter === 'All' || f.cat === state.filter);
 
 // dir: which way the film moved (1 forward, -1 back, 0 straight to it). The new photo slides in from that side.
 function select(id, jump, dir = jump ? 0 : Math.sign(id - state.sel)) {
@@ -201,7 +194,7 @@ function select(id, jump, dir = jump ? 0 : Math.sign(id - state.sel)) {
     next.src = src;
   }
 
-  $('#viewer-info').textContent = `${id}A · ${f.cat}`;
+  $('#viewer-info').textContent = `${id}A`;
   mark(id);
   centre(frameButtons[id - 1], jump);
   syncHash();
@@ -229,26 +222,14 @@ function neighbour(from, dir) {
   let id = from;
   for (let k = 0; k < n; k++) {
     id = ((id - 1 + dir + n) % n) + 1;
-    if (matches(FRAMES[id - 1])) break;
+    if (shown(FRAMES[id - 1])) break;
   }
   return id;
 }
 
-// Step to the next or previous frame that passes the current filter.
+// Step to the next or previous frame.
 function step(dir) {
   select(neighbour(state.sel, dir), false, dir);
-}
-
-function setFilter(name) {
-  state.filter = name;
-  document.querySelectorAll('.chip').forEach((c) => {
-    const on = c.dataset.filter === name;
-    c.classList.toggle('on', on);
-    c.setAttribute('aria-pressed', on);
-  });
-  frameButtons.forEach((b, i) => { b.hidden = !matches(FRAMES[i]); });
-  layout();
-  if (state.open && !matches(FRAMES[state.sel - 1])) select(FRAMES.findIndex(matches) + 1, true);
 }
 
 function wireViewer() {
@@ -279,15 +260,6 @@ function wireViewer() {
     startX = null;
   });
 
-  // The rolls. Switching crossfades the wall, where the browser can.
-  document.querySelectorAll('[data-filter]').forEach((el) => {
-    el.addEventListener('click', () => {
-      if (el.dataset.filter === state.filter) return;
-      const go = () => setFilter(el.dataset.filter);
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
-    });
-  });
-
   // The photos can't be dragged out, or saved from the right-click or long-press menu.
   // This only slows people down: nothing in a browser can stop a screenshot.
   document.addEventListener('contextmenu', (e) => { if (e.target.closest('img, .shot, .viewer-photo, .cell, .fr')) e.preventDefault(); });
@@ -298,11 +270,25 @@ function wireViewer() {
 
 const MODES = ['home', 'about', 'book']; // 'home' means no panel is open
 const bookBar = $('.nav .bar');
+const print = $('#print');
+let flipTimer;
+
+// The print on About: a different photo every time it is dealt.
+let dealt = 0;
+function dealPrint() {
+  const pool = FRAMES.map((f, i) => i + 1).filter((id) => shown(FRAMES[id - 1]) && id !== dealt);
+  dealt = pool[Math.floor(Math.random() * pool.length)];
+  const img = $('#print-front');
+  img.src = `images/mid/${pad(dealt)}.jpg`;
+  img.style.objectPosition = FRAMES[dealt - 1].at || '';
+  $('#print-code').textContent = `${dealt}A`;
+}
 
 function setMode(mode) {
   if (!MODES.includes(mode)) mode = 'home';
   if (mode !== 'home') closeCloseup(); // the leader frame in the closeup opens About
   state.mode = mode;
+  clearTimeout(flipTimer);
 
   document.querySelectorAll('.panel').forEach((p) => {
     const show = p.id === mode;
@@ -325,6 +311,12 @@ function setMode(mode) {
   bookBar.querySelector('span').textContent = mode === 'book' ? '×' : '→';
   bookBar.setAttribute('aria-label', mode === 'book' ? 'Close Book' : 'Book');
   if (mode === 'book') showYours();
+  if (mode === 'about') {
+    // Start on a photo, then turn it over.
+    dealPrint();
+    print.classList.remove('flipped');
+    flipTimer = setTimeout(() => print.classList.add('flipped'), 700);
+  }
 
   syncLock();
   syncHash();
@@ -339,13 +331,17 @@ function wireModes() {
     });
   });
 
-  // Frames in the menu goes to the top of the wall. The name in the header does too, and shows every frame again.
+  // About: the print turns back and forth. Turning it to the words deals a new photo for the next turn.
+  const flip = () => { if (print.classList.toggle('flipped')) setTimeout(dealPrint, 450); };
+  print.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
+  print.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === print) { e.preventDefault(); flip(); } });
+
+  // Frames in the menu goes to the top of the wall. The name in the header does too.
   $('#nav-frames').addEventListener('click', (e) => { e.preventDefault(); closeCloseup(); setMode('home'); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#home').addEventListener('click', (e) => {
     e.preventDefault();
     closeCloseup();
     setMode('home');
-    setFilter('All');
     scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -396,7 +392,7 @@ function buildSheet() {
         cell.setAttribute('aria-label', `The frame that made it: ${SHEET.keep}A. Open it`);
         cell.addEventListener('click', () => { setMode('home'); openCloseup(SHEET.keep); });
       }
-      cell.innerHTML = `<span class="sheet-img"><img src="${it.src}" alt="" loading="lazy"${it.at ? ` style="object-position:${it.at}"` : ''}></span><span class="sheet-no">▸${it.keep ? `${SHEET.keep}A · the one` : n}</span>`;
+      cell.innerHTML = `<span class="sheet-img"><img src="${it.src}" alt="" loading="lazy"${it.at ? ` style="object-position:${it.at}"` : ''}></span><span class="sheet-no">${it.keep ? `${SHEET.keep}A` : n}</span>`;
       strip.append(cell);
     });
     box.append(strip);
@@ -404,14 +400,14 @@ function buildSheet() {
 }
 
 // Book's roll: the last three frames shot, then a blank one with the visitor's number on it, then unexposed film to the edge.
-const nextFrame = FRAMES.length + 1; // the next frame on the roll is theirs
+const nextFrame = FRAMES.length + 1; // the next frame on the roll is the visitor's
 function buildBookRoll() {
   const roll = $('#book-row');
   const fr = (cls, gate, code) => `<span class="fr${cls}"><span class="gate">${gate}</span><span class="code"><span>${code}</span></span></span>`;
   const last = FRAMES.map((f, i) => i + 1).filter((id) => shown(FRAMES[id - 1])).slice(-3);
   roll.innerHTML = last.map((id) => {
     const f = FRAMES[id - 1];
-    return fr(f.h > f.w ? ' tall' : '', `<img class="ph" src="images/thumb/${pad(id)}.jpg" alt="" loading="lazy"${f.at ? ` style="object-position:${f.at}"` : ''}>`, `${id}A`);
+    return fr('', `<img class="ph" src="images/thumb/${pad(id)}.jpg" alt="" loading="lazy"${f.at ? ` style="object-position:${f.at}"` : ''}>`, `${id}A`);
   }).join('')
     + fr(' yours', `<b>${nextFrame}A</b><small>Yours</small>`, `${nextFrame}A`)
     + [1, 2, 3, 4, 5].map((k) => fr(' blank', '', `${nextFrame + k}A`)).join('');
@@ -427,24 +423,14 @@ function showYours() {
 
 function wireBooking() {
   const form = $('#book-form');
-  const picks = [...form.querySelectorAll('.pick')];
   const said = $('#book-said');
-  $('#order-no').textContent = String(nextFrame).padStart(3, '0');
-  picks.forEach((b) => b.addEventListener('click', () => {
-    picks.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
-  }));
 
-  // The message both buttons send: the kind of shoot, plus the note if there is one.
-  const request = () => {
-    const type = picks.find((b) => b.classList.contains('on')).textContent;
-    const note = form.elements.note.value.trim();
-    const what = type === 'Something else' ? 'a shoot' : `${type === 'Events' ? 'an' : 'a'} ${type.toLowerCase()} shoot`;
-    return { type, text: [`Hi Ade and David, I'd like to book ${what}.`, note].filter(Boolean).join('\n\n') };
-  };
+  // The message both bars send: one line, plus the note if there is one.
+  const request = () => ['Hi Ade and David, I\'d like to book a shoot.', form.elements.note.value.trim()].filter(Boolean).join('\n\n');
 
   // Instagram cannot be handed a message, so copy it and open the chat ready to paste.
   $('#send-ig').addEventListener('click', () => {
-    const { text } = request();
+    const text = request();
     const copied = navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
     window.open(`https://ig.me/m/${INSTAGRAM}`, '_blank', 'noopener');
     copied.then((ok) => { said.textContent = ok ? 'Message copied. Paste it into the chat.' : `Message @${INSTAGRAM} on Instagram.`; });
@@ -452,28 +438,60 @@ function wireBooking() {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const { type, text } = request();
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Shoot request: ${type}`)}&body=${encodeURIComponent(text)}`;
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Shoot request')}&body=${encodeURIComponent(request())}`;
     said.textContent = `Nothing opened? Email ${EMAIL}`;
   });
+}
+
+// With a mouse: the frame's number rides beside the pointer on a small black label, and the photo leans toward the pointer.
+function wireTag() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tag = document.createElement('span');
+  tag.className = 'tag';
+  tag.setAttribute('aria-hidden', 'true');
+  document.body.append(tag);
+  let x = 0, y = 0, tx = 0, ty = 0, raf = 0, over = null;
+  const tick = () => {
+    x += (tx - x) * (calm ? 1 : .2); // it trails the pointer a little
+    y += (ty - y) * (calm ? 1 : .2);
+    tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .3 ? requestAnimationFrame(tick) : 0;
+  };
+  const leave = () => { over = null; tag.classList.remove('on'); };
+  gallery.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const tile = e.target.closest('.tile');
+    tx = e.clientX;
+    ty = e.clientY;
+    if (tile !== over) {
+      if (!over) { x = tx; y = ty; } // appear at the pointer, not fly in from where it last was
+      over = tile;
+      tag.classList.toggle('on', !!tile);
+      if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
+    }
+    if (tile && !calm) {
+      const r = tile.getBoundingClientRect();
+      tile.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      tile.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  gallery.addEventListener('pointerleave', leave);
+  addEventListener('scroll', leave, { passive: true }); // the photo under a still pointer changes as the page scrolls
 }
 
 buildGallery();
 buildSheet();
 buildBookRoll();
 buildStrip(row, frameButtons, select);
-$('#exp-count').textContent = `${FRAMES.filter(shown).length} exp`;
 
-// Show how many frames each roll holds.
-document.querySelectorAll('.chip').forEach((c) => {
-  const name = c.dataset.filter;
-  c.querySelector('sup').textContent = `${FRAMES.filter((f) => shown(f) && (name === 'All' || f.cat === name)).length} exp`; // exposures, as a film box counts them
-});
 wireViewer();
 wireModes();
 wireDarkroom();
 wireBooking();
-setFilter('All'); // also takes hidden frames off the wall and the strip
+wireTag();
+layout();
 
 // ---- Sound: a projector tick, only once the visitor asks for it ---------
 
@@ -634,14 +652,7 @@ function rollLeader(last) {
     img.alt = '';
     img.src = leaderSrc(id);
     if (FRAMES[id - 1].at) img.style.objectPosition = FRAMES[id - 1].at;
-    // Edge print in the border outside the sprocket holes: the frame number on one side, the stock on the other.
-    const num = document.createElement('span');
-    num.className = 'edge';
-    num.textContent = `▸${id}A`;
-    const stock = document.createElement('span');
-    stock.className = 'edge stock';
-    stock.textContent = 'AXDFLICKS 400';
-    cell.append(img, num, stock);
+    cell.append(img);
     return cell;
   }));
   big.hidden = true;
