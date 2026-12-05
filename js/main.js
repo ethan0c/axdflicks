@@ -160,10 +160,10 @@ function readHash() {
   setMode(location.hash.slice(1));
 }
 
-let opener; // what had focus when the closeup opened
+let opener; // the photo the closeup was opened from, by keyboard; focus goes back to it on close
 
 function openCloseup(id) {
-  if (!state.open) opener = document.activeElement;
+  if (!state.open) opener = document.activeElement.matches(':focus-visible') ? document.activeElement : null; // a mouse click leaves nothing to return to
   state.open = true;
   closeup.hidden = false;
   void closeup.offsetWidth; // let the closed state paint so the opening animates
@@ -179,7 +179,7 @@ function closeCloseup() {
   closeup.classList.remove('open');
   closeup.hidden = true;
   syncLock();
-  (opener && opener.isConnected ? opener : tiles[state.sel - 1]).focus({ preventScroll: true });
+  if (opener) opener.focus({ preventScroll: true });
   syncHash();
 }
 
@@ -283,6 +283,7 @@ function turnOver() {
 
 function turnBack() {
   if (!turned) return;
+  if (document.activeElement === about) about.blur();
   turned.classList.remove('flipped');
   about.classList.remove('on');
   turned = null;
@@ -393,6 +394,12 @@ wireDarkroom();
 wireBooking();
 wireTag();
 
+// After a mouse click, nothing keeps focus, so the red keyboard ring never turns up later when the keys are used to scroll.
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('a, button');
+  if (e.detail && el === document.activeElement) el.blur();
+});
+
 // ---- Start screen and film leader ---------------------------------------
 // Tap to roll: a strip of film runs up the screen, slows, and stops on one photo.
 // That photo then flies into the closeup, which opens around it; closing the closeup shows the wall.
@@ -460,7 +467,6 @@ function rollLeader(last, withSound) {
     big.hidden = false;
     root.classList.add('landing'); // hides the closeup's own photo until the flying one lands
     openCloseup(last);
-    opener = tiles[last - 1]; // closing it puts keyboard focus on that photo in the wall
     setTimeout(() => { loader.classList.add('settle'); place(big, landing(last)); }, 350);
     setTimeout(() => {
       root.classList.remove('loading', 'landing');

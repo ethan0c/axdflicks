@@ -121,6 +121,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .safe .stamp { filter: invert(1); }
 
 .nav { display: flex; align-items: stretch; gap: 26px; }
+/* Frames and About sit dead centre in the header, between the name in one corner and Book in the other */
+.nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a:hover, .nav a.on { color: var(--i); }
 .nav .ig { justify-content: center; min-width: 44px; margin: 0 -8px; color: var(--i); }
@@ -315,10 +317,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .back.on { pointer-events: auto; transform: none; transition: transform .2s cubic-bezier(.2, .7, .3, 1) .2s; }
 .back:focus-visible { outline-offset: -6px; }
-.back .stamp { position: absolute; top: clamp(14px, 5cqw, 28px); right: clamp(14px, 5cqw, 28px); }
+.back .us { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; } /* Ade and David, filling whatever room the words leave */
+.back .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.back .stamp { flex: none; margin-bottom: 4px; }
 .back .big { font-size: clamp(20px, 6.4cqw, 34px); }
 .back .text { max-width: 460px; }
 .back .roll-call { max-width: 460px; width: 100%; }
+@container (max-height: 470px) { .back .us { display: none; } } /* too short for a photo and the words */
 @container (max-height: 400px) { .back .stamp { display: none; } }
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
@@ -477,6 +482,7 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   :root { --logo: 15px; }
   .wm { padding: 0 14px; }
   .nav { gap: 16px; }
+  .nav .mid { gap: 16px; }
   .nav .bar { gap: 8px; padding: 0 12px 0 14px; }
   .top { gap: 8px; }
   .strip { --fr-h: 60px; }
