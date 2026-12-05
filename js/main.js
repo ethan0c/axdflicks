@@ -3,6 +3,7 @@
 
 const EMAIL = 'AxDflicks@gmail.com';
 const INSTAGRAM = 'axdflicks';
+const TEXT_TO = ['+17062545344', '+14705562569']; // "Text us" starts a group text to both of these
 // The frames that come first on the wall and run past on the film leader: the strongest and most varied, in this order.
 const LEADER = [17, 1, 19, 4, 22, 3, 12, 23, 26, 6, 21, 14, 27, 30, 2, 33, 16, 39, 10, 25, 38, 8, 24, 5];
 const ROLL_MS = 4600; // how long the film travels. audio/reel.mp3 is cut so its last click lands as the film stops.
@@ -393,6 +394,14 @@ function wireBooking() {
     const copied = navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
     window.open(`https://ig.me/m/${INSTAGRAM}`, '_blank', 'noopener');
     copied.then((ok) => { said.textContent = ok ? 'Copied. Paste it into the chat.' : `Message @${INSTAGRAM} on Instagram.`; });
+  });
+
+  // Text us (phones only): Messages opens with the request already written, to both numbers at once.
+  $('#send-text').addEventListener('click', () => {
+    const body = encodeURIComponent(request());
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    location.href = apple ? `sms://open?addresses=${TEXT_TO.join(',')}&body=${body}` : `sms:${TEXT_TO.join(',')}?body=${body}`;
+    said.textContent = '';
   });
 
   $('#send-email').addEventListener('click', () => {

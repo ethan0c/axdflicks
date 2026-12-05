@@ -389,6 +389,9 @@ input.field:focus-visible { outline: 0; }
 .ref span { font-size: 16px; line-height: 0; opacity: .7; }
 .aside { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0; font-size: var(--fs-s); }
 .said { margin: 0; opacity: .8; }
+.alts { display: flex; gap: 18px; }
+.text-us { display: none; } /* only on touch screens, which can send a text */
+@media (pointer: coarse) { .text-us { display: inline; } }
 .mail { min-height: 40px; padding: 0; border: 0; background: none; color: var(--page); font: inherit; opacity: .7; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
 .send {
   display: flex;
