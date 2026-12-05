@@ -95,24 +95,17 @@
   </div>
 </section>
 
-<!-- About: one photo in the wall turns over; we're on the back. main.js puts this card second in the wall. -->
-<template id="about-tpl">
-  <div class="tile about-tile" id="about" role="button" tabindex="0" aria-label="About AxDflicks: turn this photo over">
-    <div class="flip">
-      <span class="face front shot"><img class="ph in" id="about-front" src="images/bts/04.jpg" alt=""></span>
-      <div class="face back">
-        <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
-        <h2 class="big">Two photographers,<br> one frame at a time.</h2>
-        <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
-        <dl class="roll-call">
-          <div><dt>A</dt><dd>Ade</dd></div>
-          <div><dt>D</dt><dd>David</dd></div>
-          <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
-        </dl>
-      </div>
-    </div>
-  </div>
-</template>
+<!-- About: the photo nearest the middle of the screen turns over, and this is its back. main.js lays it over that photo. -->
+<div class="back" id="about" role="button" tabindex="0" aria-label="About AxDflicks. Turn the photo back over" hidden>
+  <img class="stamp" src="images/mark.png" width="900" height="827" alt="AxDflicks mark: two clasped hands between a hand-drawn A and D">
+  <h2 class="big">Two photographers,<br> one frame at a time.</h2>
+  <p class="text">We’re Ade and David, two college students who make photos together. One of us spots the shot, the other brings it to life. Then we switch.</p>
+  <dl class="roll-call">
+    <div><dt>A</dt><dd>Ade</dd></div>
+    <div><dt>D</dt><dd>David</dd></div>
+    <div><dt>Site by</dt><dd><a href="https://ocelabs.xyz" target="_blank" rel="noopener">ocelabs.xyz</a></dd></div>
+  </dl>
+</div>
 
 <!-- Book: a black strip rises at the foot of the wall, with one line to write on and two ways to send it -->
 <section class="panel book" id="book" aria-labelledby="book-title" tabindex="-1" hidden>

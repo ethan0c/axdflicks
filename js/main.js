@@ -36,7 +36,6 @@ function layRows() {
   const target = width / Math.min(phone ? width * .9 : width * .44, innerHeight * .74); // a row's shapes should add up to about this
   const items = [...gallery.querySelectorAll('.tile')].filter((t) => !t.hidden);
   const ar = items.map((t) => parseFloat(getComputedStyle(t).getPropertyValue('--ar')));
-  const solo = items.map((t) => phone && t.classList.contains('about-tile')); // the About photo needs a row to itself on a phone
   const best = [0];
   const from = [0];
   for (let i = 1; i <= items.length; i++) {
@@ -44,7 +43,6 @@ function layRows() {
     for (const n of sizes) {
       if (n > i || best[i - n] === Infinity) continue;
       const row = ar.slice(i - n, i);
-      if (n > 1 && solo.slice(i - n, i).some(Boolean)) continue;
       const off = row.reduce((a, b) => a + b, 0) - target;
       const cost = best[i - n] + off ** 2 * (off < 0 ? 3 : 1); // a row that comes out too tall is worse than one too short
       if (cost < best[i]) { best[i] = cost; from[i] = n; }
@@ -54,7 +52,7 @@ function layRows() {
   for (let i = items.length; i > 0; i -= from[i] || i) rows.unshift(items.slice(i - (from[i] || i), i));
   gallery.replaceChildren(...rows.map((row) => {
     const el = document.createElement('div');
-    el.className = 'row';
+    el.className = row.length > 1 ? 'row' : 'row solo';
     el.append(...row);
     return el;
   }));
@@ -91,11 +89,9 @@ function buildGallery() {
     tiles.push(btn);
   });
   gallery.append(...order.map((id) => tiles[id - 1]));
-  // About sits second in the wall: a photo that turns over.
-  gallery.children[0].after($('#about-tpl').content.firstElementChild.cloneNode(true));
   layRows();
   let wide = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; layRows(); } }); // not for a phone's address bar sliding away
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (state.mode === 'about') setMode('home'); layRows(); } }); // not for a phone's address bar sliding away
   revealTiles();
 }
 
@@ -309,41 +305,77 @@ function wireViewer() {
 }
 
 // ---- About and Book --------------------------------------------------------
-// About turns a photo over in the wall. Book raises a strip at the foot of the screen.
+// About turns over the photo nearest the middle of the screen, wherever you are on the wall. Book raises a strip at the foot of the screen.
 
 const MODES = ['home', 'about', 'book']; // 'home' means neither is open
 const bookBar = $('.nav .bar');
-const BTS = 11; // behind-the-scenes stills in images/bts/: the front of the About photo, a new one each time it turns back
-let still = 4;
+const about = $('#about'); // the back of the photo
+let turned = null; // the photo that is turned over
+let bookTimer;
+
+// The photo to turn over: the one nearest the middle of the screen that is big enough to hold the words.
+function nearestTile() {
+  const cx = innerWidth / 2;
+  const cy = ($('.top').offsetHeight + innerHeight) / 2;
+  let best = null;
+  let least = Infinity;
+  tiles.forEach((t) => {
+    const r = t.getBoundingClientRect();
+    if (!t.isConnected || r.width < 300 || r.height < 330) return;
+    const d = Math.abs(r.top + r.height / 2 - cy) * 2 + Math.abs(r.left + r.width / 2 - cx); // being level with the middle counts for more
+    if (d < least) { least = d; best = t; }
+  });
+  return best;
+}
+
+function turnBack() {
+  if (!turned) return;
+  turned.classList.remove('flipped');
+  about.classList.remove('on');
+  turned = null;
+}
+
+function turnOver() {
+  const tile = nearestTile();
+  if (!tile) return;
+  turnBack();
+  turned = tile;
+  // Lay the back exactly over the photo, in the photo's own row.
+  tile.parentNode.append(about);
+  about.style.left = `${tile.offsetLeft}px`;
+  about.style.width = `${tile.offsetWidth}px`;
+  about.hidden = false;
+  void about.offsetWidth; // let the closed state paint so the turn animates
+  tile.classList.add('flipped');
+  about.classList.add('on');
+  about.focus({ preventScroll: true });
+  // If part of it is off the screen, scroll just far enough to bring it in.
+  const r = tile.getBoundingClientRect();
+  const top = $('.top').offsetHeight + 12;
+  const by = r.top < top ? r.top - top : r.bottom > innerHeight - 12 ? Math.min(r.bottom - innerHeight + 12, r.top - top) : 0;
+  if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 
 function setMode(mode) {
   if (!MODES.includes(mode)) mode = 'home';
   if (mode !== 'home') closeCloseup(); // the leader frame in the closeup opens About
-  const was = state.mode;
   state.mode = mode;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Book rises from the foot of the screen, and sinks back the same way.
   const book = $('#book');
-  book.classList.remove('open');
-  book.hidden = mode !== 'book';
+  clearTimeout(bookTimer);
   if (mode === 'book') {
+    book.hidden = false;
     void book.offsetWidth; // let the closed state paint so the opening animates
     book.classList.add('open');
     book.querySelector('input').focus({ preventScroll: true });
+  } else if (!book.hidden) {
+    book.classList.remove('open');
+    bookTimer = setTimeout(() => { book.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500);
   }
 
-  const about = $('#about');
-  about.classList.toggle('flipped', mode === 'about');
-  if (mode === 'about') {
-    const r = about.getBoundingClientRect();
-    const top = $('.top').offsetHeight;
-    scrollTo({ top: scrollY + r.top - top - Math.max(12, (innerHeight - top - r.height) / 2), behavior: calm ? 'auto' : 'smooth' }); // centred under the header
-    about.focus({ preventScroll: true });
-  } else if (was === 'about') {
-    // Once it has turned back, put a different still on the front for next time.
-    still = (still % BTS) + 1;
-    setTimeout(() => { if (state.mode !== 'about') $('#about-front').src = `images/bts/${pad(still)}.jpg`; }, 50);
-  }
+  if (mode === 'about') turnOver(); else turnBack();
+  if (mode === 'about' && !turned) state.mode = mode = 'home'; // nothing to turn over
 
   // The header shows where you are: the section in black, and Book's arrow turns to a × while it is open.
   $('#nav-frames').classList.toggle('on', mode === 'home');
@@ -367,11 +399,9 @@ function wireModes() {
     });
   });
 
-  // The About photo turns over and back with a tap. Scrolled out of sight, it turns back by itself.
-  const about = $('#about');
-  const turn = () => setMode(state.mode === 'about' ? 'home' : 'about');
-  about.addEventListener('click', (e) => { if (!e.target.closest('a')) turn(); });
-  about.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === about) { e.preventDefault(); turn(); } });
+  // The turned photo turns back with a tap. Scrolled out of sight, it turns back by itself.
+  about.addEventListener('click', (e) => { if (!e.target.closest('a')) setMode('home'); });
+  about.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === about) { e.preventDefault(); setMode('home'); } });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'about') setMode('home'); }).observe(about);
 
   // A tap on the dimmed wall behind Book closes it.
@@ -435,7 +465,7 @@ function wireBooking() {
   });
 }
 
-// With a mouse: the frame's number rides beside the pointer on a small black label, and the photo leans toward the pointer.
+// With a mouse: the frame's number rides beside the pointer on a small red label. The photo itself stays put.
 function wireTag() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -453,7 +483,7 @@ function wireTag() {
   const leave = () => { over = null; tag.classList.remove('on'); };
   gallery.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const tile = e.target.closest('.tile:not(.about-tile)');
+    const tile = e.target.closest('.tile');
     tx = e.clientX;
     ty = e.clientY;
     if (tile !== over) {
@@ -461,11 +491,6 @@ function wireTag() {
       over = tile;
       tag.classList.toggle('on', !!tile);
       if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
-    }
-    if (tile && !calm) {
-      const r = tile.getBoundingClientRect();
-      tile.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-      tile.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
     }
     if (!raf) raf = requestAnimationFrame(tick);
   });

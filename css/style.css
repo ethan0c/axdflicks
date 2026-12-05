@@ -144,8 +144,8 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: var(--gap) var(--gap) 0;
   min-height: 60svh;
 }
-.row { display: flex; gap: var(--gap); }
-.row > :only-child { flex-grow: 1; } /* alone in its row (phones only), a photo takes the full width */
+.row { position: relative; display: flex; gap: var(--gap); }
+.row.solo .tile { flex-grow: 1; } /* alone in its row (phones only), a photo takes the full width */
 .tile {
   flex: var(--ar) 1 0; /* a share of the row in proportion to its shape, so every photo in the row comes out the same height */
   min-width: 0;
@@ -163,14 +163,13 @@ button { -webkit-tap-highlight-color: transparent; }
 .reveal .tile { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .reveal .tile.seen { opacity: 1; transform: none; }
 .shot { position: relative; display: block; aspect-ratio: var(--ar); background: var(--hold); overflow: hidden; }
-.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s, transform .7s var(--ease); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
 .tile img.in { opacity: 1; }
 .tile:focus-visible { outline-offset: 3px; }
-/* With a mouse: the photo under the pointer grows a touch and leans toward it (--px and --py, set in wireTag),
-   and the frame's number rides beside the pointer on a small black label. Nothing else on the wall changes. */
-@media (hover: hover) and (pointer: fine) {
-  .tile:hover img { transform: scale(1.07) translate(calc(var(--px, 0) * -3%), calc(var(--py, 0) * -3%)); }
-}
+/* With a mouse: the photo under the pointer gets a red line round it and stays exactly where it is,
+   and its frame number rides beside the pointer on a small red label. Nothing else on the wall changes. */
+.shot::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--a); opacity: 0; transition: opacity .2s; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .tile:hover .shot::after { opacity: 1; } }
 .tag {
   position: fixed;
   top: 0;
@@ -178,7 +177,7 @@ button { -webkit-tap-highlight-color: transparent; }
   z-index: 8;
   margin: 16px 0 0 16px;
   padding: 7px 10px 6px;
-  background: var(--i);
+  background: var(--a);
   color: var(--page);
   font-size: var(--fs-s);
   letter-spacing: .1em;
@@ -295,15 +294,38 @@ button { -webkit-tap-highlight-color: transparent; }
 .fr.picked .gate { outline-color: #fff; }
 .fr.picked .code { color: #fff; }
 
-/* ---- About: one photo in the wall turns over. A still of us at work on the front, the story on the back. ---- */
+/* ---- About: the photo nearest the middle of the screen turns over, and the story is on its back. ----
+   The turn is two halves: the photo swings edge-on, then the back swings in from edge-on. Turning back runs the same in reverse. */
 
-.tile.about-tile { --ar: .8; perspective: 1400px; cursor: pointer; }
-.flip { position: relative; display: block; aspect-ratio: 4 / 5; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
-.about-tile.flipped .flip { transform: rotateY(180deg); }
-.about-tile .face { position: absolute; inset: 0; aspect-ratio: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.about-tile .back { display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(10px, 1.2vw, 18px); padding: clamp(16px, 2.4vw, 36px); border: 1.5px solid var(--i); background: var(--page); color: var(--i); font-size: var(--fs); text-align: left; transform: rotateY(180deg); }
-.about-tile .back .stamp { inset: clamp(14px, 2vw, 28px) clamp(14px, 2vw, 28px) auto auto; width: var(--stamp); height: auto; opacity: 1; object-fit: contain; }
-.back .big { font-size: clamp(20px, 2.3vw, 34px); }
+.tile .shot { transition: transform .3s cubic-bezier(.2, .7, .3, 1) .3s; }
+.tile.flipped { pointer-events: none; }
+.tile.flipped .shot { transform: perspective(1400px) rotateY(90deg); transition: transform .3s cubic-bezier(.6, 0, .8, .4); }
+.back {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(8px, 2.6cqh, 18px);
+  padding: clamp(16px, 6cqw, 36px);
+  border: 1.5px solid var(--i);
+  background: var(--page);
+  color: var(--i);
+  cursor: pointer;
+  pointer-events: none;
+  transform: perspective(1400px) rotateY(-90deg);
+  transition: transform .3s cubic-bezier(.6, 0, .8, .4);
+}
+.back.on { pointer-events: auto; transform: none; transition: transform .3s cubic-bezier(.2, .7, .3, 1) .3s; }
+.back:focus-visible { outline-offset: -6px; }
+.back .stamp { position: absolute; top: clamp(14px, 5cqw, 28px); right: clamp(14px, 5cqw, 28px); }
+.back .big { font-size: clamp(20px, 6.4cqw, 34px); }
+.back .text { max-width: 460px; }
+.back .roll-call { max-width: 460px; width: 100%; }
+@container (max-height: 400px) { .back .stamp { display: none; } }
 .big { margin: 0; font-size: var(--fs-l); font-weight: var(--w); line-height: 1.06; letter-spacing: -.01em; }
 .text { margin: 0; line-height: 1.55; opacity: .8; }
 .label { display: block; margin: 0; font-size: var(--fs-s); letter-spacing: .14em; opacity: .7; }
@@ -469,7 +491,6 @@ input.field:focus-visible { outline: 0; border-bottom-width: 2px; }
   .strip { --fr-h: 60px; }
   .viewer-photo { margin-top: 52px; }
   .start .start-roll { width: calc(100% - 48px); }
-  .back .big { font-size: 26px; }
   .drawer { grid-template-columns: 1fr; gap: 0; padding: 22px 16px 0; }
   .sends { margin: 8px -16px 0; }
   .send { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--page) 35%, transparent); }
