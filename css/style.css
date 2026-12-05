@@ -222,7 +222,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* Book now, from a photo: the message says "something like this one". Top right, the same block in the same place as the header's Book now. */
 .book-this { position: absolute; top: 0; right: 0; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: var(--corner); height: 56px; padding: 0; border: 0; background-color: var(--i); color: var(--page); font: inherit; cursor: pointer; }
 .book-this b { font-weight: inherit; }
-.viewer-photo { position: relative; flex: 1; min-height: 0; margin: 56px var(--pad) 0; touch-action: pan-y; }
+.viewer-photo { position: relative; flex: 1; min-height: 0; margin: calc(var(--top) + 8px) var(--pad) 0; touch-action: pan-y; }
 .viewer-photo img {
   position: absolute;
   inset: 0;
