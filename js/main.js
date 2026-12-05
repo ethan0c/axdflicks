@@ -479,6 +479,20 @@ const takeStop = () => 1 + Math.floor(Math.random() * FRAMES.length); // where t
 // The frames on the strip, in order, ending on the one it stops on.
 const leaderRun = (last) => LEADER.filter((id) => id !== last).concat(last);
 const place = (el, r) => Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+const FLY_MS = 750; // the stopped frame's flight from the film to the closeup
+
+// The flying photo is laid out once, at its landing place and size, and only transform and clip-path move it,
+// which phones can animate smoothly. This works out where it starts: shrunk and cropped to exactly what the stopped frame shows.
+function takeOff(land, cell, at) {
+  const [px, py] = (at || '50% 30%').split(' ').map((v) => parseFloat(v) / 100); // the frame's crop, as on the film
+  const s = Math.max(cell.width / land.width, cell.height / land.height);
+  const ox = (land.width * s - cell.width) * px; // where the crop begins, in the shrunk photo
+  const oy = (land.height * s - cell.height) * py;
+  return {
+    transform: `translate(${cell.left - land.left - ox}px, ${cell.top - land.top - oy}px) scale(${s})`,
+    clipPath: `inset(${oy / s}px ${land.width - (ox + cell.width) / s}px ${land.height - (oy + cell.height) / s}px ${ox / s}px)`,
+  };
+}
 
 // Where a photo sits in the open closeup: as big as fits in the photo area, centred.
 function landing(id) {
@@ -527,23 +541,43 @@ function rollLeader(last, withSound) {
   // The sound must never stop the film: Safari on iPhone can refuse to rewind or play a sound it hasn't loaded yet.
   if (withSound) { try { reel.currentTime = 0; } catch (e) { /* not loaded yet: it plays from the start anyway */ } reel.play()?.catch?.(() => {}); }
 
-  // The film has stopped: the closeup opens underneath, the stopped frame flies to its place there, and the dark lifts.
+  // The film has stopped: the stopped frame lifts off the film at once and flies to its place in the closeup, opening underneath,
+  // while the film drops away and the dark lifts. Nothing waits, and the film is gone before the closeup shows through.
   const settle = () => {
     loader.onclick = null;
-    big.src = src('full', last);
-    big.style.objectPosition = FRAMES[last - 1].at || '';
-    place(big, stopCell.getBoundingClientRect());
-    big.hidden = false;
+    const cell = stopCell.getBoundingClientRect();
     root.classList.add('landing'); // hides the closeup's own photo until the flying one lands
     openCloseup(last);
-    setTimeout(() => { loader.classList.add('settle'); place(big, landing(last)); }, 350);
-    setTimeout(() => {
+    const land = landing(last);
+    // The middle size is already loaded (it was on the film), so it flies at once; the full size takes over when it arrives.
+    big.src = src('mid', last);
+    const sharp = new Image();
+    sharp.onload = () => { if (!big.hidden) big.src = sharp.src; };
+    sharp.src = src('full', last);
+    place(big, land);
+    Object.assign(big.style, { transition: 'none', ...takeOff(land, cell, FRAMES[last - 1].at) });
+    big.hidden = false;
+    film.style.transition = 'opacity .18s ease-out';
+    loader.classList.add('lift'); // the film drops away behind the frame
+    void big.offsetWidth; // let the start paint so the flight animates
+    requestAnimationFrame(() => {
+      loader.classList.add('settle'); // the dark lifts
+      Object.assign(big.style, { transition: '', transform: 'none', clipPath: 'inset(0)' });
+    });
+    // Landed: hand over to the closeup's own photo, but only once it is ready, so the swap can't flash.
+    const gaveUp = Date.now() + FLY_MS + 4000; // a photo that never loads mustn't hold the screen forever
+    const handOver = () => {
+      const ready = viewerImg.complete && viewerImg.naturalWidth && viewerImg.src.endsWith(src('full', last));
+      if (!ready && Date.now() < gaveUp) { setTimeout(handOver, 50); return; }
+      viewerImg.classList.remove('enter'); // it is already in place: no slide-in on top of the landing
       root.classList.remove('loading', 'landing');
-      loader.classList.remove('settle');
+      loader.classList.remove('settle', 'lift');
       film.replaceChildren();
       big.hidden = true;
+      big.removeAttribute('style');
       rolling = false;
-    }, 1350);
+    };
+    setTimeout(handOver, calm ? 0 : FLY_MS);
     try { sessionStorage.setItem('axd-seen', '1'); } catch (e) { /* private mode */ }
   };
 

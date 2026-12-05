@@ -453,9 +453,10 @@ input.field:focus-visible { outline: 0; }
 .cell { position: relative; flex: none; width: var(--cell-w); height: var(--cell-h); background: var(--film); }
 .cell img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* The stopped frame flies from its place on the strip to its place in the closeup, while the dark lifts off the closeup underneath */
-#leader-img { position: absolute; z-index: 2; object-fit: cover; object-position: 50% 30%; transition: left .9s cubic-bezier(.7, 0, .2, 1), top .9s cubic-bezier(.7, 0, .2, 1), width .9s cubic-bezier(.7, 0, .2, 1), height .9s cubic-bezier(.7, 0, .2, 1); }
-.loader.settle { background: transparent; }
-.loader.settle .film { opacity: 0; }
+/* main.js lays it out once where it lands, and moves it there with transform and clip-path alone, so phones animate it smoothly */
+#leader-img { position: absolute; z-index: 2; max-width: none; object-fit: fill; transform-origin: 0 0; will-change: transform, clip-path; transition: transform .75s cubic-bezier(.65, 0, .2, 1), clip-path .75s cubic-bezier(.65, 0, .2, 1); }
+.loader.lift .film { opacity: 0; transition: opacity .18s ease-out; } /* the film drops away the moment the frame lifts off it */
+.loader.settle { background: transparent; transition: background .55s ease .2s; } /* then the dark lifts, once the photo is on its way */
 .landing .viewer-photo img { visibility: hidden; } /* the flying photo stands in for it until it lands */
 @media (orientation: portrait) { .loading .loader { --cell-w: min(56vw, 300px); } }
 
