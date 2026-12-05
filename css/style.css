@@ -7,6 +7,7 @@
   --m: rgba(20, 20, 20, .55);   /* black at 55%: secondary text */
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
+  --grid: rgba(20, 20, 20, .12);  /* black at 12%: the lines of the start screen's grid on touch screens */
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
@@ -43,6 +44,7 @@
   --m: rgba(255, 90, 69, .6);
   --a: #ffb4a6;      /* the bulb itself: the name's label, the hover line */
   --hold: #1a0705;   /* blank paper */
+  --grid: rgba(255, 90, 69, .16);
   --veil: rgba(13, 4, 3, .96);
   --safelight: rgb(255, 38, 22); /* laid over a black-and-white print, it turns the whites red and leaves the blacks black */
   --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%230d0403'/%3E%3C/svg%3E");
@@ -121,7 +123,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .nav .mid { position: absolute; left: 50%; top: 0; bottom: 0; display: flex; gap: 28px; transform: translateX(-50%); }
 /* Roll plays the film leader again, from wherever you are; it sits with the sections so people find it */
 /* Roll gets a small red play mark, so it reads as something to press. It stays grey like the sections: black means the one you're in. */
-.play { display: inline-block; margin-right: 6px; color: var(--a); font-size: 9px; vertical-align: 1px; transition: transform .15s var(--ease); }
+.nav .mid #reroll { display: inline-flex; align-items: center; gap: 7px; }
+.play { flex: none; width: 7px; height: 8px; background: var(--a); clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform .15s var(--ease); } /* drawn, not a text character, so it is sharp at any size */
 .nav .mid button { padding: 0; border: 0; background: none; color: var(--m); font: inherit; cursor: pointer; transition: color .1s; }
 .nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--m); text-decoration: none; transition: color .1s; }
 .nav a.on { color: var(--i); }
@@ -475,8 +478,8 @@ input.field:focus-visible { outline: 0; }
 }
 /* On touch screens: a big grid of blank cards in faint lines. A few at a time turn over to show a photo, then turn back. */
 .flips { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); overflow: hidden; pointer-events: none; }
-.flip { position: relative; perspective: 900px; box-shadow: 1px 1px 0 var(--hold); } /* the lines: each card draws its own right and bottom edge */
-.flip .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s var(--ease); }
+.flip { position: relative; perspective: 900px; box-shadow: 1px 1px 0 var(--grid); } /* the lines: each card draws its own right and bottom edge */
+.flip .card { position: absolute; inset: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .75s var(--ease); }
 .flip.on .card { transform: rotateY(180deg); }
 .flip.tip.on .card { transform: rotateX(180deg); }
 .flip .face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
@@ -549,6 +552,7 @@ input.field:focus-visible { outline: 0; }
    The line to write on stays in sight above the keyboard. */
 @media (pointer: coarse) {
   .drawer { top: 0; bottom: auto; transform: translateY(-100%); }
+  .top, .panel { translate: 0 var(--vv-top, 0px); } /* iPhones slide the page up under the keyboard: main.js keeps these on the visible top */
   .panel.open .drawer { transform: none; }
 }
 

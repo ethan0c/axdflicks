@@ -344,6 +344,18 @@ function setMode(mode) {
 
   syncLock();
   syncHash();
+  pinToScreen.now?.();
+}
+
+// When the keyboard comes up, iPhones slide what you see up the page, and the header and Book would go with it.
+// While Book is open, keep both pinned to the top of what is actually on screen.
+function pinToScreen() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const pin = () => root.style.setProperty('--vv-top', `${state.mode === 'book' ? Math.max(0, vv.offsetTop) : 0}px`);
+  vv.addEventListener('resize', pin);
+  vv.addEventListener('scroll', pin);
+  pinToScreen.now = pin;
 }
 
 function wireModes() {
@@ -441,6 +453,7 @@ function showRef() {
   }
 }
 
+pinToScreen();
 buildGallery();
 buildStrip();
 wireViewer();
