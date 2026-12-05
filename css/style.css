@@ -216,8 +216,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   color: var(--a);
   font-size: 26px; line-height: 1;
   cursor: pointer;
-  transition: transform .2s var(--ease);
 }
+/* Only the × turns, round its own centre: the button and its focus ring stay put */
+.close .turn { display: inline-block; transition: transform .2s var(--ease); }
 /* Book now, from a photo: the message says "something like this one". Top right, the same block in the same place as the header's Book now. */
 .book-this { position: absolute; top: 0; right: 0; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: var(--corner); height: 56px; padding: 0; border: 0; background-color: var(--i); color: var(--page); font: inherit; cursor: pointer; }
 .book-this b { font-weight: inherit; }
@@ -541,7 +542,7 @@ input.field:focus-visible { outline: 0; }
   .safe .tile:hover img, .safe .fr:hover img { filter: none; } /* Darkroom: the print under the pointer comes into the light */
   .safe .tile:hover .shot::before, .safe .fr:hover .gate::after { opacity: 0; }
   .dark:hover, .roll-call a:hover { color: var(--a); }
-  .close:hover { transform: rotate(90deg); }
+  .close:hover .turn { transform: rotate(90deg); }
   #next:hover { transform: translateX(3px); }
   #prev:hover { transform: translateX(-3px); }
   .fr:hover .code { opacity: 1; }
