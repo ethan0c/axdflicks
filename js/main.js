@@ -189,6 +189,24 @@ function openCloseup(id) {
   syncLock();
   select(id, 0, true);
   $('#viewer-close').focus({ preventScroll: true });
+  setTimeout(hintSwipe, 900);
+}
+
+// Phones have no arrows in the closeup: the first two times it opens, the photo gives a little sideways nudge to say it swipes.
+// Once someone has swiped or tapped through, it never nudges again.
+const HINT = 'axd-swipe-hint';
+const phone = matchMedia('(max-width: 640px) and (pointer: coarse)');
+const hinted = () => { try { return +localStorage.getItem(HINT) || 0; } catch (e) { return 99; } };
+const stopHints = () => { try { localStorage.setItem(HINT, '99'); } catch (e) { /* private browsing: no hints, no harm */ } };
+function hintSwipe() {
+  if (!state.open || calm || !phone.matches || hinted() >= 2) return;
+  if (document.documentElement.classList.contains('landing')) { setTimeout(hintSwipe, 600); return; } // the photo is still flying in from the roll
+  try { localStorage.setItem(HINT, String(hinted() + 1)); } catch (e) { return; }
+  const box = $('.viewer-photo');
+  box.classList.remove('nudge');
+  void box.offsetWidth;
+  box.classList.add('nudge');
+  box.addEventListener('animationend', () => box.classList.remove('nudge'), { once: true });
 }
 
 function closeCloseup() {
@@ -237,7 +255,7 @@ function select(id, dir = 0, jump = false) {
 
 // The frame after (dir 1) or before (dir -1) this one; the roll runs round.
 const next = (id, dir) => ((id - 1 + dir + FRAMES.length) % FRAMES.length) + 1;
-const step = (dir) => select(next(state.sel, dir), dir);
+const step = (dir) => { stopHints(); select(next(state.sel, dir), dir); };
 
 function wireViewer() {
   $('#prev').addEventListener('click', () => step(-1));

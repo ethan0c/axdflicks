@@ -280,7 +280,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .fr .gate { position: relative; display: block; width: calc(var(--fr-h) * 1.5); height: var(--fr-h); overflow: hidden; outline: 2px solid transparent; outline-offset: 0; transition: outline-color .08s; } /* every frame the same 3:2 */
 .fr .gate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fr .code { display: block; padding: 14px 0 8px; letter-spacing: .14em; opacity: 0; transition: opacity .08s; } /* only the frame you're on, or point at, shows its number */
+.fr .code { display: block; padding: 14px 0 8px; text-align: center; letter-spacing: .14em; opacity: 0; transition: opacity .08s; } /* only the frame you're on, or point at, shows its number */
 .fr.picked .code, .fr.leader .code { opacity: 1; }
 .fr.leader { color: var(--on-film); }
 /* .fr.leader: the blank leader at the head of the roll; the white mark on it is enough to tell it apart */
@@ -565,6 +565,8 @@ input.field:focus-visible { outline: 0; }
   /* No arrows: a swipe on the photo or a tap on the film changes frame, and the photo gets their row. The frame's number is on the film. */
   .viewer-bar { padding: 0; }
   .viewer-ctrl { display: none; }
+  .viewer-photo.nudge { animation: nudge 1.1s var(--ease) both; } /* js/main.js: the first times the closeup opens, to say it swipes */
+  @keyframes nudge { 0%, 100% { transform: none; } 30% { transform: translateX(-28px); } 55% { transform: translateX(6px); } 75% { transform: translateX(-8px); } }
   .start .start-roll { width: calc(100% - 48px); }
   .drawer { grid-template-columns: 1fr; min-height: 0; padding: 0; }
   .ask { padding: 14px 16px 2px; }
