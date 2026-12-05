@@ -585,7 +585,7 @@ function imageTrail(box) {
   return () => { box.removeEventListener('pointermove', drop); layer.remove(); };
 }
 
-// Start screen, on touch screens: no pointer to leave a trail, so the white is a big grid of blank cards instead.
+// Start screen, on touch screens: no pointer to leave a trail, so the white hides a grid of blank cards instead (no lines drawn).
 // Now and then one turns over to show a photo, holds it, and turns back: only a few at a time, at random, in blocks of different sizes.
 function flipGrid(box) {
   if (mouse) return () => {};

@@ -7,7 +7,6 @@
   --m: rgba(20, 20, 20, .55);   /* black at 55%: secondary text */
   --a: #c3271b;      /* the one red: the name's label, the × marks */
   --hold: rgba(20, 20, 20, .05);  /* black at 5%: where a photo is about to appear */
-  --grid: rgba(20, 20, 20, .12);  /* black at 12%: the lines of the start screen's grid on touch screens */
   --veil: rgba(255, 255, 255, .96);
   --film: #141414;
   --on-film: rgba(255, 255, 255, .6);  /* white at 60%: anything printed on film */
@@ -44,7 +43,6 @@
   --m: rgba(255, 90, 69, .6);
   --a: #ffb4a6;      /* the bulb itself: the name's label, the hover line */
   --hold: #1a0705;   /* blank paper */
-  --grid: rgba(255, 90, 69, .16);
   --veil: rgba(13, 4, 3, .96);
   --safelight: rgb(255, 38, 22); /* laid over a black-and-white print, it turns the whites red and leaves the blacks black */
   --perf-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 475 279' preserveAspectRatio='none'%3E%3Crect x='138.5' width='198' height='279' fill='%230d0403'/%3E%3C/svg%3E");
@@ -476,9 +474,9 @@ input.field:focus-visible { outline: 0; }
   65% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
 }
-/* On touch screens: a big grid of blank cards in faint lines. A few at a time turn over to show a photo, then turn back. */
+/* On touch screens: an unseen grid of blank cards on the white. A few at a time turn over to show a photo, then turn back. */
 .flips { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); overflow: hidden; pointer-events: none; }
-.flip { position: relative; perspective: 900px; box-shadow: 1px 1px 0 var(--grid); } /* the lines: each card draws its own right and bottom edge */
+.flip { position: relative; perspective: 900px; } /* no lines: the grid shows only in where the photos land */
 .flip .card { position: absolute; inset: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .75s var(--ease); }
 .flip.on .card { transform: rotateY(180deg); }
 .flip.tip.on .card { transform: rotateX(180deg); }
