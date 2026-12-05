@@ -45,4 +45,5 @@ const FRAMES = [
   { cat: 'Portraits', w: 2048, h: 1365, alt: 'Close flash portrait of a young man looking down into the lens at dusk' },
   { cat: 'Street', w: 2048, h: 1365, alt: 'Bonfire of stacked logs burning in a farmyard' },
   { cat: 'Portraits', w: 2048, h: 556, alt: 'Wide, dark panorama of a person in a black jacket in profile in front of a hedge' },
+  { cat: 'Portraits', w: 1365, h: 2048, alt: 'Portrait of a man in glasses and a distressed white graphic tee looking down, hands in his pockets, against a red wall' },
 ];
