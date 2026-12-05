@@ -42,7 +42,8 @@ function buildGallery() {
     btn.innerHTML = '<span class="shot"><img class="ph" alt="" decoding="async"></span>';
 
     const img = btn.querySelector('img');
-    if (ORDER.indexOf(id) > 2) img.loading = 'lazy';
+    if (ORDER.indexOf(id) < 3) img.fetchPriority = 'high'; // the first row comes first
+    else if (ORDER.indexOf(id) > 5) img.loading = 'lazy';
     img.addEventListener('load', () => img.classList.add('in'));
     img.addEventListener('error', () => img.classList.add('in'));
     // Phones get the middle size, big screens the full one. A portrait file is narrower than its long edge.
@@ -62,7 +63,6 @@ function buildGallery() {
     setMode('home');
     layRows();
   });
-  revealTiles();
 }
 
 // Rows of three photos, or two when three would make the row too short (one or two on a phone).
@@ -87,33 +87,29 @@ function layRows() {
   }));
 }
 
-// Photos rise into place the first time they scroll into view.
-function revealTiles() {
-  if (calm || !('IntersectionObserver' in window)) return;
-  root.classList.add('reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.filter((e) => e.isIntersecting).forEach((e) => { e.target.classList.add('seen'); io.unobserve(e.target); });
-  }, { rootMargin: '0px 0px -40px 0px' });
-  tiles.forEach((t) => io.observe(t));
-}
-
-// With a mouse: the frame's number rides beside the pointer on a small red label. The photo itself stays put.
+// With a mouse: the frame's number rides with the pointer on a small red label. The photo itself stays put.
+// It moves once per screen refresh, and when the page scrolls under a still pointer it switches to the photo now under it.
 function wireTag() {
   if (!mouse) return;
   const tag = document.createElement('span');
   tag.className = 'tag';
   tag.setAttribute('aria-hidden', 'true');
   document.body.append(tag);
-  const hide = () => tag.classList.remove('on');
-  gallery.addEventListener('pointermove', (e) => {
-    const tile = e.target.closest('.tile');
-    if (!tile) { hide(); return; }
-    tag.textContent = `${tiles.indexOf(tile) + 1}A`;
-    tag.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-    tag.classList.add('on');
-  });
-  gallery.addEventListener('pointerleave', hide);
-  addEventListener('scroll', hide, { passive: true }); // the photo under a still pointer changes as the page scrolls
+  let x = -99, y = -99, over = null, queued = false;
+  const draw = () => {
+    queued = false;
+    const tile = document.elementFromPoint(x, y)?.closest('#gallery .tile');
+    if (tile !== over) {
+      over = tile;
+      if (tile) tag.textContent = `${tiles.indexOf(tile) + 1}A`;
+      tag.classList.toggle('on', !!tile);
+    }
+    tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { x = e.clientX; y = e.clientY; queue(); } }, { passive: true });
+  addEventListener('scroll', queue, { passive: true });
+  document.addEventListener('pointerleave', () => { x = y = -99; queue(); });
 }
 
 // ---- Closeup: one photo, with the film strip under it -----------------------
@@ -194,15 +190,14 @@ function select(id, dir = 0, jump = false) {
   const full = src('full', id);
 
   if (!viewerImg.src.endsWith(full)) {
-    // Fetch it first, then swap, so the old photo never shows under the new number for long.
-    viewerImg.classList.add('swap');
+    // Fetch it first and swap the moment it is ready; the current photo stays up meanwhile, so the screen never goes blank.
     const fetched = new Image();
     fetched.onload = fetched.onerror = () => {
       if (state.sel !== id) return; // a newer pick won
       viewerImg.src = full;
       viewerImg.alt = f.alt;
       viewerImg.style.setProperty('--dir', dir);
-      viewerImg.classList.remove('swap', 'enter');
+      viewerImg.classList.remove('enter');
       void viewerImg.offsetWidth; // restart the slide-in
       viewerImg.classList.add('enter');
     };
@@ -307,7 +302,7 @@ function setMode(mode) {
     book.querySelector('input').focus({ preventScroll: true });
   } else {
     book.classList.remove('open');
-    bookTimer = setTimeout(() => { book.hidden = true; }, calm ? 0 : 500);
+    bookTimer = setTimeout(() => { book.hidden = true; }, calm ? 0 : 320); // as long as the slide down
   }
 
   if (mode === 'about') turnOver(); else turnBack();
@@ -523,7 +518,7 @@ function startScreen() {
   const stopTrail = imageTrail($('#start'));
   const go = (withSound) => { stopTrail(); rollLeader(first, withSound); };
   $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
-  $('#start').addEventListener('click', () => go(true));
+  $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); }); // or the same tap would reach the film and skip it
 }
 
 // "Roll" in the footer plays the leader again, with sound, and stops on the next frame in LEADER_STOPS.
