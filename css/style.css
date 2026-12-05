@@ -104,15 +104,19 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   align-items: stretch;
   gap: 16px;
   height: var(--top);
-  background: var(--page);
-  transition: background .3s, color .3s;
+  transition: color .3s;
 }
+/* The header's white band, on its own layer so it can slide away (below) */
+.top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--page); transition: transform .35s var(--ease), background .3s; }
 .top h1 { display: flex; margin: 0; font-size: var(--logo); }
-/* Down among the photos (main.js adds .quiet while you scroll down): the middle of the header fades, white band and all, leaving the two corners */
-.nav .mid, .nav .ig { transition: opacity .18s var(--ease); } /* quick both ways, so it keeps up with the scroll */
-.quiet .top { background: transparent; pointer-events: none; }
+/* Down among the photos (main.js adds .quiet while you scroll down): the white band slides up out of sight and the words lift away
+   with it, leaving the two corners. Scroll up and it all slides back down. */
+.nav .mid, .nav .ig { transition: opacity .25s var(--ease), translate .35s var(--ease); }
+.quiet .top { pointer-events: none; }
+.quiet .top::before { transform: translateY(-100%); }
 .quiet .top .wm, .quiet .nav .bar { pointer-events: auto; }
-.quiet .nav .mid, .quiet .nav .ig { opacity: 0; }
+.quiet .nav .mid, .quiet .nav .ig { opacity: 0; translate: 0 -18px; }
+@media (prefers-reduced-motion: reduce) { .top::before, .nav .mid, .nav .ig { transition-property: opacity, background; } }
 .quiet .nav .mid:focus-within, .quiet .nav .ig:focus-visible { opacity: 1; pointer-events: auto; } /* someone tabbing through still sees where they are */
 
 /* The logo: the name axdflicks, lowercase, in Krona One, white on a red label that sits flush to an edge or corner.
@@ -404,6 +408,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* The print: the photo at its own shape, as big as fits, with room round it for the ring (main.js sizes and draws the ring once the print is in) */
 .print { position: relative; flex: 1 1 0; min-height: 0; }
 .print img { position: absolute; top: 50%; left: 50%; max-width: 70%; max-height: 70%; translate: -50% -50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+/* Arrows either side of the print step through the frames; on touch screens a swipe across it does the same (main.js) */
+.print { touch-action: pan-y; }
+.print img { opacity: 0; transition: opacity .2s; }
+.print img.in { opacity: 1; }
+.flick { position: absolute; top: 50%; z-index: 1; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; background: none; color: var(--i); font: inherit; font-size: 20px; cursor: pointer; transition: translate .15s var(--ease); }
+.flick[data-step="-1"] { left: 0; }
+.flick[data-step="1"] { right: 0; }
 .print .ring { position: absolute; top: 50%; left: 50%; translate: -50% -50%; overflow: visible; pointer-events: none; }
 .ring path { fill: none; stroke: var(--a); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .25)); }
 .print.drawn .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset .6s cubic-bezier(.5, 0, .25, 1) var(--ring-delay, 0s); }
@@ -548,6 +559,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .safe .tile:hover .shot::before, .safe .fr:hover .gate::after { opacity: 0; }
   .dark:hover, .roll-call a:hover { color: var(--a); }
   .close:hover .turn { transform: rotate(90deg); }
+  .flick[data-step="-1"]:hover { translate: -3px 0; }
+  .flick[data-step="1"]:hover { translate: 3px 0; }
   #next:hover { transform: translateX(3px); }
   #prev:hover { transform: translateX(-3px); }
   .fr:hover .code { opacity: 1; }

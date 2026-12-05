@@ -241,11 +241,11 @@ function buildStrip() {
   });
 }
 
-// While a closeup is up, the wall behind it stays put. overflow: hidden alone doesn't hold it on iPhones,
+// While a closeup or the Book card is up, the wall behind it stays put: a stray scroll can't knock you out of booking. overflow: hidden alone doesn't hold it on iPhones,
 // so the page is pinned where it is and put back on the same spot after.
 let lockedAt = null;
 function syncLock() {
-  const lock = state.open;
+  const lock = state.open || state.mode === 'book';
   if (lock === (lockedAt !== null)) return;
   root.classList.toggle('lock', lock);
   if (lock) {
@@ -480,7 +480,7 @@ function nearestTiles(must) {
 }
 
 // Turn photos over and lay a back (About or Book) exactly over them, in their own row.
-function turnOver(back, set) {
+function turnOver(back, set, smooth = !calm) {
   if (!set.length) return;
   turned = set;
   card = back;
@@ -494,7 +494,7 @@ function turnOver(back, set) {
   set.forEach((t) => t.classList.add('flipped'));
   back.classList.add('on');
   back.focus({ preventScroll: true });
-  first.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // only moves if part of it is off the screen
+  first.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }); // only moves if part of it is off the screen
 }
 
 function turnBack() {
@@ -557,7 +557,7 @@ function wireModes() {
   about.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === about) setMode('home'); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'about') setMode('home'); }).observe(about);
   // The Book card the same way; a tap on its buttons sends instead.
-  book.addEventListener('click', (e) => { if (!e.target.closest('a, button')) setMode('home'); });
+  book.addEventListener('click', (e) => { if (!e.target.closest('a, button, .print')) setMode('home'); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'book') setMode('home'); }).observe(book);
 
   // Frames in the header, and the name, go back to the top of the wall.
@@ -615,7 +615,7 @@ function openBook() {
     const big = set.reduce((a, t) => (t.offsetWidth * t.offsetHeight > a.offsetWidth * a.offsetHeight ? t : a), set[0]);
     bookRef = big ? tiles.indexOf(big) + 1 : ORDER[0];
   }
-  turnOver(book, set);
+  turnOver(book, set, false); // straight into view: the page holds still while Book is open
   book.querySelector('.print').style.setProperty('--ring-delay', calm ? '0s' : '.45s'); // once the card has turned
   showRef();
 }
@@ -636,9 +636,12 @@ function showRef() {
   book.setAttribute('aria-label', `Book a shoot like frame ${code(bookRef)}`);
   $('#book-said').textContent = '';
   book.querySelector('.print').classList.remove('drawn');
-  img.onload = circle;
+  img.classList.remove('in');
+  img.alt = FRAMES[bookRef - 1].alt;
+  const land = () => { img.classList.add('in'); circle(); };
+  img.onload = land;
   img.src = src('mid', bookRef);
-  if (img.complete) circle();
+  if (img.complete) requestAnimationFrame(land);
 }
 
 // The red pencil ring round the print: a little bigger than the photo, in its shape, drawn in each time a photo lands on the card.
@@ -695,6 +698,17 @@ function wireBooking() {
   $('#send-email').addEventListener('click', () => {
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Shoot request')}&body=${encodeURIComponent(request())}`;
     said.textContent = `Nothing opened? ${EMAIL}`;
+  });
+
+  // The arrows beside the print, and a swipe across it on touch screens, step through the frames in the wall's order.
+  book.querySelectorAll('.flick').forEach((b) => b.addEventListener('click', () => swapRef(next(bookRef, +b.dataset.step))));
+  const print = book.querySelector('.print');
+  let startX = null;
+  print.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+  print.addEventListener('touchend', (e) => {
+    const dx = startX === null ? 0 : e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) swapRef(next(bookRef, dx < 0 ? 1 : -1));
   });
 
   // Book now in the closeup: back to the wall, where that very photo turns over to the booking card.

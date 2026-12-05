@@ -36,7 +36,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700&family=Krona+One&display=swap" rel="stylesheet">
 <!-- On touch screens the start screen opens by turning this photo over (LEADER[0] in js/main.js), so it is fetched first -->
 <link rel="preload" as="image" href="images/thumb/07.webp" media="(hover: none)" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=75c96960">
+<link rel="stylesheet" href="css/style.css?v=0157fcd7">
 <link rel="stylesheet" href="css/motif.css?v=72aec182">
 <script>
   // Apply the saved darkroom setting before first paint.
@@ -842,8 +842,12 @@
      "Something like this?" Tap any other photo on the wall and it takes its place. Then send it: Instagram (copies the message and opens
      the chat), a text (phones, tablets and Macs) or an email, each with a link to the circled frame. main.js lays it over the photo. -->
 <form class="back booking" id="book" aria-label="Book a shoot" tabindex="-1" hidden>
-  <span class="print" aria-hidden="true"><img alt=""></span>
-  <p class="ask"><b>Something like this?</b> <span><i id="book-code"></i> &middot; Tap any photo to swap it.</span></p>
+  <div class="print">
+    <img alt="">
+    <button type="button" class="flick" data-step="-1" aria-label="The photo before">&larr;</button>
+    <button type="button" class="flick" data-step="1" aria-label="The next photo">&rarr;</button>
+  </div>
+  <p class="ask"><b>Something like this?</b> <span><i id="book-code"></i> &middot; Not quite? Use the arrows.</span></p>
   <div class="sends" role="group" aria-label="Send it">
     <button type="submit" class="send">Instagram <span aria-hidden="true">&rarr;</span></button>
     <button type="button" class="send alt text-us" id="send-text">Text</button>
@@ -853,6 +857,6 @@
 </form>
 
 <script src="js/frames.js?v=38ae058e" defer></script>
-<script src="js/main.js?v=0c43f836" defer></script>
+<script src="js/main.js?v=24390c6b" defer></script>
 </body>
 </html>
