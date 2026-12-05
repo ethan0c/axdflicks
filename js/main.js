@@ -621,6 +621,7 @@ function imageTrail(box) {
 
 // Start screen, on touch screens: no pointer to leave a trail, so the white hides a grid of blank cards instead (no lines drawn).
 // Now and then one turns over to show a photo, holds it, and turns back: only a few at a time, at random, in blocks of different sizes.
+// That is the hint. Once a finger touches the grid, the random turning stops and only the finger lights photos, until it has been still for a few seconds.
 function flipGrid(box) {
   if (mouse) return () => {};
   const layer = document.createElement('div');
@@ -630,6 +631,8 @@ function flipGrid(box) {
   let timer;
   let deck = []; // frames still to be shown, shuffled, so the same photo doesn't come up twice in a row
   let cards = [];
+  let touchedAt = -Infinity; // the last time a finger was on the grid
+  const QUIET_MS = 4000; // while someone draws, and this long after, only their finger lights photos
 
   // Turn a card over to a photo, hold it, and turn it back.
   const flash = (card, hold) => {
@@ -679,11 +682,12 @@ function flipGrid(box) {
     }
     layer.replaceChildren(...cards);
     const usable = cards.filter((card) => card.usable);
-    const most = Math.max(3, Math.round(usable.length * 0.12)); // sparse: never more than about one card in eight turned over
+    const most = Math.max(2, Math.round(usable.length * 0.09)); // sparse: about one card in eleven at most, a hint that the grid does something
 
     if (calm) { usable.sort(() => Math.random() - 0.5).slice(0, most).forEach((card) => flash(card, 1e9)); return; } // reduced motion: a still scatter, no turning
 
     const tick = () => {
+      if (Date.now() - touchedAt < QUIET_MS) { timer = setTimeout(tick, 400); return; } // someone is drawing: leave the grid to them
       const up = usable.filter((card) => card.classList.contains('on') || card.busy);
       if (up.length < most) {
         const down = usable.filter((card) => !card.classList.contains('on') && !card.busy && Date.now() - (card.last || 0) > 4000);
@@ -702,6 +706,7 @@ function flipGrid(box) {
   // A finger on the screen lights up the cards it passes over, so drawing a line leaves a trail of photos behind it.
   const touch = (e) => {
     if (e.pointerType === 'mouse' || e.target.closest('button')) return;
+    touchedAt = Date.now();
     const r = layer.getBoundingClientRect();
     const cell = parseFloat(layer.style.getPropertyValue('--cell'));
     const col = Math.floor((e.clientX - r.left) / cell);
