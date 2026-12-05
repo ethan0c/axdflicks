@@ -8,6 +8,9 @@ Writes three things, so they always match the photos on the wall:
   llms.txt      a plain summary of the studio for AI assistants, with every photo described
   index.html    the structured data block (between the ld+json markers): the studio and its photos
 
+It also points every full address on the site (index.html, robots.txt, 404.html) at wherever the site lives:
+axdflicks.com when there is a CNAME file, the GitHub Pages address when there isn't. tools/live.py flips that.
+
 tools/add_photos.py runs this by itself. Run it again after editing the alt text in js/frames.js.
 """
 import datetime
@@ -17,7 +20,11 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://axdflicks.com/"
+DOMAIN = "axdflicks.com"
+LIVE_BASE = f"https://{DOMAIN}/"                    # the real domain, once it is connected
+PAGES_BASE = "https://ethan0c.github.io/axdflicks/"  # GitHub Pages, until then
+LIVE = (ROOT / "CNAME").exists()                    # GitHub Pages uses the custom domain only when CNAME is there
+BASE = LIVE_BASE if LIVE else PAGES_BASE
 NAME = "AxDflicks"
 EMAIL = "AxDflicks@gmail.com"
 INSTAGRAM = "https://www.instagram.com/axdflicks/"
@@ -118,6 +125,18 @@ def structured(photos):
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
+def point_at_address():
+    """Swap the other address for BASE everywhere it is written out by hand."""
+    other = PAGES_BASE if LIVE else LIVE_BASE
+    for name in ("index.html", "robots.txt"):
+        f = ROOT / name
+        f.write_text(f.read_text().replace(other, BASE))
+    # 404.html can be served from any depth, so its links start at the site's root: / on the domain, /axdflicks/ on Pages.
+    root = "/" + BASE.split("/", 3)[3]
+    f = ROOT / "404.html"
+    f.write_text(re.sub(r'((?:href|src)=")/(?:axdflicks/)?', lambda m: m.group(1) + root, f.read_text()))
+
+
 def main():
     photos = frames()
     if not photos:
@@ -135,6 +154,8 @@ def main():
     else:
         html = html.replace("</head>", block + "\n</head>", 1)
     page.write_text(html)
+    point_at_address()
+    print(f"Pointing at {BASE} ({'live on the domain' if LIVE else 'GitHub Pages; the domain is not connected yet'}).")
     print(f"sitemap.xml, llms.txt and the structured data in index.html now cover {len(photos)} photos.")
 
 

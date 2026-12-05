@@ -1,6 +1,6 @@
 # Connect axdflicks.com
 
-This site uses GitHub Pages from `ethan0c/axdflicks`. The `CNAME` file for `axdflicks.com` has been removed for now, so the site stays on its GitHub Pages address. When it is time to switch, add it back (a file named `CNAME` containing just `axdflicks.com`) or enter the domain in step 3 below, which creates it. Earlier project notes list Namecheap as the registrar and Cloudflare as the DNS host. Check the domain's nameservers before editing records; if another DNS host is authoritative, make the same changes there.
+This site uses GitHub Pages from `ethan0c/axdflicks`. The site is not live on the domain yet: it is served at `https://ethan0c.github.io/axdflicks/`. When the DNS below is in place, run `python3 tools/live.py on`, then commit and push. That adds the `CNAME` file and points every address on the site at `axdflicks.com`. `python3 tools/live.py off` undoes it. Earlier project notes list Namecheap as the registrar and Cloudflare as the DNS host. Check the domain's nameservers before editing records; if another DNS host is authoritative, make the same changes there.
 
 ## 1. Set up GitHub Pages
 

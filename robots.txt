@@ -1,4 +1,4 @@
-# axdflicks.com
+# AxDflicks
 # Search engines, and AI assistants looking things up for someone, are welcome.
 # Crawlers that collect photos and text to train AI models are not: the photos are © AxDflicks.
 
@@ -15,4 +15,4 @@ User-agent: meta-externalagent
 User-agent: Bytespider
 Disallow: /
 
-Sitemap: https://axdflicks.com/sitemap.xml
+Sitemap: https://ethan0c.github.io/axdflicks/sitemap.xml
