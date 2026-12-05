@@ -35,7 +35,7 @@ Direct links to `#about`, `#book`, and `#frame-3` open those views. `404.html` i
 
 ## Publish
 
-This repository includes a `CNAME` for `axdflicks.com`. To publish with GitHub Pages, deploy the root of the `main` branch and set `axdflicks.com` as the custom domain in the repository's Pages settings. Point the domain's DNS records to GitHub Pages and enable HTTPS once the domain is verified. After publishing, submit `https://axdflicks.com/sitemap.xml` to Google Search Console.
+Publish the root of the `main` branch with GitHub Pages. For DNS records, HTTPS, and search setup, see [Connect axdflicks.com](docs/domain-connect.md).
 
 ## Credits
 
