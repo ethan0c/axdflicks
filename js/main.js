@@ -629,6 +629,23 @@ function flipGrid(box) {
   box.prepend(layer);
   let timer;
   let deck = []; // frames still to be shown, shuffled, so the same photo doesn't come up twice in a row
+  let cards = [];
+
+  // Turn a card over to a photo, hold it, and turn it back.
+  const flash = (card, hold) => {
+    if (card.busy) return;
+    card.busy = true;
+    if (!deck.length) deck = FRAMES.map((f, i) => i + 1).sort(() => Math.random() - 0.5);
+    const id = deck.pop();
+    const img = card.querySelector('img');
+    img.style.objectPosition = FRAMES[id - 1].at || '';
+    img.src = src('thumb', id);
+    img.decode().then(() => card.classList.add('on'), () => {}).then(() => setTimeout(() => {
+      card.classList.remove('on');
+      card.busy = false;
+      card.last = Date.now();
+    }, hold));
+  };
 
   const build = () => {
     clearTimeout(timer);
@@ -639,7 +656,8 @@ function flipGrid(box) {
     layer.style.setProperty('--cell', `${cell}px`);
     // Lay the cards: mostly single squares, with some wide, tall and big ones scattered through.
     const taken = new Set();
-    const cards = [];
+    const keepClear = [...box.querySelectorAll('.wm, button')].map((el) => el.getBoundingClientRect());
+    cards = [];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         if (taken.has(r * cols + c)) continue;
@@ -651,10 +669,11 @@ function flipGrid(box) {
         const card = document.createElement('div');
         card.className = `flip${Math.random() < 0.35 ? ' tip' : ''}`; // most turn sideways, some tip over top to bottom
         card.style.gridArea = `${r + 1} / ${c + 1} / span ${h} / span ${w}`;
+        Object.assign(card, { row: r, col: c, w, h }); // where it sits, for finding the card under a finger
         card.innerHTML = '<span class="card"><span class="face"></span><span class="face pic"><img class="ph" alt=""></span></span>';
-        // Photos only where they can be seen: not under the name's label, and not under Tap to roll at the foot.
-        const top = r * cell;
-        card.usable = top + h * cell < innerHeight - 150 && !(top < 56 && c * cell < 150);
+        // Photos only where they can be seen: never under the name's label, Tap to roll or No sound.
+        const x = c * cell, y = r * cell;
+        card.usable = !keepClear.some((k) => x < k.right && x + w * cell > k.left && y < k.bottom && y + h * cell > k.top);
         cards.push(card);
       }
     }
@@ -662,30 +681,14 @@ function flipGrid(box) {
     const usable = cards.filter((card) => card.usable);
     const most = Math.max(3, Math.round(usable.length * 0.12)); // sparse: never more than about one card in eight turned over
 
-    const show = (card) => {
-      if (!deck.length) deck = FRAMES.map((f, i) => i + 1).sort(() => Math.random() - 0.5);
-      const id = deck.pop();
-      const img = card.querySelector('img');
-      img.style.objectPosition = FRAMES[id - 1].at || '';
-      img.src = src('thumb', id);
-      return img.decode().then(() => card.classList.add('on'), () => {});
-    };
-
-    if (calm) { usable.sort(() => Math.random() - 0.5).slice(0, most).forEach(show); return; } // reduced motion: a still scatter, no turning
+    if (calm) { usable.sort(() => Math.random() - 0.5).slice(0, most).forEach((card) => flash(card, 1e9)); return; } // reduced motion: a still scatter, no turning
 
     const tick = () => {
       const up = usable.filter((card) => card.classList.contains('on') || card.busy);
       if (up.length < most) {
         const down = usable.filter((card) => !card.classList.contains('on') && !card.busy && Date.now() - (card.last || 0) > 4000);
         const card = down[Math.floor(Math.random() * down.length)];
-        if (card) {
-          card.busy = true;
-          show(card).then(() => setTimeout(() => {
-            card.classList.remove('on');
-            card.busy = false;
-            card.last = Date.now();
-          }, 1400 + Math.random() * 2600)); // each holds its photo for a different time
-        }
+        if (card) flash(card, 1400 + Math.random() * 2600); // each holds its photo for a different time
       }
       timer = setTimeout(tick, 220 + Math.random() * 700); // and they turn at an uneven pace
     };
@@ -696,7 +699,25 @@ function flipGrid(box) {
   let wide = innerWidth;
   const resize = () => { if (innerWidth !== wide) { wide = innerWidth; build(); } }; // turned sideways: lay the grid again
   addEventListener('resize', resize);
-  return () => { clearTimeout(timer); removeEventListener('resize', resize); layer.remove(); };
+  // A finger on the screen lights up the cards it passes over, so drawing a line leaves a trail of photos behind it.
+  const touch = (e) => {
+    if (e.pointerType === 'mouse' || e.target.closest('button')) return;
+    const r = layer.getBoundingClientRect();
+    const cell = parseFloat(layer.style.getPropertyValue('--cell'));
+    const col = Math.floor((e.clientX - r.left) / cell);
+    const row = Math.floor((e.clientY - r.top) / cell);
+    const card = cards.find((c) => c.col <= col && col < c.col + c.w && c.row <= row && row < c.row + c.h);
+    if (card?.usable) flash(card, 900 + Math.random() * 700);
+  };
+  box.addEventListener('pointerdown', touch);
+  box.addEventListener('pointermove', touch);
+  return () => {
+    clearTimeout(timer);
+    removeEventListener('resize', resize);
+    box.removeEventListener('pointerdown', touch);
+    box.removeEventListener('pointermove', touch);
+    layer.remove();
+  };
 }
 
 // The start screen: fetch the strip's frames and the sound while it waits. A link to one frame (#frame-7) rolls to that frame.
@@ -708,7 +729,11 @@ function startScreen() {
   const stopGrid = flipGrid($('#start')); // on touch screens
   const go = (withSound) => { stopTrail(); stopGrid(); rollLeader(first, withSound); };
   $('#roll-mute').addEventListener('click', (e) => { e.stopPropagation(); go(false); });
-  $('#start').addEventListener('click', (e) => { e.stopPropagation(); go(true); }); // or the same tap would reach the film and skip it
+  // With a mouse, a click anywhere rolls. On touch screens only Tap to roll does: the rest of the screen is for drawing on the grid.
+  $('#start').addEventListener('click', (e) => {
+    e.stopPropagation(); // or the same tap would reach the film and skip it
+    if (mouse || e.target.closest('#roll-go')) go(true);
+  });
 }
 
 // "Roll" in the header plays the leader again, with sound, and stops on a random frame.

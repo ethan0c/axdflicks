@@ -465,7 +465,7 @@ input.field:focus-visible { outline: 0; }
 .start { display: none; }
 .loader.wait { background: var(--page); color: var(--i); }
 .loader.wait .reel, .loader.wait #leader-img { display: none; }
-.loader.wait .start { position: absolute; inset: 0; display: block; }
+.loader.wait .start { position: absolute; inset: 0; display: block; touch-action: none; } /* a finger drags across the grid instead of scrolling or zooming */
 .start > :not(.trail) { position: absolute; z-index: 1; }
 .start .wm { top: 0; left: 0; height: var(--top); }
 .trail { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
