@@ -36,7 +36,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700&family=Krona+One&display=swap" rel="stylesheet">
 <!-- On touch screens the start screen opens by turning this photo over (LEADER[0] in js/main.js), so it is fetched first -->
 <link rel="preload" as="image" href="images/thumb/07.jpg" media="(hover: none)" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=eeea3493">
+<link rel="stylesheet" href="css/style.css?v=369fcadc">
 <link rel="stylesheet" href="css/motif.css?v=72aec182">
 <script>
   // Apply the saved darkroom setting before first paint.
@@ -838,22 +838,20 @@
   </dl>
 </div>
 
-<!-- Book: a black strip rises at the foot of the wall (drops from the top on touch screens, so the keyboard never covers it), with one line to write on. Send copies the message and opens the Instagram chat; text (on phones) and email are the fallbacks. -->
+<!-- Book: the wall becomes a contact sheet. Tap the photos you'd want and each gets a red pencil circle; a black strip at the foot shows them and sends them.
+     Send copies the message (with a link to each circled frame) and opens the Instagram chat; text (on phones) and email are the fallbacks. -->
 <section class="panel book" id="book" aria-label="Book a shoot" tabindex="-1" hidden>
   <form class="drawer" id="book-form">
     <div class="ask">
-      <div class="line">
-        <!-- Shown when Book was opened from a photo: that frame goes in the message. Tap to take it out. -->
-        <button type="button" class="ref" id="book-ref" hidden><b></b> <span aria-hidden="true">×</span></button>
-        <input class="field" type="text" name="note" autocomplete="off" enterkeyhint="send" placeholder="What do you want shot?" aria-label="What do you want shot?">
-      </div>
+      <p class="hint" id="book-hint"><b>Tap the photos you like.</b> <span>We&rsquo;ll see what you&rsquo;re after. No typing.</span></p>
+      <ol class="picks" id="picks" aria-label="Circled photos" hidden></ol>
       <p class="aside"><span class="said" id="book-said" aria-live="polite"></span><span class="alts"><button type="button" class="mail text-us" id="send-text">Text us</button><button type="button" class="mail" id="send-email">Email us</button></span></p>
     </div>
-    <button type="submit" class="send">Send on Instagram <span aria-hidden="true">→</span></button>
+    <button type="submit" class="send">Send on Instagram <span aria-hidden="true">&rarr;</span></button>
   </form>
 </section>
 
 <script src="js/frames.js?v=38ae058e" defer></script>
-<script src="js/main.js?v=52a9a77d" defer></script>
+<script src="js/main.js?v=09edd917" defer></script>
 </body>
 </html>

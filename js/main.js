@@ -75,7 +75,7 @@ function buildGallery() {
     img.srcset = `${src('mid', id)} ${width(1280)}w, ${src('full', id)} ${width(2048)}w`;
     img.src = src('full', id);
 
-    btn.addEventListener('click', () => openCloseup(id));
+    btn.addEventListener('click', () => (state.mode === 'book' ? togglePick(id) : openCloseup(id))); // while booking, a tap circles it
     tiles.push(btn);
   });
   layRows();
@@ -164,11 +164,11 @@ function buildStrip() {
   });
 }
 
-// While a closeup or Book is up, the wall behind it stays put. overflow: hidden alone doesn't hold it on iPhones,
+// While a closeup is up, the wall behind it stays put (not for Book: that is picking photos off the wall). overflow: hidden alone doesn't hold it on iPhones,
 // so the page is pinned where it is and put back on the same spot after.
 let lockedAt = null;
 function syncLock() {
-  const lock = state.open || state.mode === 'book';
+  const lock = state.open;
   if (lock === (lockedAt !== null)) return;
   root.classList.toggle('lock', lock);
   if (lock) {
@@ -368,7 +368,7 @@ function wireViewer() {
 const about = $('#about'); // the back of the photo
 const book = $('#book');
 let turned = []; // the photos that are turned over: one on phones, two side by side on wider screens
-let bookRef = null; // the frame Book was opened from, if it was opened from a closeup
+const picks = new Set(); // the frames circled for Book, in the order they were circled
 let bookTimer;
 
 // The photos to turn over: nearest the middle of the screen and big enough to hold the words.
@@ -426,14 +426,21 @@ function setMode(mode) {
   if (mode !== 'home') closeCloseup(); // the mark on the film strip opens About from the closeup
   state.mode = mode;
 
-  // Book rises from the foot of the screen (drops from the top on touch screens), and goes back the same way before it is hidden.
+  // Book: the wall turns into a contact sheet to circle photos on, and its strip rises from the foot of the screen.
+  // It goes back down the same way before it is hidden.
   clearTimeout(bookTimer);
+  root.classList.toggle('picking', mode === 'book');
+  tiles.forEach((t, i) => {
+    if (mode === 'book') ring(t);
+    t.setAttribute('aria-label', `${mode === 'book' ? 'Circle' : 'Open'} frame ${code(i + 1)}: ${FRAMES[i].alt}`);
+    if (mode === 'book') t.setAttribute('aria-pressed', picks.has(i + 1)); else t.removeAttribute('aria-pressed');
+  });
   if (mode === 'book') {
     book.hidden = false;
-    showRef();
+    showPicks();
     void book.offsetWidth; // let the closed state paint so the rise animates
     book.classList.add('open');
-    book.querySelector('input').focus({ preventScroll: true });
+    book.focus({ preventScroll: true });
   } else {
     book.classList.remove('open');
     bookTimer = setTimeout(() => { book.hidden = true; }, calm ? 0 : 320); // as long as the slide down
@@ -453,20 +460,12 @@ function setMode(mode) {
   pinToScreen.now?.();
 }
 
-// When the keyboard comes up, iPhones slide what you see up the page, and the header and Book would go with it.
-// While Book is open, keep both pinned to the top of what is actually on screen.
+// iPhone Safari can leave the page offset from the screen after a zoom, so fixed things like the header hang partway down.
+// Not zoomed, the screen and the page must line up: a scroll to where we are re-seats them.
 function pinToScreen() {
   const vv = window.visualViewport;
   if (!vv) return;
-  const pin = () => {
-    // Only while Book is open, and only for the keyboard: zoomed in (scale above 1), Safari's own numbers are left alone.
-    const booking = state.mode === 'book' && Math.abs(vv.scale - 1) < 0.01;
-    root.classList.toggle('booking', booking);
-    root.style.setProperty('--vv-top', `${booking ? Math.max(0, Math.round(vv.offsetTop)) : 0}px`);
-    // iPhone Safari can leave the page offset from the screen after the keyboard or a zoom, so fixed things like the header
-    // hang partway down. Not zoomed and not booking, the screen and the page must line up: a scroll to where we are re-seats them.
-    if (!booking && Math.abs(vv.scale - 1) < 0.01 && vv.offsetTop > 1) scrollTo(scrollX, scrollY);
-  };
+  const pin = () => { if (Math.abs(vv.scale - 1) < 0.01 && vv.offsetTop > 1) scrollTo(scrollX, scrollY); };
   vv.addEventListener('resize', pin);
   vv.addEventListener('scroll', pin);
   pinToScreen.now = pin;
@@ -477,7 +476,6 @@ function wireModes() {
   document.querySelectorAll('[data-mode]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
-      if (el.dataset.mode === 'book') bookRef = null; // from the header: no frame in particular
       setMode(el.dataset.mode === state.mode ? 'home' : el.dataset.mode);
     });
   });
@@ -486,9 +484,6 @@ function wireModes() {
   about.addEventListener('click', (e) => { if (!e.target.closest('a, button')) setMode('home'); });
   about.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === about) setMode('home'); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && state.mode === 'about') setMode('home'); }).observe(about);
-
-  // A tap on the dimmed wall behind Book closes it.
-  book.addEventListener('click', (e) => { if (e.target === book) setMode('home'); });
 
   // Frames in the header, and the name, go back to the top of the wall.
   const toTop = (e) => { e.preventDefault(); closeCloseup(); setMode('home'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
@@ -516,21 +511,86 @@ function wireDarkroom() {
   show();
 }
 
-// ---- Booking: Instagram or email, no server needed ----------------------
+// ---- Booking: circle photos, then Instagram, a text or email. No server needed ----
+
+// A red pencil ring, drawn freehand round the photo the way a contact sheet gets marked: once round and a little past
+// where it started, a touch wobbly, tightening as it closes. Each photo gets its own (seeded by its number), the same every time.
+function scribble(id, ar) {
+  let r = id * 7919;
+  const rand = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const w = 100 * ar, h = 100; // the ring is drawn in the photo's own shape, so the pencil line is the same thickness all round
+  const start = -Math.PI * (0.62 + rand() * 0.2); // just left of the top
+  const turn = Math.PI * 2 * (1.1 + rand() * 0.08);
+  const tilt = (rand() - 0.5) * 0.08, p1 = rand() * 6, p2 = rand() * 6;
+  const pts = [];
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72, a = start + turn * t;
+    const k = 1 + 0.03 * Math.sin(2 * a + p1) + 0.02 * Math.sin(3 * a + p2) - 0.07 * t;
+    const x = Math.cos(a) * (w / 2 - 9) * k, y = Math.sin(a) * (h / 2 - 9) * k;
+    pts.push(`${(w / 2 + x - y * tilt).toFixed(1)} ${(h / 2 + y + x * tilt).toFixed(1)}`);
+  }
+  return { box: `0 0 ${w.toFixed(1)} ${h}`, d: `M${pts.join('L')}` };
+}
+
+// Every photo on the wall gets its ring (hidden until it is circled), in the shape the photo has on the wall right now.
+function ring(tile) {
+  const id = tiles.indexOf(tile) + 1;
+  const ar = +tile.style.getPropertyValue('--ar') || FRAMES[id - 1].w / FRAMES[id - 1].h;
+  const { box, d } = scribble(id, ar);
+  let svg = tile.querySelector('.ring');
+  if (!svg) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('ring');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<path pathLength="1"/>';
+    tile.querySelector('.shot').append(svg);
+  }
+  svg.setAttribute('viewBox', box);
+  svg.firstChild.setAttribute('d', d);
+}
+
+function togglePick(id) {
+  const on = !picks.has(id);
+  if (on) picks.add(id); else picks.delete(id);
+  tiles[id - 1].classList.toggle('picked', on);
+  tiles[id - 1].setAttribute('aria-pressed', on);
+  showPicks();
+  $('#book-said').textContent = `${code(id)} ${on ? 'circled' : 'taken out'}.`;
+}
+
+// The strip shows the circled photos as small prints (tap one to take it back out); until there are any, it says what to do.
+function showPicks() {
+  const list = $('#picks');
+  list.hidden = !picks.size;
+  $('#book-hint').hidden = picks.size > 0;
+  list.replaceChildren(...[...picks].map((id) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" class="pick" aria-label="Take ${code(id)} out"><img alt=""><span>${codeHTML(code(id))}</span></button>`;
+    li.querySelector('img').src = src('thumb', id);
+    li.querySelector('button').addEventListener('click', () => togglePick(id));
+    return li;
+  }));
+  list.scrollLeft = list.scrollWidth; // the newest is in view
+}
 
 function wireBooking() {
   const form = $('#book-form');
   const said = $('#book-said');
-  const ref = $('#book-ref');
+  // The wall leaves room at its foot for the strip, however tall it comes out.
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (form.offsetHeight) root.style.setProperty('--book-h', `${form.offsetHeight}px`); }).observe(form);
 
-  // The message: one line, what they wrote (if anything), and the frame they booked from (if any), with its link.
-  const request = () => [
-    'Hi Ade and David, I\'d like to book a shoot.',
-    form.elements.note.value.trim(),
-    bookRef && `Something like ${code(bookRef)}: ${location.origin}${location.pathname}#${code(bookRef)}`,
-  ].filter(Boolean).join('\n\n');
+  // The message: a hello, and a link to every frame they circled.
+  const request = () => {
+    const ids = [...picks];
+    const link = (id) => `${code(id)}: ${location.origin}${location.pathname}#${code(id)}`;
+    return [
+      'Hi Ade and David, I\'d like to book a shoot.',
+      ids.length === 1 && `Something like this one:\n${link(ids[0])}`,
+      ids.length > 1 && `Something like these:\n${ids.map(link).join('\n')}`,
+    ].filter(Boolean).join('\n\n');
+  };
 
-  // Send (or Enter): Instagram cannot be handed a message, so copy it and open the chat ready to paste.
+  // Send: Instagram cannot be handed a message, so copy it and open the chat ready to paste.
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = request();
@@ -552,19 +612,13 @@ function wireBooking() {
     said.textContent = `Nothing opened? ${EMAIL}`;
   });
 
-  // Book now in the closeup books "something like this one".
-  $('#book-this').addEventListener('click', () => { bookRef = state.sel; setMode('book'); });
-  ref.addEventListener('click', () => { bookRef = null; showRef(); form.elements.note.focus(); });
-}
-
-// The frame Book was opened from shows beside the line, so they can see it goes in the message.
-function showRef() {
-  const ref = $('#book-ref');
-  ref.hidden = !bookRef;
-  if (bookRef) {
-    ref.querySelector('b').textContent = code(bookRef);
-    ref.setAttribute('aria-label', `Take frame ${code(bookRef)} out of the message`);
-  }
+  // Book now in the closeup: back to the wall, where that photo is already circled (the ring draws once it is in view).
+  $('#book-this').addEventListener('click', () => {
+    const id = state.sel;
+    setMode('book');
+    tiles[id - 1].scrollIntoView({ block: 'center', behavior: 'auto' });
+    if (!picks.has(id)) setTimeout(() => togglePick(id), calm ? 0 : 250);
+  });
 }
 
 pinToScreen();

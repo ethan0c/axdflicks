@@ -78,7 +78,7 @@ The website is one page: every photo on a single white wall. About and Book open
 
 - [Instagram]({INSTAGRAM}): message @axdflicks. This is the fastest way, and where most bookings happen.
 - Email: {EMAIL}
-- On the site, Book now asks one thing: what you want shot. Sending it opens the Instagram chat with the message ready to paste. Names, dates and the rest get sorted out in the chat.
+- On the site, Book now turns the wall into a contact sheet: tap the photos you like and each gets a red circle. Sending opens the Instagram chat with a message ready to paste, linking every circled frame. Names, dates and the rest get sorted out in the chat.
 
 ## What they shoot
 
@@ -88,7 +88,7 @@ The website is one page: every photo on a single white wall. About and Book open
 
 - [Frames]({BASE}): every photo
 - [About]({BASE}#about): who Ade and David are
-- [Book]({BASE}#book): one line to say what you want shot
+- [Book]({BASE}#book): circle the photos you'd want a shoot like, then send
 - Any single photo: {BASE}#ST12, by its code: PT for portraits, ED editorial, ST street, EV events, then its number in that category
 
 ## Using the photos
