@@ -538,9 +538,7 @@ input.field:focus-visible { outline: 0; }
   .top { gap: 8px; }
   .strip { --fr-h: 48px; } /* a slimmer strip, so the photo gets the room */
   .viewer-photo { margin: 52px 0 0; } /* edge to edge */
-  /* The photo sits at the foot of its space, right on top of its label and the film, so a wide photo on an upright phone
-     leaves one quiet margin under the header instead of a white band above and below it. */
-  .viewer-photo img { object-position: 50% 100%; }
+  /* The photo sits in the middle of its space; its label and the arrows sit at the foot, above the film. */
   .viewer-bar { justify-content: space-between; min-height: 48px; padding: 0 0 0 var(--pad); }
   .viewer-cap { display: block; margin: 0; color: var(--m); font-size: var(--fs-s); letter-spacing: .1em; }
   .viewer-cap b { margin-right: 8px; color: var(--i); font-weight: inherit; }
