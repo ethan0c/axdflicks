@@ -15,4 +15,4 @@ User-agent: meta-externalagent
 User-agent: Bytespider
 Disallow: /
 
-Sitemap: https://ethan0c.github.io/axdflicks/sitemap.xml
+Sitemap: https://axdflicks.com/sitemap.xml
