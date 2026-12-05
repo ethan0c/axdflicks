@@ -59,6 +59,23 @@ function buildGallery() {
     btn.addEventListener('click', () => openCloseup(id));
     tiles.push(btn);
   });
+  revealTiles();
+}
+
+// Photos rise into place as they scroll into view, a few at a time.
+function revealTiles() {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, k) => {
+      const t = e.target;
+      t.style.transitionDelay = `${Math.min(k, 5) * 60}ms`;
+      t.classList.add('seen');
+      t.addEventListener('transitionend', () => { t.style.transitionDelay = ''; }, { once: true }); // so hovering isn't delayed
+      io.unobserve(t);
+    });
+  }, { rootMargin: '0px 0px -40px 0px' });
+  tiles.forEach((t) => io.observe(t));
 }
 
 // Show only the frames that pass the filter.
@@ -156,7 +173,8 @@ function closeCloseup() {
 const shown = (f) => !f.hide;
 const matches = (f) => shown(f) && (state.filter === 'All' || f.cat === state.filter);
 
-function select(id, jump) {
+// dir: which way the film moved (1 forward, -1 back, 0 straight to it). The new photo slides in from that side.
+function select(id, jump, dir = jump ? 0 : Math.sign(id - state.sel)) {
   state.sel = id;
   const f = FRAMES[id - 1];
   const src = `images/full/${pad(id)}.jpg`;
@@ -170,7 +188,10 @@ function select(id, jump) {
       viewerImg.alt = f.alt;
       viewerImg.width = f.w;
       viewerImg.height = f.h;
-      viewerImg.classList.remove('swap');
+      viewerImg.style.setProperty('--dir', dir);
+      viewerImg.classList.remove('swap', 'enter');
+      void viewerImg.offsetWidth; // restart the slide-in
+      viewerImg.classList.add('enter');
     };
     next.src = src;
   }
@@ -210,7 +231,7 @@ function neighbour(from, dir) {
 
 // Step to the next or previous frame that passes the current filter.
 function step(dir) {
-  select(neighbour(state.sel, dir));
+  select(neighbour(state.sel, dir), false, dir);
 }
 
 function setFilter(name) {
@@ -253,10 +274,19 @@ function wireViewer() {
     startX = null;
   });
 
-  // Filter chips.
+  // The rolls. Switching crossfades the wall, where the browser can.
   document.querySelectorAll('[data-filter]').forEach((el) => {
-    el.addEventListener('click', () => setFilter(el.dataset.filter));
+    el.addEventListener('click', () => {
+      if (el.dataset.filter === state.filter) return;
+      const go = () => setFilter(el.dataset.filter);
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+    });
   });
+
+  // The photos can't be dragged out, or saved from the right-click or long-press menu.
+  // This only slows people down: nothing in a browser can stop a screenshot.
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('img, .shot, .viewer-photo, .cell, .fr')) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => { if (e.target.closest('img')) e.preventDefault(); });
 }
 
 // ---- Panels: About and Book open over whatever is showing ----------------
@@ -427,10 +457,10 @@ buildGallery();
 buildSheet();
 buildStrip(row, frameButtons, select);
 
-// Show how many frames each filter holds.
+// Show how many frames each roll holds.
 document.querySelectorAll('.chip').forEach((c) => {
   const name = c.dataset.filter;
-  c.querySelector('sup').textContent = FRAMES.filter((f) => shown(f) && (name === 'All' || f.cat === name)).length;
+  c.querySelector('sup').textContent = `${FRAMES.filter((f) => shown(f) && (name === 'All' || f.cat === name)).length} exp`; // exposures, as a film box counts them
 });
 wireViewer();
 wireModes();
@@ -597,7 +627,14 @@ function rollLeader(last) {
     img.alt = '';
     img.src = leaderSrc(id);
     if (FRAMES[id - 1].at) img.style.objectPosition = FRAMES[id - 1].at;
-    cell.append(img);
+    // Edge print in the border outside the sprocket holes: the frame number on one side, the stock on the other.
+    const num = document.createElement('span');
+    num.className = 'edge';
+    num.textContent = `▸${id}A`;
+    const stock = document.createElement('span');
+    stock.className = 'edge stock';
+    stock.textContent = 'AXDFLICKS 400';
+    cell.append(img, num, stock);
     return cell;
   }));
   big.hidden = true;

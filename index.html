@@ -6,15 +6,19 @@
 <title>[AxDflicks] — photo studio</title>
 <meta name="description" content="[AxDflicks] is a photo studio run by Ade and David. Portraits, editorial and event photography.">
 <meta name="theme-color" content="#ffffff">
+<meta name="copyright" content="© AxDflicks. All rights reserved.">
+<!-- Asks AI image crawlers not to train on the photos. Only polite crawlers listen. -->
+<meta name="robots" content="noai, noimageai">
 <meta property="og:site_name" content="[AxDflicks]">
 <meta property="og:title" content="[AxDflicks] — photo studio">
 <meta property="og:description" content="Portraits, editorial and events, shot by Ade and David.">
 <meta property="og:image" content="https://ethan0c.github.io/axdflicks/images/full/03.jpg">
 <meta property="og:url" content="https://ethan0c.github.io/axdflicks/">
-<link rel="icon" href="images/mark.png">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Krona+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script>
   // Apply the saved darkroom setting before first paint.
@@ -39,8 +43,8 @@
 <!-- Start screen, then the film leader: a strip of film runs past, slows, and stops on one photo, which opens in the closeup. Once per visit. -->
 <div class="loader wait" id="loader">
   <div class="start" id="start">
-    <p class="axd" aria-hidden="true">[A<span class="x">x</span>Dflicks]</p>
-    <button type="button" class="start-roll" id="roll-go">Tap to roll</button>
+    <p class="wm" aria-hidden="true">axdflicks</p>
+    <button type="button" class="start-roll" id="roll-go">Tap to roll <span aria-hidden="true">→</span></button>
     <button type="button" class="start-mute" id="roll-mute">No sound</button>
   </div>
   <div class="reel"><div class="film" id="film"></div></div>
@@ -48,30 +52,31 @@
 </div>
 
 <header class="top">
-  <h1><a href="./" id="home" aria-label="AxDflicks, back to all frames"><span class="wm" aria-hidden="true">[A<span class="x">x</span>Dflicks]</span></a></h1>
+  <h1><a href="./" id="home" class="wm" aria-label="AxDflicks, back to all frames">axdflicks</a></h1>
   <nav class="nav" aria-label="Sections">
-    <a href="#frames" id="nav-frames" class="on"><em aria-hidden="true">Roll</em><span>Frames</span></a>
-    <a href="#about" data-mode="about"><em aria-hidden="true">By</em><span>About</span></a>
-    <a href="#book" data-mode="book"><em aria-hidden="true">Date</em><span>Book</span></a>
+    <a href="#frames" id="nav-frames" class="on"><em aria-hidden="true">▸01</em>Frames</a>
+    <a href="#about" data-mode="about"><em aria-hidden="true">▸02</em>About</a>
     <a class="ig" href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener" aria-label="AxDflicks on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+    <a href="#book" data-mode="book" class="bar">Book <span aria-hidden="true">→</span></a>
   </nav>
 </header>
 
 <!-- Frames: every photo, under the header. This is the page. -->
 <main class="wall" id="frames" aria-label="All frames">
+  <!-- Filters: each kind of photo is a roll of film, with its exposure count -->
   <div class="chips" role="group" aria-label="Filter frames">
-    <button type="button" class="chip on" data-filter="All" aria-pressed="true">All<sup></sup></button>
-    <button type="button" class="chip" data-filter="Portraits" aria-pressed="false">Portraits<sup></sup></button>
-    <button type="button" class="chip" data-filter="Editorial" aria-pressed="false">Editorial<sup></sup></button>
-    <button type="button" class="chip" data-filter="Street" aria-pressed="false">Street<sup></sup></button>
-    <button type="button" class="chip" data-filter="Events" aria-pressed="false">Events<sup></sup></button>
+    <button type="button" class="chip on" data-filter="All" aria-pressed="true">All rolls<sup></sup></button>
+    <button type="button" class="chip" data-filter="Portraits" aria-pressed="false"><em aria-hidden="true">Roll 01</em>Portraits<sup></sup></button>
+    <button type="button" class="chip" data-filter="Editorial" aria-pressed="false"><em aria-hidden="true">Roll 02</em>Editorial<sup></sup></button>
+    <button type="button" class="chip" data-filter="Street" aria-pressed="false"><em aria-hidden="true">Roll 03</em>Street<sup></sup></button>
+    <button type="button" class="chip" data-filter="Events" aria-pressed="false"><em aria-hidden="true">Roll 04</em>Events<sup></sup></button>
   </div>
 
   <!-- Gallery: a justified grid, every photo in its own shape. Click one for the closeup. -->
   <div class="gallery" id="gallery" aria-label="All frames"></div>
 
   <footer class="foot">
-    <span class="wm">[A<span class="x">x</span>Dflicks]</span>
+    <span class="wm">axdflicks</span>
     <span class="foot-links">
       <button type="button" class="dark" id="reroll" aria-label="Play the film roll again">Roll</button>
       <a href="https://www.instagram.com/axdflicks/" target="_blank" rel="noopener">Instagram</a>
@@ -94,9 +99,8 @@
       <button type="button" class="arrow" id="next" aria-label="Next frame">→</button>
     </div>
   </div>
-  <div class="strip holes" aria-label="All frames">
+  <div class="strip" aria-label="All frames">
     <div class="strip-row" id="row"></div>
-    <div class="holes-b"></div>
   </div>
 </section>
 
@@ -131,7 +135,7 @@
   <!-- The envelope you drop film off in at a lab: printed labels, tick boxes, a line to write on, a stub to send. -->
   <form class="slip envelope" id="book-form">
     <div class="env-head">
-      <span><span class="wm">[A<span class="x">x</span>Dflicks]</span> Photo lab</span>
+      <span><span class="wm wm-s">axdflicks</span> Photo lab</span>
       <span>Order No. <b id="order-no">029</b></span>
     </div>
     <img class="slip-stamp" src="images/mark.png" width="900" height="827" alt="">
