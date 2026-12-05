@@ -1,8 +1,7 @@
 // One line per photo, in strip order. Photo N is images/full/NN.jpg and images/thumb/NN.jpg.
 // tools/add_photos.py appends to this list; edit `cat` and `alt` by hand any time.
 // cat is one of: Portraits, Editorial, Street, Events.
-// hide: true keeps a photo off the site without deleting it (its frame number is simply skipped).
-// at: 'x% y%' sets where the square polaroid crop centres, e.g. '50% 10%' for a face near the top.
+// at: 'x% y%' sets where the crop centres on the film strip and the leader, e.g. '50% 10%' for a face near the top.
 
 const FRAMES = [
   { cat: 'Portraits', w: 1066, h: 1600, alt: 'Black and white portrait of a man in a bowler hat and suit' },

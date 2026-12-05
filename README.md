@@ -53,7 +53,6 @@ Afterwards, open `js/frames.js` and replace the generic `alt` text with a short 
 | The order of the photos on the wall | `LEADER` at the top of `js/main.js` lists the frames that come first, in order; the rest follow in the order of `js/frames.js` |
 | The About text, the booking wording on screen | `index.html` |
 | Where bookings go, or the pre-written message | `EMAIL`, `INSTAGRAM` and `wireBooking` in `js/main.js` |
-| Leave a photo off the site without deleting it | Add `hide: true` to its line in `js/frames.js` |
 | Fix a photo that crops badly on the film leader or the film strip | Add `at: 'x% y%'` to its line in `js/frames.js` (`50% 0%` keeps the top). The wall and the closeup never crop. |
 | The projector sound | Replace `audio/reel.mp3`. It should be about 5 seconds, with its final click 4.6 seconds in (`ROLL_MS`) |
 | Colours, type and spacing | The variables at the top of `css/style.css` |
