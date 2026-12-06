@@ -1,6 +1,6 @@
-# Connect axdflicks.com
+# How axdflicks.com is set up
 
-This site uses GitHub Pages from `ethan0c/axdflicks`. The site is not live on the domain yet: it is served at `https://ethan0c.github.io/axdflicks/`. When the DNS below is in place, run `python3 tools/live.py on`, then commit and push. That adds the `CNAME` file and points every address on the site at `axdflicks.com`. `python3 tools/live.py off` undoes it. Earlier project notes list Namecheap as the registrar and Cloudflare as the DNS host. Check the domain's nameservers before editing records; if another DNS host is authoritative, make the same changes there.
+The site is live on `axdflicks.com`, served by GitHub Pages from `ethan0c/axdflicks`; the `CNAME` file in the repository names the domain, and `https://ethan0c.github.io/axdflicks/` forwards to it. The domain is registered at Namecheap and its DNS is at Cloudflare. This page records the setup, in case it ever needs checking or redoing.
 
 ## 1. Set up GitHub Pages
 

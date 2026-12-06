@@ -41,9 +41,7 @@ Publish the root of the `main` branch with GitHub Pages. After changing anything
 
 The start screen shows once per visit. To see it again while testing, add `?intro` to the address.
 
-Until the domain is connected, the site lives at https://ethan0c.github.io/axdflicks/.
-
-**Live site switch:** `python3 tools/live.py` says where the site is. `python3 tools/live.py on` moves it to axdflicks.com, and `off` moves it back. The switch adds or removes the `CNAME` file and rewrites every address the site gives out (canonical link, share previews, sitemap, robots.txt, llms.txt, structured data, and the links on the not-found page). Commit and push after flipping it. Connect the DNS first: see [Connect axdflicks.com](docs/domain-connect.md).
+The site lives at https://axdflicks.com. The `CNAME` file tells GitHub Pages to serve it there (keep it), and the old address, ethan0c.github.io/axdflicks, forwards to it. How the domain is set up: [docs/domain-connect.md](docs/domain-connect.md).
 
 ## Credits
 
